@@ -1,0 +1,6 @@
+{
+  "name": "SIBACA - Sistem Informasi Baca dan Pemahaman",
+  "description": "Platform pembelajaran literasi membaca dan pemahaman teks informasi interaktif untuk siswa dengan metode SQ3R, E-LKPD, latihan, dan evaluasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materi Teks Informasi - SIBACA</title>
+  <meta name="description" content="Pelajari konsep dasar teks informasi, struktur, ciri-ciri bahasa, dan contoh-contohnya di SIBACA.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom SIBACA CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+  <!-- Shared Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
+    <div class="container">
+      <a class="navbar-brand navbar-brand-sibaca" href="index.html">
+        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
+        <i class="bi bi-list fs-2 text-primary"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSibacaNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="index.html">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca active" aria-current="page" href="materi.html">Materi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="sq3r.html">SQ3R</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="e-lkpd.html">E-LKPD</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="latihan.html">Latihan</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="game.html">Game</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="evaluasi.html">Evaluasi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="refleksi.html">Refleksi</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="dropdown">
+            <button class="notification-bell border-0" type="button" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell"></i>
+              <span class="notification-badge" aria-hidden="true"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-3" aria-labelledby="notifDropdown" style="width: 280px;">
+              <li class="fw-bold text-navy small mb-2">Pemberitahuan Belajar</li>
+              <li class="small text-muted py-1">
+                <i class="bi bi-book text-primary me-1"></i> Pelajari 4 topik teks informasi untuk memudahkan aktivitas SQ3R!
+              </li>
+            </ul>
+          </div>
+
+          <div class="dropdown">
+            <button class="user-profile-badge border-0 dropdown-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+              <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+              <span>Halo, Siswa</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-2" aria-labelledby="userMenuButton">
+              <li><a class="dropdown-item rounded-3 small fw-semibold" href="aktivitas-sq3r.html"><i class="bi bi-journal-text me-2 text-primary"></i>Aktivitas Saya</a></li>
+              <li><a class="dropdown-item rounded-3 small fw-semibold" href="hasil-evaluasi.html"><i class="bi bi-award me-2 text-warning"></i>Nilai & Rapor</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item rounded-3 small text-danger fw-semibold" href="login.html"><i class="bi bi-box-arrow-right me-2"></i>Ganti Akun</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+
+      <!-- Breadcrumbs -->
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-sibaca">
+          <li class="breadcrumb-item"><a href="index.html">Beranda</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Materi</li>
+        </ol>
+      </nav>
+
+      <!-- Materi Header Card -->
+      <div class="sibaca-header-card position-relative overflow-hidden mb-4">
+        <div class="d-flex align-items-center gap-4">
+          <div class="sibaca-header-card-icon">
+            <i class="bi bi-journal-bookmark-fill"></i>
+          </div>
+          <div>
+            <h1 class="h2 fw-bold text-navy mb-1">Materi</h1>
+            <p class="text-secondary mb-0" style="max-width: 580px;">
+              Pelajari konsep dasar teks informasi dan temukan contoh-contohnya dalam kehidupan sehari-hari.
+            </p>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 bg-warning-subtle p-2 px-3 rounded-4 border border-warning-subtle mt-2 mt-md-0">
+          <img src="/assets/images/books-stack.jpg" alt="Buku bertumpuk" style="width: 50px; height: 50px; object-fit: contain;">
+          <div class="small fw-bold text-warning-emphasis" style="max-width: 200px; line-height: 1.3;">
+            Membaca teks informasi membuat kita lebih tahu tentang dunia!
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="row align-items-center mb-4 g-3">
+        <div class="col-md-7">
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3 text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="inputSearchMateri" class="form-control border-start-0 rounded-end-pill py-2" placeholder="Cari materi pembelajaran (contoh: struktur, ciri bahasa, pengertian)..." aria-label="Cari materi">
+          </div>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <span class="badge bg-white text-muted border px-3 py-2 rounded-pill small">
+            Menampilkan <strong id="materiCount" class="text-primary">4</strong> topik pembelajaran
+          </span>
+        </div>
+      </div>
+
+      <!-- 4 Lesson Cards -->
+      <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-4 mb-4" id="materiGrid">
+        
+        <!-- Card 1: Apa itu Teks Informasi? -->
+        <div class="col materi-item" data-title="apa itu teks informasi pengertian konsep jenis fakta">
+          <div class="lesson-card active-card">
+            <span class="lesson-badge-number">1</span>
+            <div class="lesson-card-illustration">
+              <div class="icon-placeholder bg-primary-subtle text-primary border-primary">
+                <i class="bi bi-globe-americas"></i>
+              </div>
+            </div>
+            <h2 class="h5 fw-bold text-navy mb-2">Apa itu Teks Informasi?</h2>
+            <p class="small text-secondary mb-4 flex-grow-1">
+              Kenali pengertian, ciri-ciri, dan jenis teks informasi.
+            </p>
+            <a href="detail-materi.html?topik=1" class="btn-sibaca-primary w-100 text-decoration-none">
+              <span>Mulai</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Card 2: Struktur Teks Informasi -->
+        <div class="col materi-item" data-title="struktur teks informasi judul pembuka isi penutup bagian">
+          <div class="lesson-card">
+            <span class="lesson-badge-number bg-info text-white">2</span>
+            <div class="lesson-card-illustration">
+              <div class="icon-placeholder bg-info-subtle text-info border-info">
+                <i class="bi bi-diagram-3-fill"></i>
+              </div>
+            </div>
+            <h2 class="h5 fw-bold text-navy mb-2">Struktur Teks Informasi</h2>
+            <p class="small text-secondary mb-4 flex-grow-1">
+              Pelajari bagian-bagian teks informasi.
+            </p>
+            <a href="detail-materi.html?topik=2" class="btn-sibaca-outline w-100 text-decoration-none">
+              <span>Lanjut</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Card 3: Ciri-Ciri Bahasa -->
+        <div class="col materi-item" data-title="ciri ciri bahasa kalimat fakta kata baku istilah ilmiah kaidah kebahasaan">
+          <div class="lesson-card">
+            <span class="lesson-badge-number bg-primary text-white">3</span>
+            <div class="lesson-card-illustration">
+              <div class="icon-placeholder bg-purple-subtle text-primary border-primary" style="background: #ede9fe;">
+                <i class="bi bi-chat-quote-fill" style="color: #8b5cf6;"></i>
+              </div>
+            </div>
+            <h2 class="h5 fw-bold text-navy mb-2">Ciri-Ciri Bahasa</h2>
+            <p class="small text-secondary mb-4 flex-grow-1">
+              Temukan kata dan kalimat yang biasa digunakan.
+            </p>
+            <a href="detail-materi.html?topik=3" class="btn-sibaca-outline w-100 text-decoration-none">
+              <span>Lanjut</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Card 4: Contoh Teks Informasi -->
+        <div class="col materi-item" data-title="contoh teks informasi hemat air lingkungan sains nyata bacaan">
+          <div class="lesson-card">
+            <span class="lesson-badge-number bg-success text-white">4</span>
+            <div class="lesson-card-illustration">
+              <div class="icon-placeholder bg-success-subtle text-success border-success">
+                <i class="bi bi-image-alt"></i>
+              </div>
+            </div>
+            <h2 class="h5 fw-bold text-navy mb-2">Contoh Teks Informasi</h2>
+            <p class="small text-secondary mb-4 flex-grow-1">
+              Baca berbagai contoh teks informasi dari kehidupan nyata.
+            </p>
+            <a href="detail-materi.html?topik=4" class="btn-sibaca-outline w-100 text-decoration-none">
+              <span>Lihat</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Empty State Search Result -->
+      <div id="materiEmptyState" class="sibaca-card text-center py-5 d-none">
+        <i class="bi bi-search text-muted display-4 mb-3 d-block"></i>
+        <h3 class="h5 fw-bold text-navy">Materi Tidak Ditemukan</h3>
+        <p class="text-secondary small">Coba cari dengan kata kunci lain seperti "struktur", "pengertian", atau "ciri bahasa".</p>
+        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="document.getElementById('inputSearchMateri').value = ''; document.getElementById('inputSearchMateri').dispatchEvent(new Event('input'));">
+          Tampilkan Semua Topik
+        </button>
+      </div>
+
+      <!-- Bottom Tip Strip as shown in screenshot -->
+      <div class="d-flex align-items-center justify-content-between p-3 px-4 bg-warning-subtle border border-warning rounded-pill shadow-sm">
+        <div class="d-flex align-items-center gap-2 text-warning-emphasis fw-bold">
+          <i class="bi bi-star-fill text-warning fs-5"></i>
+          <span>Jangan lupa baca dengan teliti, ya!</span>
+        </div>
+        <a href="sq3r.html" class="btn btn-sm btn-sibaca-yellow py-1 px-3">
+          Lanjut ke SQ3R <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="footer-sibaca" role="contentinfo">
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-4 col-md-6">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <img src="/assets/images/logo-sibaca.svg" alt="Logo SIBACA" width="130" height="38">
+          </div>
+          <p class="small text-muted mb-3">
+            <strong>SIBACA</strong> - Media pembelajaran interaktif untuk meningkatkan keterampilan memahami teks informasi siswa sekolah dasar & menengah.
+          </p>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <h6>Navigasi Cepat</h6>
+          <ul class="footer-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="materi.html">Materi Belajar</a></li>
+            <li><a href="sq3r.html">Metode SQ3R</a></li>
+            <li><a href="aktivitas-sq3r.html">Misi Membaca Interaktif</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <h6>Tindak Lanjut</h6>
+          <ul class="footer-links">
+            <li><a href="latihan.html"><i class="bi bi-pencil-square me-1"></i> Uji Pemahaman Lewat Latihan</a></li>
+            <li><a href="evaluasi.html"><i class="bi bi-award me-1"></i> Ikuti Evaluasi Terjadwal</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-3 border-top text-center small text-muted">
+        &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SIBACA Core JS -->
+  <script src="/assets/js/main.js"></script>
+  <script>
+    // Search Filter for Materi items
+    document.getElementById('inputSearchMateri').addEventListener('input', function(e) {
+      const q = e.target.value.toLowerCase().trim();
+      const items = document.querySelectorAll('.materi-item');
+      let visible = 0;
+      items.forEach(el => {
+        const text = el.getAttribute('data-title').toLowerCase();
+        if (!q || text.includes(q)) {
+          el.classList.remove('d-none');
+          visible++;
+        } else {
+          el.classList.add('d-none');
+        }
+      });
+      document.getElementById('materiCount').textContent = visible;
+      const empty = document.getElementById('materiEmptyState');
+      if (visible === 0) {
+        empty.classList.remove('d-none');
+      } else {
+        empty.classList.add('d-none');
+      }
+    });
+  </script>
+</body>
+</html>

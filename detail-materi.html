@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Materi Teks Informasi - SIBACA</title>
+  <meta name="description" content="Penjelasan mendalam tentang teks informasi: pengertian, struktur teks, ciri bahasa, dan contoh nyata.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom SIBACA CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+  <!-- Shared Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
+    <div class="container">
+      <a class="navbar-brand navbar-brand-sibaca" href="index.html">
+        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
+        <i class="bi bi-list fs-2 text-primary"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSibacaNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="index.html">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca active" aria-current="page" href="materi.html">Materi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="sq3r.html">SQ3R</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="e-lkpd.html">E-LKPD</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="latihan.html">Latihan</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="game.html">Game</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="evaluasi.html">Evaluasi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="refleksi.html">Refleksi</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="user-profile-badge">
+            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+            <span>Halo, Siswa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+
+      <!-- Breadcrumbs -->
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-sibaca">
+          <li class="breadcrumb-item"><a href="index.html">Beranda</a></li>
+          <li class="breadcrumb-item"><a href="materi.html">Materi</a></li>
+          <li class="breadcrumb-item active" aria-current="page" id="breadcrumbCurrentTopic">Apa itu Teks Informasi?</li>
+        </ol>
+      </nav>
+
+      <div class="row g-4">
+        <!-- Sidebar Navigation for Topics -->
+        <div class="col-lg-3">
+          <div class="sibaca-card p-3 sticky-top" style="top: 85px; z-index: 10;">
+            <h2 class="fs-6 fw-bold text-navy mb-3 px-2">Daftar Modul Belajar</h2>
+            <div class="list-group list-group-flush gap-1">
+              <a href="javascript:void(0)" onclick="loadTopic(1)" id="tabTopic1" class="list-group-item list-group-item-action active rounded-3 py-2 px-3 fw-semibold small d-flex align-items-center justify-content-between">
+                <span><span class="badge bg-white text-primary me-2">1</span> Apa itu Teks Informasi?</span>
+                <i class="bi bi-chevron-right"></i>
+              </a>
+              <a href="javascript:void(0)" onclick="loadTopic(2)" id="tabTopic2" class="list-group-item list-group-item-action rounded-3 py-2 px-3 fw-semibold small d-flex align-items-center justify-content-between">
+                <span><span class="badge bg-light text-secondary me-2">2</span> Struktur Teks Informasi</span>
+                <i class="bi bi-chevron-right"></i>
+              </a>
+              <a href="javascript:void(0)" onclick="loadTopic(3)" id="tabTopic3" class="list-group-item list-group-item-action rounded-3 py-2 px-3 fw-semibold small d-flex align-items-center justify-content-between">
+                <span><span class="badge bg-light text-secondary me-2">3</span> Ciri-Ciri Bahasa</span>
+                <i class="bi bi-chevron-right"></i>
+              </a>
+              <a href="javascript:void(0)" onclick="loadTopic(4)" id="tabTopic4" class="list-group-item list-group-item-action rounded-3 py-2 px-3 fw-semibold small d-flex align-items-center justify-content-between">
+                <span><span class="badge bg-light text-secondary me-2">4</span> Contoh Teks Informasi</span>
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="p-2 bg-light rounded-3 text-center">
+              <p class="small text-muted mb-2">Sudah selesai membaca materi?</p>
+              <a href="sq3r.html" class="btn btn-sm btn-sibaca-yellow w-100 justify-content-center">
+                Mulai SQ3R <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="col-lg-9">
+          
+          <!-- Reading Toolbar -->
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <span class="badge bg-primary-subtle text-primary border px-3 py-2 rounded-pill fw-bold">
+              <i class="bi bi-book me-1"></i> Modul Membaca Pemahaman
+            </span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 shadow-none" data-action="tts-read" data-target="#readingDetailContent">
+                <i class="bi bi-volume-up-fill me-1"></i> Dengarkan Teks
+              </button>
+              <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 shadow-none" data-action="toggle-font-size" data-target="#readingDetailContent">
+                <i class="bi bi-zoom-in me-1"></i> Perbesar Teks
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Topic Card -->
+          <div class="sibaca-card p-4 p-md-5" id="topicDetailContainer">
+            
+            <!-- Topic 1 Content -->
+            <article id="contentTopic1" class="topic-section">
+              <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 52px; height: 52px;">
+                  1
+                </div>
+                <div>
+                  <h1 class="h2 fw-bold text-navy mb-0">Apa itu Teks Informasi?</h1>
+                  <span class="text-muted small">Konsep dasar, tujuan, dan karakteristik utama teks nonfiksi</span>
+                </div>
+              </div>
+
+              <div id="readingDetailContent" class="reading-text-panel mb-4">
+                <h2 class="h5 fw-bold text-primary mb-3">1. Pengertian Teks Informasi</h2>
+                <p>
+                  <strong>Teks informasi</strong> (sering juga disebut teks eksplanasi atau teks nonfiksi faktual) adalah teks yang ditulis berdasarkan <em>fakta nyata</em>, data yang dapat dibuktikan, dan peristiwa yang benar-benar terjadi di dunia nyata. Tujuannya adalah untuk memberikan wawasan, pengetahuan baru, atau penjelasan mengenai suatu hal kepada pembaca secara jelas dan jujur.
+                </p>
+
+                <h2 class="h5 fw-bold text-primary mt-4 mb-3">2. Ciri-Ciri Utama Teks Informasi</h2>
+                <ul class="mb-3">
+                  <li><strong>Memuat Fakta:</strong> Tidak memuat rekaan, khayalan, atau cerita dongeng buatan. Semua pernyataan didukung bukti nyata.</li>
+                  <li><strong>Bahasa Jelas dan Lugas:</strong> Kalimat yang digunakan tidak berbelit-belit dan memiliki arti sebenarnya (denotatif).</li>
+                  <li><strong>Struktur Teratur:</strong> Memiliki urutan penyampaian informasi yang runtut sehingga pembaca mudah mengerti.</li>
+                  <li><strong>Objektif:</strong> Disampaikan apa adanya tanpa memihak atau memanipulasi kebenaran.</li>
+                </ul>
+
+                <div class="alert alert-info rounded-4 border-0 p-3 mb-0">
+                  <i class="bi bi-lightbulb-fill text-warning me-2 fs-5"></i>
+                  <strong>Ingat Siswa Hebat:</strong> Ketika membaca teks informasi, selalu tanyakan kepada dirimu: <em>"Fakta apa yang baru saja saya pelajari dari teks ini?"</em>
+                </div>
+              </div>
+
+              <!-- Quick Mini Quiz Form -->
+              <div class="p-4 bg-light rounded-4 border">
+                <h3 class="fs-6 fw-bold text-navy mb-2"><i class="bi bi-question-circle-fill text-primary me-2"></i>Cek Pemahaman Kilat:</h3>
+                <p class="small text-muted mb-3">Pilihlah pernyataan yang paling tepat mengenai teks informasi:</p>
+                
+                <form id="formCekTopik1" action="#" method="post" data-sibaca-form>
+                  <!-- Hidden identifiers for future backend PHP POST -->
+                  <input type="hidden" name="materi_id" value="1">
+                  <input type="hidden" name="soal_id" value="cek_materi_1">
+                  
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="jawaban_pemahaman" id="optCek1_A" value="A" required>
+                    <label class="form-check-label small" for="optCek1_A">
+                      Teks informasi berisi cerita khayalan putri raja dan naga terbang.
+                    </label>
+                  </div>
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="jawaban_pemahaman" id="optCek1_B" value="B">
+                    <label class="form-check-label small" for="optCek1_B">
+                      Teks informasi berisi fakta nyata, data, dan peristiwa sebenarnya untuk menambah wawasan.
+                    </label>
+                  </div>
+                  <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="jawaban_pemahaman" id="optCek1_C" value="C">
+                    <label class="form-check-label small" for="optCek1_C">
+                      Teks informasi hanya boleh dibaca oleh ilmuwan laboratorium.
+                    </label>
+                  </div>
+
+                  <button type="submit" class="btn btn-sm btn-sibaca-primary">
+                    <i class="bi bi-check-circle me-1"></i> Periksa Jawaban
+                  </button>
+                </form>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-4">
+                <a href="materi.html" class="btn btn-outline-secondary rounded-pill px-4">
+                  <i class="bi bi-arrow-left me-1"></i> Kembali ke Menu
+                </a>
+                <button type="button" class="btn btn-sibaca-yellow" onclick="loadTopic(2)">
+                  Lanjut ke Struktur <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- Topic 2 Content -->
+            <article id="contentTopic2" class="topic-section d-none">
+              <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 52px; height: 52px;">
+                  2
+                </div>
+                <div>
+                  <h1 class="h2 fw-bold text-navy mb-0">Struktur Teks Informasi</h1>
+                  <span class="text-muted small">Mengenal 3 bagian pembentuk teks informasi yang sistematis</span>
+                </div>
+              </div>
+
+              <div class="reading-text-panel mb-4">
+                <p>
+                  Agar mudah dibaca dan dipahami, teks informasi disusun dengan struktur urutan yang baku dan runtut. Berikut adalah tiga bagian utama:
+                </p>
+
+                <div class="card border-primary border-2 mb-3 rounded-4 shadow-none">
+                  <div class="card-body">
+                    <h2 class="h6 fw-bold text-primary mb-1">A. Bagian Pembuka (Pernyataan Umum / Orientasi)</h2>
+                    <p class="small text-secondary mb-0">
+                      Bagian ini mengenalkan objek atau topik yang akan dibahas secara umum. Misalnya: mengenalkan apa itu air bersih, apa itu planet Mars, atau fenomena gunung meletus.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card border-info border-2 mb-3 rounded-4 shadow-none">
+                  <div class="card-body">
+                    <h2 class="h6 fw-bold text-info mb-1">B. Bagian Isi (Rangkaian Penjelasan & Fakta Penting)</h2>
+                    <p class="small text-secondary mb-0">
+                      Bagian paling panjang yang memuat rincian fakta, proses terjadinya sesuatu, sebab-akibat, serta data kuantitatif atau kualitatif. Di sinilah letak sebagian besar jawaban atas pertanyaan kita.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card border-success border-2 mb-0 rounded-4 shadow-none">
+                  <div class="card-body">
+                    <h2 class="h6 fw-bold text-success mb-1">C. Bagian Penutup (Simpulan / Rekomendasi)</h2>
+                    <p class="small text-secondary mb-0">
+                      Merupakan ringkasan pokok bacaan atau pesan penting yang ingin disampaikan penulis kepada pembaca, misalnya ajakan untuk menghemat air atau menjaga kelestarian hutan.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-4">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="loadTopic(1)">
+                  <i class="bi bi-arrow-left me-1"></i> Topik 1
+                </button>
+                <button type="button" class="btn btn-sibaca-yellow" onclick="loadTopic(3)">
+                  Lanjut ke Ciri Bahasa <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- Topic 3 Content -->
+            <article id="contentTopic3" class="topic-section d-none">
+              <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 52px; height: 52px; background-color: #8b5cf6 !important;">
+                  3
+                </div>
+                <div>
+                  <h1 class="h2 fw-bold text-navy mb-0">Ciri-Ciri Bahasa Teks Informasi</h1>
+                  <span class="text-muted small">Kaidah kebahasaan, istilah ilmiah, dan kata penghubung sebab-akibat</span>
+                </div>
+              </div>
+
+              <div class="reading-text-panel mb-4">
+                <h2 class="h5 fw-bold text-primary mb-3">Karakteristik Kebahasaan</h2>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                      <h3 class="fs-6 fw-bold text-navy"><i class="bi bi-check2-circle text-primary me-2"></i>1. Kata Baku & Lugas</h3>
+                      <p class="small text-muted mb-0">Menggunakan kosakata sesuai Kamus Besar Bahasa Indonesia (KBBI) dengan makna sebenarnya tanpa kiasan.</p>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                      <h3 class="fs-6 fw-bold text-navy"><i class="bi bi-diagram-2 text-info me-2"></i>2. Konjungsi Kausalitas</h3>
+                      <p class="small text-muted mb-0">Sering menggunakan kata penghubung sebab-akibat seperti <em>oleh karena itu</em>, <em>sehingga</em>, <em>akibatnya</em>, dan <em>sebab</em>.</p>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                      <h3 class="fs-6 fw-bold text-navy"><i class="bi bi-journal-text text-success me-2"></i>3. Kalimat Deklaratif (Berita)</h3>
+                      <p class="small text-muted mb-0">Dominan berupa kalimat yang menyampaikan informasi pernyataan langsung tanpa merayu atau memerintah berlebihan.</p>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                      <h3 class="fs-6 fw-bold text-navy"><i class="bi bi-mortarboard text-warning me-2"></i>4. Istilah Teknis / Ilmiah</h3>
+                      <p class="small text-muted mb-0">Menggunakan kata bidang khusus seperti <em>konservasi</em>, <em>sumber daya alam</em>, atau <em>ekosistem</em>.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-4">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="loadTopic(2)">
+                  <i class="bi bi-arrow-left me-1"></i> Topik 2
+                </button>
+                <button type="button" class="btn btn-sibaca-yellow" onclick="loadTopic(4)">
+                  Lanjut ke Contoh Teks <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- Topic 4 Content -->
+            <article id="contentTopic4" class="topic-section d-none">
+              <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 52px; height: 52px;">
+                  4
+                </div>
+                <div>
+                  <h1 class="h2 fw-bold text-navy mb-0">Contoh Teks Informasi</h1>
+                  <span class="text-muted small">Simak contoh bacaan nyata tentang hemat air yang akan kita pakai di SQ3R</span>
+                </div>
+              </div>
+
+              <div class="reading-text-panel mb-4">
+                <div class="text-center mb-4">
+                  <img src="/assets/images/water-conservation.jpg" alt="Menghemat Air" class="img-fluid rounded-4 shadow-sm" style="max-height: 240px;">
+                </div>
+
+                <h2 class="h4 fw-bold text-navy text-center mb-3">Mengapa Kita Harus Menghemat Air?</h2>
+                <p>
+                  Air adalah salah satu sumber daya alam yang sangat penting bagi kehidupan manusia. Tubuh kita membutuhkan air untuk tetap sehat, serta air juga digunakan untuk pertanian, industri, dan kegiatan sehari-hari lainnya. Namun, air tidak selalu tersedia dengan mudah di seluruh belahan bumi.
+                </p>
+                <p>
+                  Jika air digunakan secara berlebihan dan tercemar, maka ketersediaan air bersih dapat berkurang drastis. Hal ini dapat menimbulkan kekeringan dan wabah penyakit. Oleh karena itu, kita perlu menghemat air mulai dari hal kecil, seperti menutup keran saat menyikat gigi, tidak membiarkan air tumpah saat mandi, dan menggunakan air bekas cucian untuk menyiram tanaman.
+                </p>
+              </div>
+
+              <div class="alert alert-success rounded-4 border-0 p-3 mb-4 d-flex align-items-center gap-3">
+                <i class="bi bi-check-circle-fill text-success fs-3"></i>
+                <div>
+                  <strong class="d-block">Kamu Sudah Menguasai Seluruh Materi Teks Informasi!</strong>
+                  <span class="small">Langkah selanjutnya adalah mencoba membedah teks ini menggunakan metode 5 Langkah SQ3R.</span>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-4">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="loadTopic(3)">
+                  <i class="bi bi-arrow-left me-1"></i> Topik 3
+                </button>
+                <a href="sq3r.html" class="btn btn-sibaca-yellow px-4">
+                  Mulai Metode SQ3R <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </div>
+            </article>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="footer-sibaca" role="contentinfo">
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6 col-md-6">
+          <img src="/assets/images/logo-sibaca.svg" alt="Logo SIBACA" width="130" height="38" class="mb-2">
+          <p class="small text-muted mb-0">Media Pembelajaran Membaca dan Pemahaman Teks Informasi berbasis Metode SQ3R.</p>
+        </div>
+        <div class="col-lg-6 col-md-6 text-md-end">
+          <a href="sq3r.html" class="btn btn-sm btn-sibaca-primary">Lanjut ke SQ3R</a>
+        </div>
+      </div>
+      <div class="pt-3 border-top text-center small text-muted">
+        &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SIBACA Core JS -->
+  <script src="/assets/js/main.js"></script>
+  <script>
+    function loadTopic(num) {
+      document.querySelectorAll('.topic-section').forEach(s => s.classList.add('d-none'));
+      document.querySelectorAll('.list-group-item').forEach(l => l.classList.remove('active'));
+      
+      const target = document.getElementById('contentTopic' + num);
+      const tab = document.getElementById('tabTopic' + num);
+      if (target) {
+        target.classList.remove('d-none');
+        target.classList.add('animate-fade-in');
+      }
+      if (tab) tab.classList.add('active');
+
+      const titles = [
+        'Apa itu Teks Informasi?',
+        'Struktur Teks Informasi',
+        'Ciri-Ciri Bahasa',
+        'Contoh Teks Informasi'
+      ];
+      document.getElementById('breadcrumbCurrentTopic').textContent = titles[num - 1] || 'Materi';
+      window.scrollTo({ top: 120, behavior: 'smooth' });
+    }
+
+    // Check URL query param on page load
+    const urlParams = new URLSearchParams(window.location.search);
+    const topikParam = parseInt(urlParams.get('topik'), 10);
+    if (topikParam && topikParam >= 1 && topikParam <= 4) {
+      loadTopic(topikParam);
+    }
+  </script>
+</body>
+</html>

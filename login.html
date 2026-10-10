@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk Akun Belajar - SIBACA</title>
+  <meta name="description" content="Masuk ke portal pembelajaran SIBACA untuk siswa dan guru. Akses materi, misi SQ3R, dan laporan hasil belajar.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom SIBACA CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 justify-content-between">
+
+  <!-- Simple Brand Navbar -->
+  <header class="py-3 bg-white border-bottom shadow-sm">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a href="index.html" class="d-inline-flex align-items-center">
+        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+      </a>
+      <a href="index.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+        <i class="bi bi-house me-1"></i> Ke Beranda
+      </a>
+    </div>
+  </header>
+
+  <!-- Login Main Content -->
+  <main class="flex-grow-1 py-5 d-flex align-items-center">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+          <div class="sibaca-card p-0 overflow-hidden shadow-lg border-0">
+            <div class="row g-0">
+              
+              <!-- Left Visual Panel -->
+              <div class="col-md-5 p-4 p-lg-5 text-white d-flex flex-column justify-content-between text-center" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
+                <div>
+                  <div class="mb-3">
+                    <img src="/assets/images/mascot.jpg" alt="Mascot Siswa SIBACA" class="rounded-circle border border-3 border-white shadow-sm" width="90" height="90">
+                  </div>
+                  <h1 class="h4 fw-bold text-white mb-2">Selamat Datang di SIBACA!</h1>
+                  <p class="small text-white-50 mb-0">
+                    Sistem Informasi Baca dan Pemahaman. Petualangan literasi teks informasi dengan metode 5 Langkah SQ3R.
+                  </p>
+                </div>
+
+                <div class="p-3 bg-white bg-opacity-10 rounded-4 text-start mt-4">
+                  <div class="small fw-bold text-warning mb-1"><i class="bi bi-stars me-1"></i> Akun Coba Cepat:</div>
+                  <p class="small text-white mb-2" style="font-size: 0.8rem;">Klik untuk mengisi otomatis data siswa percontohan:</p>
+                  <button type="button" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold text-dark" onclick="fillDemoStudent()">
+                    Gunakan Akun Siswa Demo
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Form Panel -->
+              <div class="col-md-7 p-4 p-lg-5 bg-white">
+                <div class="mb-4">
+                  <h2 class="h4 fw-bold text-navy mb-1">Masuk ke Ruang Belajar</h2>
+                  <p class="text-secondary small mb-0">Silakan masukkan NISN atau nama pengguna terdaftar.</p>
+                </div>
+
+                <!-- Form Login -->
+                <form id="formLogin" action="#" method="post" data-sibaca-form data-redirect="index.html">
+                  
+                  <!-- Role Selector (Siswa / Guru) -->
+                  <div class="btn-group w-100 mb-3" role="group" aria-label="Pilih Peran Akun">
+                    <input type="radio" class="btn-check" name="role_user" id="roleSiswa" value="siswa" checked>
+                    <label class="btn btn-outline-primary py-2 fw-bold small" for="roleSiswa">
+                      <i class="bi bi-person-badge me-1"></i> Saya Siswa
+                    </label>
+
+                    <input type="radio" class="btn-check" name="role_user" id="roleGuru" value="guru">
+                    <label class="btn btn-outline-primary py-2 fw-bold small" for="roleGuru">
+                      <i class="bi bi-mortarboard me-1"></i> Saya Guru / Pendidik
+                    </label>
+                  </div>
+
+                  <!-- Username / NISN -->
+                  <div class="mb-3">
+                    <label for="username" class="form-label-sibaca small">
+                      NISN / Nama Pengguna:
+                    </label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
+                      <input type="text" class="form-control form-control-sibaca border-start-0" id="username" name="username" placeholder="Contoh: 0098472311 atau ricky" required>
+                    </div>
+                  </div>
+
+                  <!-- Password -->
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <label for="password" class="form-label-sibaca small mb-0">Kata Sandi:</label>
+                      <a href="javascript:void(0)" class="small text-muted" onclick="window.SIBACA?.showSibacaToast('Bantuan Sandi', 'Untuk siswa, kata sandi bawaan dapat ditanyakan langsung kepada bapak/ibu guru kelas.', 'info')">Lupa Sandi?</a>
+                    </div>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                      <input type="password" class="form-control form-control-sibaca border-start-0" id="password" name="password" placeholder="••••••••" required>
+                      <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePasswordBtn" aria-label="Tampilkan sandi">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Remember me -->
+                  <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="ingatSaya" name="ingat_saya">
+                    <label class="form-check-label small text-secondary" for="ingatSaya">
+                      Ingat saya di perangkat ini
+                    </label>
+                  </div>
+
+                  <button type="submit" id="btnSubmitLogin" class="btn btn-sibaca-yellow w-100 py-3 fw-bold fs-6 justify-content-center">
+                    <span>Masuk Sekarang</span>
+                    <i class="bi bi-arrow-right-short fs-4"></i>
+                  </button>
+
+                  <div class="text-center mt-3">
+                    <small class="text-muted">
+                      Belum memiliki NISN terdaftar? Hubungi administrator sekolah.
+                    </small>
+                  </div>
+                </form>
+
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Simple Footer -->
+  <footer class="py-3 bg-white border-top text-center small text-muted">
+    <div class="container">
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Architecture Ready for PHP & MySQL.
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SIBACA Core JS -->
+  <script src="/assets/js/main.js"></script>
+  <script>
+    function fillDemoStudent() {
+      document.getElementById('username').value = '0098472311';
+      document.getElementById('password').value = 'siswa123';
+      document.getElementById('roleSiswa').checked = true;
+      window.SIBACA?.showSibacaToast('Data Terisi', 'Akun demo siswa siap digunakan untuk masuk!', 'info');
+    }
+
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    const passwordInput = document.getElementById('password');
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPass = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPass ? 'text' : 'password');
+      togglePasswordBtn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    });
+  </script>
+</body>
+</html>

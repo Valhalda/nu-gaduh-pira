@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluasi Akhir Pemahaman Membaca - SIBACA</title>
+  <meta name="description" content="Uji kemampuan membaca pemahaman teks informasi dengan evaluasi terstruktur, pengatur waktu, dan analisis hasil belajar.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom SIBACA CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+  <!-- Shared Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
+    <div class="container">
+      <a class="navbar-brand navbar-brand-sibaca" href="index.html">
+        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
+        <i class="bi bi-list fs-2 text-primary"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSibacaNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="index.html">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="materi.html">Materi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="sq3r.html">SQ3R</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="e-lkpd.html">E-LKPD</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="latihan.html">Latihan</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="game.html">Game</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca active" aria-current="page" href="evaluasi.html">Evaluasi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="refleksi.html">Refleksi</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="user-profile-badge">
+            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+            <span>Halo, Siswa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+
+      <!-- Breadcrumbs -->
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-sibaca">
+          <li class="breadcrumb-item"><a href="index.html">Beranda</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Evaluasi</li>
+        </ol>
+      </nav>
+
+      <!-- Header Card with Timer -->
+      <div class="sibaca-header-card position-relative overflow-hidden mb-4">
+        <div class="d-flex align-items-center gap-4">
+          <div class="sibaca-header-card-icon" style="background: #ffedd5; color: #ea580c;">
+            <i class="bi bi-award-fill"></i>
+          </div>
+          <div>
+            <h1 class="h2 fw-bold text-navy mb-1">Evaluasi Akhir Literasi</h1>
+            <p class="text-secondary small mb-0" style="max-width: 540px;">
+              Uji kemampuan membaca pemahaman teks informasi secara mandiri. Kerjakan soal dengan teliti sebelum waktu habis.
+            </p>
+          </div>
+        </div>
+
+        <!-- Timer Badge -->
+        <div class="d-flex align-items-center gap-2 bg-light p-3 rounded-4 border shadow-sm">
+          <i class="bi bi-alarm-fill fs-3 text-danger"></i>
+          <div>
+            <span class="small text-muted d-block fw-semibold">Sisa Waktu Ujian</span>
+            <span class="fs-4 fw-bold text-navy font-monospace" id="examTimer">20:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evaluation Form -->
+      <form id="formEvaluasi" action="#" method="post" data-sibaca-form data-redirect="hasil-evaluasi.html">
+        <!-- Stable name attributes for future PHP POST integration -->
+        <input type="hidden" name="evaluasi_id" value="eval_akhir_01">
+        <input type="hidden" name="materi_id" value="teks_siklus_air">
+        <input type="hidden" name="judul_bacaan" value="Siklus Air dan Kelestarian Lingkungan">
+
+        <div class="row g-4">
+          <!-- Left Column: Reading Stimulus -->
+          <div class="col-lg-5">
+            <div class="sibaca-card p-4 sticky-top" style="top: 85px; z-index: 10;">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-warning-subtle text-warning-emphasis border rounded-pill px-3 py-1 fw-bold">
+                  <i class="bi bi-file-text-fill me-1"></i> Teks Bacaan Soal
+                </span>
+                <div class="d-flex gap-1">
+                  <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 shadow-none" data-action="tts-read" data-target="#evalReadingContent">
+                    <i class="bi bi-volume-up-fill me-1"></i> Dengar
+                  </button>
+                  <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 shadow-none" data-action="toggle-font-size" data-target="#evalReadingContent">
+                    <i class="bi bi-zoom-in me-1"></i> Zoom
+                  </button>
+                </div>
+              </div>
+
+              <div id="evalReadingContent" class="reading-text-panel bg-light p-3 rounded-4" style="max-height: 480px; overflow-y: auto;">
+                <h2 class="h6 fw-bold text-navy mb-2">Siklus Air dan Kelangsungan Makhluk Hidup</h2>
+                <p class="small text-secondary">
+                  <strong>[Paragraf 1]</strong> Air di permukaan bumi mengalami perputaran alami secara terus-menerus yang dikenal sebagai <em>siklus hidrologi</em>. Panas matahari menyebabkan air laut, danau, dan sungai menguap menjadi uap air ke atmosfer (evaporasi). Tumbuhan juga melepaskan uap air melalui proses transpirasi.
+                </p>
+                <p class="small text-secondary">
+                  <strong>[Paragraf 2]</strong> Ketika uap air naik ke udara yang dingin, ia mengalami pengembunan (kondensasi) dan membentuk gumpalan awan. Saat butiran air dalam awan bertambah berat, butiran tersebut jatuh kembali ke bumi sebagai hujan (presipitasi). Air hujan ini meresap ke dalam tanah (infiltrasi) serta mengalir kembali menuju danau dan laut.
+                </p>
+                <p class="small text-secondary mb-0">
+                  <strong>[Paragraf 3]</strong> Meskipun jumlah total air di bumi relatif tetap karena siklus ini, proporsi air tawar yang layak dikonsumsi sangatlah terbatas, yaitu kurang dari 3%. Penebangan hutan yang liar dapat menghambat infiltrasi air ke tanah, sehingga memicu erosi, banjir di musim hujan, dan kekeringan parah saat musim kemarau.
+                </p>
+              </div>
+
+              <div class="mt-3 p-2 bg-primary-subtle text-primary rounded-3 small text-center fw-semibold">
+                <i class="bi bi-info-circle me-1"></i> Bacalah tiap paragraf dengan metode SQ3R untuk menjawab soal.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Questions -->
+          <div class="col-lg-7">
+            <div class="d-flex flex-column gap-3">
+
+              <!-- Student Profile Confirmation -->
+              <div class="sibaca-card p-3 mb-0">
+                <div class="row g-2">
+                  <div class="col-sm-6">
+                    <label for="username_eval" class="form-label-sibaca small">Nama Peserta Didik:</label>
+                    <input type="text" class="form-control form-control-sibaca form-control-sm" id="username_eval" name="username" value="Ahmad Rizky Pratama" required>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="nisn_eval" class="form-label-sibaca small">NISN / Nomor Induk:</label>
+                    <input type="text" class="form-control form-control-sibaca form-control-sm" id="nisn_eval" name="nisn" value="0098472311" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Question 1 -->
+              <div class="sibaca-card p-4 mb-0">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge bg-primary text-white rounded-pill px-3 py-1">Soal 1</span>
+                  <span class="small text-muted">Gagasan Utama</span>
+                </div>
+                <h3 class="h6 fw-bold text-navy mb-3">
+                  1. Gagasan utama yang terdapat pada paragraf pertama adalah ...
+                </h3>
+                <div class="d-flex flex-column gap-2">
+                  <label class="choice-card-option" for="ev1_A">
+                    <input type="radio" name="jawaban_evaluasi_1" id="ev1_A" value="A" required>
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>A. Tanaman layu akibat kekurangan sinar matahari</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev1_B">
+                    <input type="radio" name="jawaban_evaluasi_1" id="ev1_B" value="B">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>B. Air di bumi mengalami perputaran alami secara terus menerus (siklus air)</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev1_C">
+                    <input type="radio" name="jawaban_evaluasi_1" id="ev1_C" value="C">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>C. Danau di pegunungan sangat dalam dan berbahaya</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev1_D">
+                    <input type="radio" name="jawaban_evaluasi_1" id="ev1_D" value="D">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>D. Angin bertiup kencang menuju daratan</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Question 2 -->
+              <div class="sibaca-card p-4 mb-0">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge bg-primary text-white rounded-pill px-3 py-1">Soal 2</span>
+                  <span class="small text-muted">Fakta Spesifik</span>
+                </div>
+                <h3 class="h6 fw-bold text-navy mb-3">
+                  2. Peristiwa jatuhnya butiran air awan ke bumi dalam bentuk hujan disebut ...
+                </h3>
+                <div class="d-flex flex-column gap-2">
+                  <label class="choice-card-option" for="ev2_A">
+                    <input type="radio" name="jawaban_evaluasi_2" id="ev2_A" value="A" required>
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>A. Evaporasi</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev2_B">
+                    <input type="radio" name="jawaban_evaluasi_2" id="ev2_B" value="B">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>B. Transpirasi</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev2_C">
+                    <input type="radio" name="jawaban_evaluasi_2" id="ev2_C" value="C">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>C. Presipitasi</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev2_D">
+                    <input type="radio" name="jawaban_evaluasi_2" id="ev2_D" value="D">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>D. Infiltrasi buatan</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Question 3 -->
+              <div class="sibaca-card p-4 mb-0">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge bg-primary text-white rounded-pill px-3 py-1">Soal 3</span>
+                  <span class="small text-muted">Data & Angka</span>
+                </div>
+                <h3 class="h6 fw-bold text-navy mb-3">
+                  3. Berdasarkan teks di atas, berapa proporsi air tawar layak konsumsi di bumi?
+                </h3>
+                <div class="d-flex flex-column gap-2">
+                  <label class="choice-card-option" for="ev3_A">
+                    <input type="radio" name="jawaban_evaluasi_3" id="ev3_A" value="A" required>
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>A. Lebih dari 90%</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev3_B">
+                    <input type="radio" name="jawaban_evaluasi_3" id="ev3_B" value="B">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>B. Kurang dari 3%</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev3_C">
+                    <input type="radio" name="jawaban_evaluasi_3" id="ev3_C" value="C">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>C. Tepat 50%</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Question 4 -->
+              <div class="sibaca-card p-4 mb-0">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge bg-primary text-white rounded-pill px-3 py-1">Soal 4</span>
+                  <span class="small text-muted">Sebab - Akibat</span>
+                </div>
+                <h3 class="h6 fw-bold text-navy mb-3">
+                  4. Mengapa penebangan hutan liar dapat memicu terjadinya kekeringan saat kemarau?
+                </h3>
+                <div class="d-flex flex-column gap-2">
+                  <label class="choice-card-option" for="ev4_A">
+                    <input type="radio" name="jawaban_evaluasi_4" id="ev4_A" value="A" required>
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>A. Karena menghambat peresapan (infiltrasi) air hujan ke dalam tanah</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev4_B">
+                    <input type="radio" name="jawaban_evaluasi_4" id="ev4_B" value="B">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>B. Karena hewan liar meminum seluruh persediaan air</span>
+                    </span>
+                  </label>
+                  <label class="choice-card-option" for="ev4_C">
+                    <input type="radio" name="jawaban_evaluasi_4" id="ev4_C" value="C">
+                    <span class="choice-card-body py-2">
+                      <span class="choice-radio-indicator"></span>
+                      <span>C. Karena matahari berhenti bersinar di hutan gundul</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Question 5: Uraian Simpulan -->
+              <div class="sibaca-card p-4 mb-0">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge bg-success text-white rounded-pill px-3 py-1">Soal Uraian</span>
+                  <span class="small text-muted">Sintesis Pemahaman</span>
+                </div>
+                <label for="penjelasan_siswa_eval" class="form-label-sibaca">
+                  5. Tuliskan kesimpulan menyeluruh dari teks bacaan dengan kalimatmu sendiri!
+                </label>
+                <textarea class="form-control form-control-sibaca" id="penjelasan_siswa_eval" name="penjelasan_siswa" rows="3" placeholder="Tuliskan kesimpulan bacaan di sini..." required></textarea>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="text-end pt-3">
+                <button type="submit" id="btnSubmitEvaluasi" class="btn btn-sibaca-yellow px-5 py-3 fs-6">
+                  <i class="bi bi-send-check-fill me-2"></i> Kumpulkan & Selesaikan Evaluasi
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="footer-sibaca" role="contentinfo">
+    <div class="container text-center small text-muted">
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SIBACA Core JS -->
+  <script src="/assets/js/main.js"></script>
+  <script>
+    // Countdown Timer (20 minutes)
+    let timeLeft = 20 * 60;
+    const timerEl = document.getElementById('examTimer');
+    const timerInterval = setInterval(() => {
+      timeLeft--;
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        timerEl.textContent = '00:00';
+        window.SIBACA?.showSibacaToast('Waktu Habis!', 'Waktu ujian telah berakhir, jawabanmu akan dikumpulkan otomatis.', 'warning');
+        document.getElementById('formEvaluasi').submit();
+        return;
+      }
+      const mins = Math.floor(timeLeft / 60);
+      const secs = timeLeft % 60;
+      timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (timeLeft < 180) {
+        timerEl.classList.add('text-danger');
+      }
+    }, 1000);
+
+    // Save eval responses in localStorage for hasil-evaluasi.html demo view
+    document.getElementById('formEvaluasi').addEventListener('submit', function() {
+      try {
+        const answers = {
+          name: document.getElementById('username_eval').value,
+          nisn: document.getElementById('nisn_eval').value,
+          q1: document.querySelector('input[name="jawaban_evaluasi_1"]:checked')?.value || 'B',
+          q2: document.querySelector('input[name="jawaban_evaluasi_2"]:checked')?.value || 'C',
+          q3: document.querySelector('input[name="jawaban_evaluasi_3"]:checked')?.value || 'B',
+          q4: document.querySelector('input[name="jawaban_evaluasi_4"]:checked')?.value || 'A',
+          uraian: document.getElementById('penjelasan_siswa_eval').value,
+          submittedAt: new Date().toLocaleTimeString('id-ID')
+        };
+        localStorage.setItem('sibaca_last_eval', JSON.stringify(answers));
+      } catch(e) {}
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Evaluasi Literasi - SIBACA</title>
+  <meta name="description" content="Laporan hasil evaluasi kemampuan membaca pemahaman teks informasi, analisis kompetensi, dan sertifikat belajar.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom SIBACA CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+  <!-- Shared Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
+    <div class="container">
+      <a class="navbar-brand navbar-brand-sibaca" href="index.html">
+        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
+        <i class="bi bi-list fs-2 text-primary"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSibacaNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="index.html">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="materi.html">Materi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="sq3r.html">SQ3R</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="e-lkpd.html">E-LKPD</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="latihan.html">Latihan</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="game.html">Game</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca active" aria-current="page" href="evaluasi.html">Evaluasi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="refleksi.html">Refleksi</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="user-profile-badge">
+            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+            <span>Halo, Siswa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+
+      <!-- Breadcrumbs -->
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-sibaca">
+          <li class="breadcrumb-item"><a href="index.html">Beranda</a></li>
+          <li class="breadcrumb-item"><a href="evaluasi.html">Evaluasi</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Hasil & Rapor</li>
+        </ol>
+      </nav>
+
+      <!-- Main Result Card -->
+      <div class="sibaca-card p-4 p-md-5 mb-4 position-relative overflow-hidden">
+        
+        <div class="row g-4 align-items-center">
+          <!-- Left Trophy & Final Score -->
+          <div class="col-lg-5 text-center border-end-lg">
+            <div class="mb-3">
+              <img src="/assets/images/trophy.jpg" alt="Piala Capaian Siswa" class="img-fluid" style="width: 150px; height: 150px; object-fit: contain;">
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold fs-6 mb-2">
+              <i class="bi bi-patch-check-fill me-1"></i> Tuntas (Sangat Baik)
+            </span>
+            <div class="display-3 fw-bold text-navy my-1 font-heading" id="displayScore">
+              95<span class="fs-4 text-muted">/100</span>
+            </div>
+            <p class="text-secondary small mb-3">Nilai Akhir Evaluasi Literasi Teks Informasi</p>
+            <div class="d-inline-flex gap-2">
+              <span class="badge bg-primary text-white rounded-pill px-3 py-1">Kategori: A</span>
+              <span class="badge bg-warning text-dark rounded-pill px-3 py-1">Predikat: Mahir</span>
+            </div>
+          </div>
+
+          <!-- Right Student Info & Breakdown -->
+          <div class="col-lg-7 ps-lg-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h1 class="h3 fw-bold text-navy mb-1" id="studentDisplayName">Ahmad Rizky Pratama</h1>
+                <p class="small text-muted mb-0">NISN: <span id="studentDisplayNisn">0098472311</span> | Selesai pada: <span id="evalTime">Hari ini, 10:15 WIB</span></p>
+              </div>
+              <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Cetak Rapor
+              </button>
+            </div>
+
+            <hr class="my-3">
+
+            <h2 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Analisis Kompetensi Membaca:</h2>
+
+            <!-- Bar 1 -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>1. Menemukan Gagasan Pokok & Ide Utama</span>
+                <span class="text-success">100%</span>
+              </div>
+              <div class="progress rounded-pill" style="height: 10px;">
+                <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Bar 2 -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>2. Mengidentifikasi Fakta & Data Kuantitatif</span>
+                <span class="text-primary">100%</span>
+              </div>
+              <div class="progress rounded-pill" style="height: 10px;">
+                <div class="progress-bar bg-primary rounded-pill" role="progressbar" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Bar 3 -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>3. Memahami Hubungan Kausalitas (Sebab-Akibat)</span>
+                <span class="text-info">100%</span>
+              </div>
+              <div class="progress rounded-pill" style="height: 10px;">
+                <div class="progress-bar bg-info rounded-pill" role="progressbar" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Bar 4 -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>4. Menyintesis & Menyimpulkan Bacaan Mandiri</span>
+                <span class="text-warning">90%</span>
+              </div>
+              <div class="progress rounded-pill" style="height: 10px;">
+                <div class="progress-bar bg-warning rounded-pill" role="progressbar" style="width: 90%"></div>
+              </div>
+            </div>
+
+            <!-- Teacher Note Card -->
+            <div class="p-3 bg-light rounded-4 border mt-4">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-chat-heart-fill text-danger"></i>
+                <strong class="small text-navy">Catatan Umpan Balik Guru:</strong>
+              </div>
+              <p class="small text-secondary mb-0">
+                "Selamat! Kamu telah menerapkan seluruh 5 tahapan SQ3R secara disiplin. Analisis gagasan utama dan penarikan kesimpulanmu terstruktur dengan sangat baik. Pertahankan prestasimu!"
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Actions Bottom Strip -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <a href="index.html" class="btn btn-outline-secondary rounded-pill px-4">
+          <i class="bi bi-house-door me-1"></i> Kembali ke Beranda
+        </a>
+        <div class="d-flex gap-2">
+          <a href="evaluasi.html" class="btn btn-outline-primary rounded-pill px-3">
+            <i class="bi bi-arrow-repeat me-1"></i> Coba Evaluasi Lagi
+          </a>
+          <a href="refleksi.html" class="btn btn-sibaca-yellow px-4">
+            <span>Isi Lembar Refleksi</span>
+            <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="footer-sibaca" role="contentinfo">
+    <div class="container text-center small text-muted">
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SIBACA Core JS -->
+  <script src="/assets/js/main.js"></script>
+  <script>
+    // Read saved eval data if present
+    try {
+      const saved = localStorage.getItem('sibaca_last_eval');
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (data.name) document.getElementById('studentDisplayName').textContent = data.name;
+        if (data.nisn) document.getElementById('studentDisplayNisn').textContent = data.nisn;
+        if (data.submittedAt) document.getElementById('evalTime').textContent = `Hari ini, ${data.submittedAt}`;
+      }
+    } catch(e) {}
+  </script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivitas SQ3R Interaktif - SIBACA</title>
+  <meta name="description" content="Lakukan 5 tahap membaca pemahaman SQ3R: Survey, Question, Read, Recite, dan Review secara langsung dan interaktif.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom SIBACA CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+  <!-- Shared Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
+    <div class="container">
+      <a class="navbar-brand navbar-brand-sibaca" href="index.html">
+        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
+        <i class="bi bi-list fs-2 text-primary"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSibacaNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="index.html">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="materi.html">Materi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca active" aria-current="page" href="sq3r.html">SQ3R</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="e-lkpd.html">E-LKPD</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="latihan.html">Latihan</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="game.html">Game</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="evaluasi.html">Evaluasi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="refleksi.html">Refleksi</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="user-profile-badge">
+            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+            <span>Halo, Siswa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+
+      <!-- Breadcrumbs & Top Navigation Bar -->
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <a href="sq3r.html" class="text-secondary fw-semibold small text-decoration-none">
+          <i class="bi bi-arrow-left me-1"></i> Kembali ke daftar
+        </a>
+        <div class="badge bg-light text-primary border px-3 py-2 rounded-pill fw-bold fs-6" id="stepCounter">
+          1/5
+        </div>
+      </div>
+
+      <!-- Step Wizard Progress Bar (Connected Nodes) -->
+      <nav class="step-wizard-bar" aria-label="Tahapan SQ3R">
+        <div class="step-wizard-node active" data-step="1" id="stepNode1" role="button" tabindex="0" aria-label="Tahap 1: Survey">
+          <div class="step-node-bubble">1</div>
+          <span class="step-node-label">Survey</span>
+        </div>
+        <div class="step-wizard-node" data-step="2" id="stepNode2" role="button" tabindex="0" aria-label="Tahap 2: Question">
+          <div class="step-node-bubble">2</div>
+          <span class="step-node-label">Question</span>
+        </div>
+        <div class="step-wizard-node" data-step="3" id="stepNode3" role="button" tabindex="0" aria-label="Tahap 3: Read">
+          <div class="step-node-bubble">3</div>
+          <span class="step-node-label">Read</span>
+        </div>
+        <div class="step-wizard-node" data-step="4" id="stepNode4" role="button" tabindex="0" aria-label="Tahap 4: Recite">
+          <div class="step-node-bubble">4</div>
+          <span class="step-node-label">Recite</span>
+        </div>
+        <div class="step-wizard-node" data-step="5" id="stepNode5" role="button" tabindex="0" aria-label="Tahap 5: Review">
+          <div class="step-node-bubble">5</div>
+          <span class="step-node-label">Review</span>
+        </div>
+      </nav>
+
+      <!-- Main Form Container for SQ3R Activity -->
+      <form id="formSq3rAktivitas" action="#" method="post" data-sibaca-form data-redirect="e-lkpd.html">
+        <!-- Semantic hidden inputs for future PHP POST handling -->
+        <input type="hidden" name="aktivitas_id" value="sq3r_01">
+        <input type="hidden" name="materi_id" value="teks_info_air">
+        <input type="hidden" name="judul_bacaan" value="Mengapa Kita Harus Menghemat Air?">
+        <input type="hidden" name="tahap_sq3r" id="hiddenTahapSq3r" value="1">
+
+        <!-- ==========================================
+             PANEL 1: SURVEY
+             ========================================== -->
+        <section class="sq3r-step-panel sibaca-card" data-step="1" id="panelSurvey" aria-labelledby="surveyHeading">
+          <div class="d-inline-block bg-primary text-white rounded-pill px-3 py-1 small fw-bold mb-2">
+            Misi 1 – Survey
+          </div>
+          <h1 id="surveyHeading" class="h3 fw-bold text-navy mb-1">Ayo kenali teks sebelum membacanya!</h1>
+          <p class="text-secondary small mb-4">
+            Perhatikan judul dan gambar berikut. Menurutmu, teks ini akan membahas tentang apa?
+          </p>
+
+          <div class="row g-4 align-items-center">
+            <!-- Left Illustrated Card -->
+            <div class="col-lg-6">
+              <div class="p-4 bg-light rounded-4 border text-center">
+                <h2 class="h5 fw-bold text-navy mb-3">Mengapa Kita Harus Menghemat Air?</h2>
+                <div class="position-relative overflow-hidden rounded-4 border shadow-sm">
+                  <img src="/assets/images/water-conservation.jpg" alt="Ilustrasi kran air dan bola bumi" class="img-fluid w-100" style="max-height: 280px; object-fit: cover;">
+                </div>
+                <div class="small text-muted mt-2 fst-italic">
+                  <i class="bi bi-info-circle me-1"></i> Perhatikan ilustrasi air bersih dan kelestarian bumi di atas.
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Question Options -->
+            <div class="col-lg-6">
+              <div class="p-4 bg-white rounded-4 border shadow-none">
+                <h3 class="h6 fw-bold text-primary mb-3">
+                  <i class="bi bi-patch-question-fill me-1"></i> Pilih jawaban yang paling sesuai!
+                </h3>
+
+                <!-- Radio Option 1 -->
+                <label class="choice-card-option" for="surveyOpt1">
+                  <input type="radio" name="jawaban_survey" id="surveyOpt1" value="cara_membuat_air_bersih" required>
+                  <span class="choice-card-body">
+                    <span class="choice-radio-indicator"></span>
+                    <span>Cara membuat air bersih</span>
+                  </span>
+                </label>
+
+                <!-- Radio Option 2 -->
+                <label class="choice-card-option" for="surveyOpt2">
+                  <input type="radio" name="jawaban_survey" id="surveyOpt2" value="pentingnya_menghemat_air">
+                  <span class="choice-card-body">
+                    <span class="choice-radio-indicator"></span>
+                    <span>Pentingnya menghemat air</span>
+                  </span>
+                </label>
+
+                <!-- Radio Option 3 -->
+                <label class="choice-card-option" for="surveyOpt3">
+                  <input type="radio" name="jawaban_survey" id="surveyOpt3" value="jenis_sumber_air">
+                  <span class="choice-card-body">
+                    <span class="choice-radio-indicator"></span>
+                    <span>Jenis-jenis sumber air</span>
+                  </span>
+                </label>
+
+                <!-- Radio Option 4 -->
+                <label class="choice-card-option" for="surveyOpt4">
+                  <input type="radio" name="jawaban_survey" id="surveyOpt4" value="kegiatan_bermain_air">
+                  <span class="choice-card-body">
+                    <span class="choice-radio-indicator"></span>
+                    <span>Kegiatan bermain dengan air</span>
+                  </span>
+                </label>
+
+                <!-- Additional survey note (optional) -->
+                <div class="mt-3">
+                  <label for="catatan_survey" class="form-label-sibaca small">Catatan Awalmu (Opsional):</label>
+                  <input type="text" class="form-control form-control-sibaca" id="catatan_survey" name="catatan_survey" placeholder="Contoh: Saya menduga teks ini membahas penghematan keran air...">
+                </div>
+
+                <div class="text-end mt-4">
+                  <button type="button" class="btn-sibaca-primary" data-action="next-step" id="btnSurveyNext">
+                    <span>Lanjut ke Question</span>
+                    <i class="bi bi-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PANEL 2: QUESTION
+             ========================================== -->
+        <section class="sq3r-step-panel sibaca-card d-none" data-step="2" id="panelQuestion" aria-labelledby="questionHeading">
+          <div class="d-inline-block bg-success text-white rounded-pill px-3 py-1 small fw-bold mb-2">
+            Misi 2 – Question
+          </div>
+          <h1 id="questionHeading" class="h3 fw-bold text-navy mb-1">Apa yang ingin kamu ketahui dari teks ini?</h1>
+          <p class="text-secondary small mb-4">
+            Tuliskan pertanyaan yang ingin kamu cari jawabannya saat membaca nanti!
+          </p>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="p-4 bg-light rounded-4 border">
+                
+                <div class="mb-4">
+                  <label for="pertanyaan_1" class="form-label-sibaca">
+                    <span class="badge bg-primary me-2">1</span> Pertanyaan Pertama:
+                  </label>
+                  <input type="text" class="form-control form-control-sibaca" id="pertanyaan_1" name="pertanyaan_1" placeholder="Contoh: Mengapa kita harus menghemat air?" required>
+                </div>
+
+                <div class="mb-3">
+                  <label for="pertanyaan_2" class="form-label-sibaca">
+                    <span class="badge bg-primary me-2">2</span> Pertanyaan Kedua:
+                  </label>
+                  <input type="text" class="form-control form-control-sibaca" id="pertanyaan_2" name="pertanyaan_2" placeholder="Contoh: Apa akibat jika air digunakan secara berlebihan?">
+                </div>
+
+                <div class="mascot-tip-pill">
+                  <img src="/assets/images/mascot.jpg" alt="Mascot Siswa">
+                  <div>
+                    <strong>Tips Cerdas:</strong> Pertanyaan yang baik akan membantumu lebih mudah memahami isi bacaan saat kamu mulai membaca!
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                  <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-action="prev-step">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali ke Survey
+                  </button>
+                  <button type="button" class="btn-sibaca-primary" data-action="next-step" id="btnQuestionNext">
+                    <span>Lanjut ke Read</span>
+                    <i class="bi bi-arrow-right"></i>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Helpful Question Guide -->
+            <div class="col-lg-4">
+              <div class="sibaca-card p-4 border bg-white h-100">
+                <h3 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Kata Tanya Bantuan (5W+1H):</h3>
+                <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-0">
+                  <li class="p-2 bg-light rounded-3"><strong>Apa:</strong> Menanyakan fakta atau hal yang dibahas.</li>
+                  <li class="p-2 bg-light rounded-3"><strong>Mengapa:</strong> Menanyakan alasan dan sebab-akibat penting.</li>
+                  <li class="p-2 bg-light rounded-3"><strong>Bagaimana:</strong> Menanyakan cara atau langkah nyata.</li>
+                  <li class="p-2 bg-light rounded-3"><strong>Siapa:</strong> Menanyakan pihak atau orang yang terlibat.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PANEL 3: READ
+             ========================================== -->
+        <section class="sq3r-step-panel sibaca-card d-none" data-step="3" id="panelRead" aria-labelledby="readHeading">
+          <div class="d-inline-block bg-warning text-dark rounded-pill px-3 py-1 small fw-bold mb-2">
+            Misi 3 – Read
+          </div>
+          <h1 id="readHeading" class="h3 fw-bold text-navy mb-1">Baca teks berikut dengan teliti!</h1>
+          <p class="text-secondary small mb-3">
+            Gunakan matamu untuk membaca kalimat demi kalimat dan temukan jawaban dari pertanyaan yang telah kamu buat!
+          </p>
+
+          <!-- Reading Toolbar -->
+          <div class="reading-toolbar mb-3">
+            <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 shadow-none" data-action="tts-read" data-target="#readingPassage">
+              <i class="bi bi-volume-up-fill me-1"></i> Dengarkan teks
+            </button>
+            <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 shadow-none" data-action="toggle-font-size" data-target="#readingPassage">
+              <i class="bi bi-zoom-in me-1"></i> Perbesar teks
+            </button>
+          </div>
+
+          <!-- Reading Passage as in Screenshot -->
+          <article class="reading-text-panel shadow-sm mb-4" id="readingPassage">
+            <h2 class="h4 fw-bold text-navy text-center mb-4">Mengapa Kita Harus Menghemat Air?</h2>
+            <p>
+              Air adalah salah satu sumber daya alam yang sangat penting bagi kehidupan manusia. Tubuh kita membutuhkan air untuk tetap sehat, serta air juga digunakan untuk pertanian, industri, dan kegiatan sehari-hari lainnya. Namun, air tidak selalu tersedia dengan mudah.
+            </p>
+            <p>
+              Jika air digunakan secara berlebihan, maka ketersediaan air bersih dapat berkurang. Oleh karena itu, kita perlu menghemat air mulai dari hal kecil, seperti menutup keran saat tidak digunakan dan menggunakan air seperlunya.
+            </p>
+          </article>
+
+          <!-- Key terms highlight / Keyword finder -->
+          <div class="mb-4 p-3 bg-light rounded-4 border">
+            <label for="kata_kunci" class="form-label-sibaca small mb-1">
+              <i class="bi bi-tags-fill text-primary me-1"></i> Kata Kunci Penting yang Kamu Temukan:
+            </label>
+            <input type="text" class="form-control form-control-sibaca" id="kata_kunci" name="kata_kunci" placeholder="Contoh: air bersih, menghemat air, keran, sumber daya alam">
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-4">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-action="prev-step">
+              <i class="bi bi-arrow-left me-1"></i> Kembali ke Question
+            </button>
+            <button type="button" class="btn-sibaca-primary" data-action="next-step" id="btnReadNext">
+              <span>Lanjut ke Recite</span>
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PANEL 4: RECITE
+             ========================================== -->
+        <section class="sq3r-step-panel sibaca-card d-none" data-step="4" id="panelRecite" aria-labelledby="reciteHeading">
+          <div class="d-inline-block text-white rounded-pill px-3 py-1 small fw-bold mb-2" style="background-color: #8b5cf6;">
+            Misi 4 – Recite
+          </div>
+          <h1 id="reciteHeading" class="h3 fw-bold text-navy mb-1">Sekarang, ceritakan kembali apa yang kamu pahami!</h1>
+          <p class="text-secondary small mb-4">
+            Tuliskan jawabanmu dengan bahasa sendiri tanpa perlu mencontek kata perkata secara persis.
+          </p>
+
+          <div class="p-4 bg-light rounded-4 border mb-4">
+            <!-- Question 1 -->
+            <div class="mb-4">
+              <label for="gagasan_utama" class="form-label-sibaca">
+                1. Apa gagasan utama dari teks tersebut?
+              </label>
+              <textarea class="form-control form-control-sibaca" id="gagasan_utama" name="gagasan_utama" rows="3" placeholder="Tulis jawaban di sini..." required></textarea>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="mb-4">
+              <label for="informasi_penting" class="form-label-sibaca">
+                2. Sebutkan 2 informasi penting yang kamu temukan!
+              </label>
+              <textarea class="form-control form-control-sibaca" id="informasi_penting" name="informasi_penting" rows="3" placeholder="Tulis jawaban di sini..."></textarea>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="mb-3">
+              <label for="penjelasan_siswa" class="form-label-sibaca">
+                3. Jelaskan kembali isi teks dengan bahasamu sendiri!
+              </label>
+              <textarea class="form-control form-control-sibaca" id="penjelasan_siswa" name="penjelasan_siswa" rows="3" placeholder="Tulis jawaban di sini..."></textarea>
+            </div>
+
+            <!-- Mascot Pill Encouragement as in screenshot -->
+            <div class="mascot-tip-pill">
+              <img src="/assets/images/mascot.jpg" alt="Mascot Siswa">
+              <div>
+                <strong>Kamu hebat!</strong> Setiap jawabanmu adalah bentuk pemahaman yang berharga!
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-4">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-action="prev-step">
+              <i class="bi bi-arrow-left me-1"></i> Kembali ke Read
+            </button>
+            <button type="button" class="btn-sibaca-primary" data-action="next-step" id="btnReciteNext">
+              <span>Lanjut ke Review</span>
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PANEL 5: REVIEW
+             ========================================== -->
+        <section class="sq3r-step-panel sibaca-card d-none" data-step="5" id="panelReview" aria-labelledby="reviewHeading">
+          <div class="d-inline-block text-white rounded-pill px-3 py-1 small fw-bold mb-2" style="background-color: #f43f5e;">
+            Misi 5 – Review
+          </div>
+          <h1 id="reviewHeading" class="h3 fw-bold text-navy mb-1">Yuk, periksa kembali pemahamanmu!</h1>
+          <p class="text-secondary small mb-4">
+            Jawab pertanyaan evaluasi kilat untuk memastikan semua pemahamanmu sudah kokoh.
+          </p>
+
+          <div class="row g-4 align-items-stretch">
+            <!-- Left Review Form -->
+            <div class="col-lg-7">
+              <div class="p-4 bg-light rounded-4 border h-100 d-flex flex-direction-column justify-content-between">
+                <div>
+                  <!-- Review Q1 -->
+                  <div class="mb-4">
+                    <label class="form-label-sibaca mb-2">1. Gagasan utama teks tersebut adalah ...</label>
+                    
+                    <label class="choice-card-option" for="reviewOpt1">
+                      <input type="radio" name="jawaban_review_1" id="reviewOpt1" value="pentingnya_menghemat_air" required>
+                      <span class="choice-card-body py-2">
+                        <span class="choice-radio-indicator"></span>
+                        <span>Pentingnya menghemat air</span>
+                      </span>
+                    </label>
+
+                    <label class="choice-card-option" for="reviewOpt2">
+                      <input type="radio" name="jawaban_review_1" id="reviewOpt2" value="cara_membuat_air_bersih">
+                      <span class="choice-card-body py-2">
+                        <span class="choice-radio-indicator"></span>
+                        <span>Cara membuat air bersih</span>
+                      </span>
+                    </label>
+
+                    <label class="choice-card-option" for="reviewOpt3">
+                      <input type="radio" name="jawaban_review_1" id="reviewOpt3" value="jenis_sumber_air">
+                      <span class="choice-card-body py-2">
+                        <span class="choice-radio-indicator"></span>
+                        <span>Jenis-jenis sumber air</span>
+                      </span>
+                    </label>
+
+                    <label class="choice-card-option" for="reviewOpt4">
+                      <input type="radio" name="jawaban_review_1" id="reviewOpt4" value="kegiatan_bermain_air">
+                      <span class="choice-card-body py-2">
+                        <span class="choice-radio-indicator"></span>
+                        <span>Kegiatan bermain dengan air</span>
+                      </span>
+                    </label>
+                  </div>
+
+                  <!-- Review Q2 -->
+                  <div class="mb-3">
+                    <label for="kesimpulan" class="form-label-sibaca">2. Tuliskan kesimpulan dari teks tersebut!</label>
+                    <textarea class="form-control form-control-sibaca" id="kesimpulan" name="kesimpulan" rows="3" placeholder="Tulis kesimpulanmu di sini..." required></textarea>
+                  </div>
+                </div>
+
+                <!-- Star tip badge as in screenshot -->
+                <div class="p-3 bg-warning-subtle border border-warning rounded-4 d-flex align-items-center gap-2 text-warning-emphasis fw-bold small mt-3">
+                  <i class="bi bi-star-fill text-warning fs-5"></i>
+                  <span>Hebat! Kamu sudah menyelesaikan pembelajaran SQ3R!</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Completion Card as in screenshot -->
+            <div class="col-lg-5">
+              <div class="p-4 bg-white rounded-4 border text-center h-100 d-flex flex-column align-items-center justify-content-center shadow-sm">
+                
+                <div class="mb-3">
+                  <img src="/assets/images/trophy.jpg" alt="Piala Prestasi Emas" class="img-fluid" style="width: 140px; height: 140px; object-fit: contain;">
+                </div>
+
+                <h2 class="h5 fw-bold text-navy mb-2">Kamu sudah sampai di tahap akhir SQ3R!</h2>
+                <p class="text-secondary small mb-4">
+                  Terus asah kemampuan membacamu, ya!
+                </p>
+
+                <button type="submit" id="btnFinalFinish" class="btn btn-success rounded-pill px-4 py-2 fw-bold text-white shadow-sm w-100" style="background-color: #10b981; border-color: #10b981;">
+                  <span>Selesai & Lanjut ke E-LKPD</span>
+                  <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+
+                <div class="small text-muted mt-3">
+                  <i class="bi bi-cloud-arrow-up me-1"></i> Data siap dikirim via POST saat backend aktif.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-4">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-action="prev-step">
+              <i class="bi bi-arrow-left me-1"></i> Kembali ke Recite
+            </button>
+          </div>
+        </section>
+
+      </form>
+
+      <!-- Bottom Breadcrumbs Reference -->
+      <div class="mt-4 text-center small text-muted">
+        <span>Beranda</span> &gt; <span>SQ3R</span> &gt; <strong class="text-navy">Aktivitas Membaca Pemahaman</strong>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="footer-sibaca" role="contentinfo">
+    <div class="container text-center small text-muted">
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SIBACA Core JS -->
+  <script src="/assets/js/main.js"></script>
+  <!-- SQ3R Interactive Wizard JS -->
+  <script src="/assets/js/sq3r-activity.js"></script>
+</body>
+</html>

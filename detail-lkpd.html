@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengerjaan E-LKPD Interaktif - SIBACA</title>
+  <meta name="description" content="Lembar Kerja Peserta Didik Elektronik interaktif: baca teks, diskusikan pertanyaan, dan simpan lembar kerja.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom SIBACA CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+  <!-- Shared Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
+    <div class="container">
+      <a class="navbar-brand navbar-brand-sibaca" href="index.html">
+        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
+        <i class="bi bi-list fs-2 text-primary"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSibacaNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="index.html">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="materi.html">Materi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="sq3r.html">SQ3R</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca active" aria-current="page" href="e-lkpd.html">E-LKPD</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="latihan.html">Latihan</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="game.html">Game</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="evaluasi.html">Evaluasi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-sibaca" href="refleksi.html">Refleksi</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="user-profile-badge">
+            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+            <span>Halo, Siswa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+
+      <!-- Breadcrumbs -->
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-sibaca">
+          <li class="breadcrumb-item"><a href="index.html">Beranda</a></li>
+          <li class="breadcrumb-item"><a href="e-lkpd.html">E-LKPD</a></li>
+          <li class="breadcrumb-item active" aria-current="page">LKPD 1: Konservasi Air Bersih</li>
+        </ol>
+      </nav>
+
+      <div class="sibaca-header-card p-4 mb-4">
+        <div>
+          <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 fw-bold mb-2">
+            <i class="bi bi-people-fill me-1"></i> Lembar Kerja Kelompok
+          </span>
+          <h1 class="h3 fw-bold text-navy mb-1">LKPD 1: Konservasi Air Bersih di Sekolah</h1>
+          <p class="text-secondary small mb-0">Petunjuk: Bacalah teks dengan cermat, diskusikan dengan rekan kelompokmu, dan lengkapi pertanyaan berikut.</p>
+        </div>
+        <a href="e-lkpd.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+          <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
+        </a>
+      </div>
+
+      <!-- Form Submission Container -->
+      <form id="formDetailLkpd" action="#" method="post" data-sibaca-form data-redirect="latihan.html">
+        <!-- Stable name attributes for future PHP POST integration -->
+        <input type="hidden" name="lkpd_id" value="lkpd-01">
+        <input type="hidden" name="materi_id" value="teks_info_air">
+        <input type="hidden" name="judul_bacaan" value="Konservasi Air Bersih di Lingkungan Sekolah">
+
+        <div class="row g-4">
+          <!-- Left Column: Reading Material -->
+          <div class="col-lg-6">
+            <div class="sibaca-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="fs-6 fw-bold text-navy mb-0"><i class="bi bi-book-half text-primary me-2"></i>Teks Bacaan Referensi</h2>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 shadow-none" data-action="tts-read" data-target="#readingLkpdText">
+                    <i class="bi bi-volume-up-fill me-1"></i> Dengar
+                  </button>
+                  <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 shadow-none" data-action="toggle-font-size" data-target="#readingLkpdText">
+                    <i class="bi bi-zoom-in me-1"></i> Zoom
+                  </button>
+                </div>
+              </div>
+
+              <div id="readingLkpdText" class="reading-text-panel bg-light p-3 rounded-4 mb-3" style="max-height: 480px; overflow-y: auto;">
+                <h3 class="h6 fw-bold text-primary mb-2">Konservasi Air Bersih di Sekolah Kita</h3>
+                <p class="small text-secondary">
+                  Sekolah adalah tempat bagi ratusan siswa dan guru beraktivitas setiap hari. Penggunaan air bersih di sekolah sangat besar, mulai dari keperluan sanitasi toilet, mencuci tangan sebelum makan di kantin, menyiram tanaman taman sekolah, hingga membersihkan ruang kelas.
+                </p>
+                <p class="small text-secondary">
+                  Berdasarkan survei lingkungan, seringkali ditemukan keran toilet yang tidak ditutup rapat sehingga menetes terus-menerus sepanjang hari. Satu tetesan keran yang bocor dapat membuang hingga 20 liter air bersih per hari. Jika ada 5 keran bocor di sekolah, maka ratusan liter air terbuang sia-sia setiap minggunya.
+                </p>
+                <p class="small text-secondary mb-0">
+                  Konservasi air dapat dimulai dengan langkah sederhana namun berdampak besar. Setiap siswa dapat menjadi "Duta Air" dengan membiasakan diri mematikan keran setelah cuci tangan, segera melapor kepada petugas jika melihat pipa bocor, dan menampung air hujan untuk menyiram kebun sekolah.
+                </p>
+              </div>
+
+              <div class="p-3 bg-warning-subtle rounded-3 border border-warning-subtle small text-warning-emphasis">
+                <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+                <strong>Tugasmu:</strong> Carilah data angka dan gagasan utama dari tiap paragraf untuk menjawab pertanyaan di samping kanan.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Form Questions -->
+          <div class="col-lg-6">
+            <div class="sibaca-card p-4">
+              <h2 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-pencil-fill text-danger me-2"></i>Lembar Jawaban Siswa</h2>
+
+              <!-- Identity section -->
+              <div class="row g-2 mb-3 p-3 bg-light rounded-4">
+                <div class="col-md-6">
+                  <label for="nama_kelompok" class="form-label-sibaca small">Nama Kelompok / Siswa:</label>
+                  <input type="text" class="form-control form-control-sibaca form-control-sm" id="nama_kelompok" name="nama_siswa" placeholder="Kelompok Bintang 5" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="kelas_siswa" class="form-label-sibaca small">Kelas:</label>
+                  <input type="text" class="form-control form-control-sibaca form-control-sm" id="kelas_siswa" name="kelas" placeholder="Kelas V-A" required>
+                </div>
+                <div class="col-12 mt-2">
+                  <label for="anggota_kelompok" class="form-label-sibaca small">Nama Anggota (pisahkan dengan koma):</label>
+                  <input type="text" class="form-control form-control-sibaca form-control-sm" id="anggota_kelompok" name="anggota_kelompok" placeholder="Budi, Siti, Edo, Lani">
+                </div>
+              </div>
+
+              <!-- Question 1: Gagasan Utama -->
+              <div class="mb-3">
+                <label for="gagasan_utama_lkpd" class="form-label-sibaca">
+                  1. Apa gagasan pokok dari paragraf kedua bacaan?
+                </label>
+                <textarea class="form-control form-control-sibaca" id="gagasan_utama_lkpd" name="gagasan_utama" rows="2" placeholder="Tuliskan gagasan pokok paragraf ke-2..." required></textarea>
+              </div>
+
+              <!-- Question 2: Informasi Penting / Data Fakta -->
+              <div class="mb-3">
+                <label for="informasi_penting_lkpd" class="form-label-sibaca">
+                  2. Sebutkan fakta angka (data kuantitatif) yang disebutkan dalam teks!
+                </label>
+                <textarea class="form-control form-control-sibaca" id="informasi_penting_lkpd" name="informasi_penting" rows="2" placeholder="Contoh: Satu tetesan keran bocor membuang 20 liter air..." required></textarea>
+              </div>
+
+              <!-- Question 3: Solusi / Jawaban LKPD -->
+              <div class="mb-3">
+                <label for="jawaban_lkpd" class="form-label-sibaca">
+                  3. Menurut kelompokmu, apa 3 langkah nyata yang bisa dilakukan siswa di sekolah agar tidak boros air?
+                </label>
+                <textarea class="form-control form-control-sibaca" id="jawaban_lkpd" name="jawaban_lkpd" rows="3" placeholder="1... 2... 3..." required></textarea>
+              </div>
+
+              <!-- Catatan Diskusi LKPD -->
+              <div class="mb-4">
+                <label for="catatan_lkpd" class="form-label-sibaca small">
+                  Catatan Diskusi / Pertanyaan Tambahan (Opsional):
+                </label>
+                <input type="text" class="form-control form-control-sibaca" id="catatan_lkpd" name="catatan_lkpd" placeholder="Tuliskan jika ada kendala saat diskusi...">
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <a href="e-lkpd.html" class="btn btn-outline-secondary rounded-pill px-3">Batal</a>
+                <button type="submit" class="btn btn-sibaca-yellow">
+                  <span>Kirim Lembar Kerja</span>
+                  <i class="bi bi-send-check-fill ms-1"></i>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="footer-sibaca" role="contentinfo">
+    <div class="container text-center small text-muted">
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SIBACA Core JS -->
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>
