@@ -14,7 +14,7 @@ function require_login(): void
 {
     if (current_user() === null) {
         set_flash('error', 'Silakan login terlebih dahulu.');
-        redirect('/SIBACA/login.html');
+        redirect('/SIBACA/login.php');
     }
 }
 
@@ -37,6 +37,6 @@ function dashboard_path(string $role): string
         'admin' => '/SIBACA/admin/dashboard.php',
         'guru'  => '/SIBACA/guru/dashboard.php',
         'siswa' => '/SIBACA/siswa/dashboard.php',
-        default => '/SIBACA/login.html',
+        default => '/SIBACA/login.php',
     };
 }
