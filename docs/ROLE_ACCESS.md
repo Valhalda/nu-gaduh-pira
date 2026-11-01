@@ -37,13 +37,13 @@ Role yang dipilih di form hanya menentukan jenis identitas pencarian. Server tet
 - `password`: minimal 8 karakter.
 - `_csrf`: token CSRF session.
 
-## Catatan integrasi frontend
+## Halaman frontend PHP
 
-Form lama pada `login.html` masih perlu diubah:
-- Ganti `action="#"` menjadi `/SIBACA/auth/login.php`.
-- Tambahkan input hidden `_csrf` yang diisi token session.
-- Ubah nama field identitas menjadi `identifier`.
-- Hapus fungsi pengisian kredensial demo dan data login demo.
-- Pertahankan pemilihan role, tetapi jangan mengandalkan role dari browser sebagai sumber otorisasi.
+- `login.php`: formulir login tiga role, token CSRF, dan identitas dinamis (NISN untuk siswa; username untuk admin/guru). Kredensial demo telah dihapus.
+- `login.html`: pengalihan kompatibilitas menuju `login.php` untuk tautan lama.
+- `admin/dashboard.php`, `guru/dashboard.php`, `siswa/dashboard.php`: dashboard terpisah dengan pemeriksaan role di sisi server.
+- `admin/users/index.php`: admin membuat akun guru atau siswa.
+- `guru/users/index.php`: guru hanya membuat akun siswa.
+- Logout menggunakan form POST dengan token CSRF.
 
-Halaman dashboard dan manajemen pengguna berbasis PHP akan ditambahkan pada tahap integrasi UI berikutnya.
+Semua halaman PHP memakai session dan helper bersama di folder `includes/`. Pastikan proyek ditempatkan pada `C:\\laragon\\www\\SIBACA` atau sesuaikan prefix `/SIBACA` pada URL jika nama folder berbeda.
