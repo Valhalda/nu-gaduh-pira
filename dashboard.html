@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Siswa - SIBACA (Sistem Informasi Baca dan Pemahaman)</title>
+  <meta name="description" content="Dashboard utama siswa SIBACA: Pusat pembelajaran literasi membaca, metode SQ3R, E-LKPD, Latihan, Evaluasi, Refleksi, Game Petualangan, Prestasi, Pengaturan, dan modul CRUD terintegrasi.">
+  <meta property="og:title" content="Dashboard Siswa - SIBACA">
+  <meta property="og:description" content="Pusat belajar literasi interaktif dan petualangan detektif edukatif di sekolah.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- SIBACA Core Stylesheet -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <!-- Student Dashboard Stylesheet -->
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+</head>
+<body class="dashboard-body">
+
+  <div class="dashboard-wrapper">
+
+    <!-- ==============================================================
+         1. SIDEBAR NAVIGASI (DESKTOP)
+         ============================================================== -->
+    <aside class="dashboard-sidebar" aria-label="Navigasi Utama Siswa">
+      
+      <!-- Brand Header -->
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand" data-dash-view="overview">
+          <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="130" height="38">
+          <span class="sidebar-brand-sub">SISWA</span>
+        </a>
+      </div>
+
+      <!-- User Card -->
+      <div class="sidebar-user-card">
+        <img src="/assets/images/mascot.jpg" alt="Foto Siswa" class="sidebar-user-avatar" width="44" height="44">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebarStudentName">Rafi Muhamad</div>
+          <div class="sidebar-user-rank">
+            <i class="bi bi-patch-check-fill text-primary"></i>
+            <span id="sidebarStudentRank">Detektif Penyelidik</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links (Integrated Views) -->
+      <div class="sidebar-nav-container">
+        
+        <div class="sidebar-section-title">Menu Utama</div>
+        <ul class="sidebar-nav-list">
+          <li class="sidebar-nav-item">
+            <a href="#overview" class="sidebar-nav-link active" data-dash-view="overview">
+              <i class="bi bi-grid-1x2-fill"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="#materi" class="sidebar-nav-link" data-dash-view="materi">
+              <i class="bi bi-book-half"></i>
+              <span>Materi Belajar</span>
+              <span class="sidebar-nav-badge">CRUD</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="#sq3r" class="sidebar-nav-link" data-dash-view="sq3r">
+              <i class="bi bi-diagram-3-fill"></i>
+              <span>Metode SQ3R</span>
+              <span class="sidebar-nav-badge">CRUD</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="#elkpd" class="sidebar-nav-link" data-dash-view="elkpd">
+              <i class="bi bi-journal-text"></i>
+              <span>E-LKPD</span>
+              <span class="sidebar-nav-badge">CRUD</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="#latihan" class="sidebar-nav-link" data-dash-view="latihan">
+              <i class="bi bi-pencil-square"></i>
+              <span>Latihan</span>
+              <span class="sidebar-nav-badge">CRUD</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="#evaluasi" class="sidebar-nav-link" data-dash-view="evaluasi">
+              <i class="bi bi-clipboard2-check-fill"></i>
+              <span>Evaluasi</span>
+              <span class="sidebar-nav-badge">CRUD</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="#refleksi" class="sidebar-nav-link" data-dash-view="refleksi">
+              <i class="bi bi-emoji-smile-fill"></i>
+              <span>Refleksi</span>
+              <span class="sidebar-nav-badge">CRUD</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="sidebar-section-title">Petualangan & Capaian</div>
+        <ul class="sidebar-nav-list">
+          <li class="sidebar-nav-item">
+            <a href="#game" class="sidebar-nav-link" data-dash-view="game">
+              <i class="bi bi-compass-fill text-warning"></i>
+              <span>Game Petualangan</span>
+              <span class="sidebar-nav-badge bg-warning text-dark">10 Level</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="#prestasi" class="sidebar-nav-link" data-dash-view="prestasi">
+              <i class="bi bi-award-fill text-success"></i>
+              <span>Prestasi Saya</span>
+              <span class="sidebar-nav-badge">CRUD</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="#pengaturan" class="sidebar-nav-link" data-dash-view="pengaturan">
+              <i class="bi bi-gear-fill"></i>
+              <span>Pengaturan</span>
+            </a>
+          </li>
+        </ul>
+
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <a href="login.html" class="sidebar-footer-btn">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Keluar / Ganti Akun</span>
+        </a>
+      </div>
+
+    </aside>
+
+    <!-- ==============================================================
+         2. MAIN DASHBOARD AREA
+         ============================================================== -->
+    <div class="dashboard-main">
+      
+      <!-- Top Bar -->
+      <header class="dashboard-topbar">
+        
+        <!-- Left: Mobile Toggle & Breadcrumb -->
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-sm btn-light border d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobileOffcanvas" aria-controls="sidebarMobileOffcanvas" aria-label="Buka Menu Sidebar">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          
+          <nav aria-label="breadcrumb">
+            <div class="topbar-breadcrumb">
+              <span class="d-none d-sm-inline">SIBACA</span>
+              <span class="d-none d-sm-inline">/</span>
+              <span class="crumb-active" id="topbarActiveBreadcrumb">Ringkasan Dashboard</span>
+            </div>
+          </nav>
+        </div>
+
+        <!-- Center: Quick Search Bar -->
+        <div class="topbar-search-box">
+          <i class="bi bi-search topbar-search-icon"></i>
+          <input type="text" class="topbar-search-input" id="topbarSearchInput" placeholder="Cari materi, SQ3R, kuis, misi..." aria-label="Cari modul">
+        </div>
+
+        <!-- Right: Actions & User Menu -->
+        <div class="topbar-actions">
+          
+          <!-- Notification Button -->
+          <button type="button" class="topbar-icon-btn" onclick="openDashboardModal('modalNotifikasiBelajar')" aria-label="Notifikasi Belajar" title="Notifikasi Belajar">
+            <i class="bi bi-bell"></i>
+            <span class="topbar-notif-dot" id="topbarNotifBadge"></span>
+          </button>
+
+          <!-- Settings Button -->
+          <button type="button" class="topbar-icon-btn d-none d-sm-flex" onclick="switchDashboardView('pengaturan')" aria-label="Pengaturan Belajar" title="Pengaturan Tampilan & Suara">
+            <i class="bi bi-gear"></i>
+          </button>
+
+          <!-- User Pill Dropdown -->
+          <div class="dropdown">
+            <div class="topbar-user-pill" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+              <img src="/assets/images/mascot.jpg" alt="Foto Siswa" class="topbar-avatar" width="32" height="32">
+              <span class="small fw-bold text-navy d-none d-md-inline" id="topbarStudentName">Halo, Rafi</span>
+              <i class="bi bi-chevron-down small text-muted"></i>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-4 p-2" style="width: 230px;">
+              <li><span class="dropdown-item-text small text-muted">Akun Siswa Demo</span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item rounded-3 small fw-semibold" href="javascript:void(0)" onclick="switchDashboardView('prestasi')">
+                  <i class="bi bi-award me-2 text-warning"></i>Prestasi & Lencana
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded-3 small fw-semibold" href="javascript:void(0)" onclick="switchDashboardView('evaluasi')">
+                  <i class="bi bi-clipboard-data me-2 text-primary"></i>Laporan Rapor Belajar
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded-3 small fw-semibold" href="javascript:void(0)" onclick="switchDashboardView('pengaturan')">
+                  <i class="bi bi-sliders me-2 text-secondary"></i>Pengaturan Akun & Data
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item rounded-3 small text-danger fw-semibold" href="login.html">
+                  <i class="bi bi-box-arrow-right me-2"></i>Keluar / Ganti Akun
+                </a>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+      </header>
+
+      <!-- Dashboard Content Body -->
+      <main class="dashboard-content">
+        
+        <!-- ==============================================================
+             VIEW 0: OVERVIEW RINGKASAN DASHBOARD
+             ============================================================== -->
+        <section id="viewSection_overview" class="dashboard-view-section active" aria-labelledby="heroMainHeading">
+          
+          <!-- Welcome Hero -->
+          <div class="dash-welcome-hero">
+            <div class="row align-items-center">
+              
+              <div class="col-lg-8 col-md-7">
+                <div class="hero-text-content">
+                  <div class="hero-badge-tag">
+                    <i class="bi bi-stars text-warning"></i>
+                    <span>Portal Literasi & Detektif Membaca</span>
+                  </div>
+                  
+                  <h1 class="hero-heading" id="heroMainHeading">
+                    Halo, <span id="heroStudentName">Rafi</span>! Siap Melanjutkan Petualangan Hari Ini?
+                  </h1>
+                  
+                  <p class="hero-description">
+                    Buka buku catatan detektifmu, teliti bukti penting dalam teks informasi, dan pecahkan misteri membaca di lingkungan sekolahmu dengan cerdas!
+                  </p>
+
+                  <div class="hero-action-buttons">
+                    <a href="detail-materi.html" class="btn-hero-primary">
+                      <i class="bi bi-play-circle-fill"></i>
+                      <span>Lanjutkan Belajar</span>
+                    </a>
+                    <a href="game.html" class="btn-hero-secondary">
+                      <i class="bi bi-compass-fill text-warning"></i>
+                      <span>Mulai Petualangan</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4 col-md-5">
+                <div class="hero-illustration-wrapper">
+                  <img src="/assets/images/dashboard-detective.jpg" alt="Ilustrasi Detektif Cilik Membaca" class="hero-detective-img" width="220" height="220">
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 4 Stats Cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-xl-3 col-sm-6">
+              <div class="stat-card">
+                <div class="stat-icon-disc" style="background-color: var(--dash-reward-light); color: var(--dash-reward-dark);">
+                  <i class="bi bi-star-fill"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Total Poin (XP)</div>
+                  <div class="stat-value" id="statTotalXP">380 XP</div>
+                  <div class="stat-note text-success"><i class="bi bi-arrow-up-short"></i>+60 XP minggu ini</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-sm-6">
+              <div class="stat-card">
+                <div class="stat-icon-disc" style="background-color: var(--dash-primary-light); color: var(--dash-primary);">
+                  <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Pangkat Detektif</div>
+                  <div class="stat-value fs-6 mt-1 mb-1" id="statLevelDetektif">Detektif Penyelidik</div>
+                  <div class="stat-note text-muted"><i class="bi bi-award"></i>Tingkat 3 dari 5</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-sm-6">
+              <div class="stat-card">
+                <div class="stat-icon-disc" style="background-color: var(--dash-success-light); color: var(--dash-success);">
+                  <i class="bi bi-compass-fill"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Misi Selesai</div>
+                  <div class="stat-value" id="statMisiSelesai">4 / 10 Misi</div>
+                  <div class="stat-note text-muted"><i class="bi bi-geo-alt"></i>40% Lokasi Sekolah</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-sm-6">
+              <div class="stat-card">
+                <div class="stat-icon-disc" style="background-color: var(--dash-orange-light); color: var(--dash-orange);">
+                  <i class="bi bi-fire"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Streak Belajar</div>
+                  <div class="stat-value" id="statStreakBelajar">5 Hari 🔥</div>
+                  <div class="stat-note text-orange"><i class="bi bi-calendar-check"></i>Konsisten membaca</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lanjutkan Belajar & Quest Hari Ini -->
+          <div class="row g-4 mb-4">
+            
+            <div class="col-lg-6">
+              <div class="continue-card">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="continue-card-tag"><i class="bi bi-bookmark-fill"></i> Terakhir Dipelajari</span>
+                    <span class="small text-muted">Teks Eksplanasi Sains</span>
+                  </div>
+
+                  <h2 class="continue-title">Struktur Teks Informasi: Mengapa Kita Harus Menghemat Air?</h2>
+                  <p class="continue-desc">
+                    Pelajari pernyataan umum, deretan penjelas kausalitas, dan interpretasi kesimpulan teks konservasi alam sebelum menguji pemahaman di LKPD.
+                  </p>
+
+                  <div class="continue-progress-wrap">
+                    <div class="continue-progress-meta">
+                      <span class="text-navy"><i class="bi bi-check2-circle text-primary me-1"></i>Progres Membaca</span>
+                      <span class="text-primary fw-bold">65% Selesai</span>
+                    </div>
+                    <div class="continue-progress-bar">
+                      <div class="continue-progress-fill" style="width: 65%;"></div>
+                    </div>
+                    <div class="small text-muted mt-2" style="font-size: 0.78rem;">
+                      <i class="bi bi-journal-check me-1"></i>3 dari 5 Bagian Terbaca (Pernyataan Umum & Deretan Penjelas)
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
+                  <a href="detail-materi.html" class="btn btn-sibaca-primary px-4 py-2">
+                    <i class="bi bi-book-half me-1"></i> Lanjutkan Membaca
+                  </a>
+                  <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 small" data-dash-view="materi">
+                    Kelola Materi (CRUD)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="quest-hero-card">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="quest-badge-tag"><i class="bi bi-search"></i> Misi Detektif Hari Ini</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">Tersedia</span>
+                  </div>
+
+                  <h2 class="quest-title">Kasus 001: Benda yang Hilang di Kelas</h2>
+                  <p class="quest-desc">
+                    Sebuah benda penting untuk mengoreksi tulisan pensil sedang dicari di kelas. Baca petunjuk teks guru, amati benda nyata di meja belajarmu, dan laporkan buktimu!
+                  </p>
+
+                  <div class="quest-specs-grid">
+                    <div class="quest-spec-item"><i class="bi bi-geo-alt-fill"></i><span>Lokasi: <strong>Ruang Kelas</strong></span></div>
+                    <div class="quest-spec-item"><i class="bi bi-bar-chart-fill"></i><span>Tingkat: <strong>Mudah</strong></span></div>
+                    <div class="quest-spec-item"><i class="bi bi-clock-history"></i><span>Waktu: <strong>10 Menit</strong></span></div>
+                    <div class="quest-spec-item"><i class="bi bi-award-fill"></i><span>Hadiah: <strong>+100 XP</strong></span></div>
+                  </div>
+
+                  <div class="quest-map-mini-preview" style="background-image: url('/assets/images/school-adventure-map.jpg');">
+                    <div class="quest-map-mini-overlay">
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="quest-map-pin-pulse">1</div>
+                        <div class="small fw-bold">Pos Investigasi: Ruang Kelas Utama</div>
+                      </div>
+                      <span class="badge bg-dark bg-opacity-75 small">Peta Sekolah</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
+                  <a href="game.html" class="btn btn-sibaca-yellow px-4 py-2">
+                    <span>Buka Misi & Peta Petualangan</span>
+                    <i class="bi bi-arrow-right ms-1"></i>
+                  </a>
+                  <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 small" data-dash-view="game">
+                    Kelola Misi (CRUD)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Modul Capaian, Timeline, & Tips -->
+          <div class="row g-4">
+            
+            <div class="col-lg-4 col-md-6">
+              <div class="dash-card h-100">
+                <div class="dash-card-header">
+                  <div>
+                    <h3 class="dash-card-title"><i class="bi bi-graph-up-arrow text-primary"></i><span>Progres Belajar</span></h3>
+                    <div class="dash-card-subtitle">Capaian modul membaca SIBACA</div>
+                  </div>
+                </div>
+
+                <div class="progress-module-row">
+                  <div class="progress-module-info">
+                    <div class="progress-module-icon" style="background-color: #dbeafe; color: #1e40af;"><i class="bi bi-book"></i></div>
+                    <div><div class="text-navy">Materi Bacaan</div><div class="small text-muted">3 dari 4 topik</div></div>
+                  </div>
+                  <div class="progress-module-bar-wrap text-end">
+                    <span class="small fw-bold text-navy">75%</span>
+                    <div class="progress-tiny-bar"><div class="bg-primary h-100" style="width: 75%;"></div></div>
+                  </div>
+                </div>
+
+                <div class="progress-module-row">
+                  <div class="progress-module-info">
+                    <div class="progress-module-icon" style="background-color: #ede9fe; color: #6d28d9;"><i class="bi bi-diagram-3"></i></div>
+                    <div><div class="text-navy">Metode SQ3R</div><div class="small text-muted">5 langkah tuntas</div></div>
+                  </div>
+                  <div class="progress-module-bar-wrap text-end">
+                    <span class="small fw-bold text-navy">100%</span>
+                    <div class="progress-tiny-bar"><div class="bg-purple h-100" style="width: 100%; background-color: #8b5cf6;"></div></div>
+                  </div>
+                </div>
+
+                <div class="progress-module-row">
+                  <div class="progress-module-info">
+                    <div class="progress-module-icon" style="background-color: #fef3c7; color: #b45309;"><i class="bi bi-journal-text"></i></div>
+                    <div><div class="text-navy">E-LKPD Mandiri</div><div class="small text-muted">2 LKPD terkumpul</div></div>
+                  </div>
+                  <div class="progress-module-bar-wrap text-end">
+                    <span class="small fw-bold text-navy">66%</span>
+                    <div class="progress-tiny-bar"><div class="bg-warning h-100" style="width: 66%;"></div></div>
+                  </div>
+                </div>
+
+                <div class="progress-module-row">
+                  <div class="progress-module-info">
+                    <div class="progress-module-icon" style="background-color: #dcfce7; color: #15803d;"><i class="bi bi-pencil"></i></div>
+                    <div><div class="text-navy">Latihan Soal</div><div class="small text-muted">4 dari 5 kuis</div></div>
+                  </div>
+                  <div class="progress-module-bar-wrap text-end">
+                    <span class="small fw-bold text-navy">80%</span>
+                    <div class="progress-tiny-bar"><div class="bg-success h-100" style="width: 80%;"></div></div>
+                  </div>
+                </div>
+
+                <div class="progress-module-row">
+                  <div class="progress-module-info">
+                    <div class="progress-module-icon" style="background-color: #ffe4e6; color: #be123c;"><i class="bi bi-clipboard2-check"></i></div>
+                    <div><div class="text-navy">Evaluasi Akhir</div><div class="small text-muted">Skor: 88 / 100</div></div>
+                  </div>
+                  <div class="progress-module-bar-wrap text-end">
+                    <span class="small fw-bold text-navy">88%</span>
+                    <div class="progress-tiny-bar"><div class="bg-danger h-100" style="width: 88%;"></div></div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-top mt-3 text-center">
+                  <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 w-100" data-dash-view="evaluasi">
+                    <i class="bi bi-file-earmark-bar-graph me-1"></i> Buka Evaluasi & Analisis Skor
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+              <div class="dash-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="dash-card-header">
+                    <div>
+                      <h3 class="dash-card-title"><i class="bi bi-award-fill text-warning"></i><span>Prestasi & Lencana</span></h3>
+                      <div class="dash-card-subtitle">Koleksi keahlian detektif membaca</div>
+                    </div>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-6">
+                      <div class="badge-mini-card unlocked">
+                        <div class="badge-mini-icon-disc" style="background-color: #2563eb;"><i class="bi bi-eye-fill"></i></div>
+                        <div class="badge-mini-title">Detektif Pemula</div>
+                        <div class="badge-mini-desc">Mata Elang</div>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="badge-mini-card unlocked">
+                        <div class="badge-mini-icon-disc" style="background-color: #10b981;"><i class="bi bi-book-half"></i></div>
+                        <div class="badge-mini-title">Pembaca Teliti</div>
+                        <div class="badge-mini-desc">Pemburu Kata</div>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="badge-mini-card unlocked">
+                        <div class="badge-mini-icon-disc" style="background-color: #8b5cf6;"><i class="bi bi-compass-fill"></i></div>
+                        <div class="badge-mini-title">Penjelajah Sekolah</div>
+                        <div class="badge-mini-desc">Navigasi Ulung</div>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="badge-mini-card locked">
+                        <div class="badge-mini-icon-disc" style="background-color: #cbd5e1;"><i class="bi bi-lock-fill"></i></div>
+                        <div class="badge-mini-title">Sahabat Alam</div>
+                        <div class="badge-mini-desc">Pengamat Teliti</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-top text-center">
+                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 w-100" data-dash-view="prestasi">
+                    <i class="bi bi-trophy me-1"></i> Kelola Prestasi (CRUD)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+              <div class="d-flex flex-column gap-3 h-100">
+                <div class="dash-card flex-grow-1">
+                  <div class="dash-card-header mb-3">
+                    <div>
+                      <h3 class="dash-card-title"><i class="bi bi-clock-history text-primary"></i><span>Aktivitas Terakhir</span></h3>
+                      <div class="dash-card-subtitle">Riwayat belajar terkini</div>
+                    </div>
+                  </div>
+
+                  <div class="timeline-list">
+                    <div class="timeline-item">
+                      <div class="timeline-dot success"></div>
+                      <div class="timeline-text">Menyelesaikan membaca materi: Struktur Teks Informasi</div>
+                      <div class="timeline-time">25 menit yang lalu</div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-dot reward"></div>
+                      <div class="timeline-text">Mendapatkan Lencana: <strong>Detektif Pemula</strong> (+100 XP)</div>
+                      <div class="timeline-time">1 jam yang lalu</div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-dot"></div>
+                      <div class="timeline-text">Mengerjakan Latihan Pemahaman Soal #3 (Skor: 90)</div>
+                      <div class="timeline-time">Kemarin, pukul 14:20</div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-dot purple"></div>
+                      <div class="timeline-text">Mengirim Laporan Detektif: Kasus 001 di Ruang Kelas</div>
+                      <div class="timeline-time">2 hari yang lalu</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tip-card">
+                  <div class="tip-icon-header">
+                    <span class="tip-badge" id="tipBadgeTag"><i class="bi bi-search"></i> Tips SQ3R: Survey</span>
+                    <button type="button" class="btn-tip-cycle" id="btnCycleTip" title="Tampilkan tips literasi lainnya">
+                      <i class="bi bi-arrow-repeat me-1"></i> Ganti Tips
+                    </button>
+                  </div>
+                  <div class="tip-content-text" id="tipContentText">
+                    "Sebelum membaca seluruh teks, lihat judul, gambar, dan subjudulnya terlebih dahulu. Ini membantu otakmu memprediksi isi informasi!"
+                  </div>
+                  <div class="small text-muted" style="font-size: 0.75rem;">
+                    <i class="bi bi-lightbulb-fill text-warning me-1"></i> Saran membaca efektif siswa.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 1: MATERI BELAJAR (CRUD)
+             ============================================================== -->
+        <section id="viewSection_materi" class="dashboard-view-section" aria-labelledby="headingMateriSection">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-primary text-white rounded-pill px-3 py-1 mb-1">Modul Pembelajaran</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="headingMateriSection">Materi Belajar Teks Informasi</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="materi.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Buka Halaman Penuh
+              </a>
+              <button type="button" class="btn-crud-add" onclick="openMateriForm()">
+                <i class="bi bi-plus-circle-fill"></i> Tambah Materi Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- CRUD Toolbar -->
+          <div class="crud-toolbar">
+            <div class="crud-filter-group">
+              <div class="position-relative">
+                <i class="bi bi-search position-absolute text-muted" style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
+                <input type="text" class="crud-search-input" id="materiSearchInput" placeholder="Cari judul materi...">
+              </div>
+            </div>
+            <div class="small text-muted">
+              <i class="bi bi-database me-1 text-primary"></i> Data tersimpan di sesi peramban dan siap diproses form PHP/MySQL.
+            </div>
+          </div>
+
+          <!-- Cards Grid for Materi -->
+          <div class="row" id="materiCardsContainer">
+            <!-- Populated dynamically by dashboard.js -->
+          </div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 2: METODE SQ3R (CRUD)
+             ============================================================== -->
+        <section id="viewSection_sq3r" class="dashboard-view-section" aria-labelledby="headingSq3rSection">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-purple text-white rounded-pill px-3 py-1 mb-1" style="background:#8b5cf6;">5 Langkah Membaca</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="headingSq3rSection">Metode Membaca SQ3R Terpadu</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="sq3r.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Panduan SQ3R
+              </a>
+              <a href="aktivitas-sq3r.html" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                <i class="bi bi-play-circle me-1"></i> Wizard Interaktif
+              </a>
+              <button type="button" class="btn-crud-add" onclick="openSq3rForm()">
+                <i class="bi bi-plus-circle-fill"></i> Buat Catatan SQ3R
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Steps Quick Infographic -->
+          <div class="p-3 bg-white border rounded-4 mb-4 shadow-sm">
+            <div class="row g-2 text-center small">
+              <div class="col"><strong>1. Survey</strong><div class="text-muted" style="font-size:0.75rem;">Meninjau judul & gambar</div></div>
+              <div class="col"><strong>2. Question</strong><div class="text-muted" style="font-size:0.75rem;">Menyusun pertanyaan 5W1H</div></div>
+              <div class="col"><strong>3. Read</strong><div class="text-muted" style="font-size:0.75rem;">Membaca kata kunci</div></div>
+              <div class="col"><strong>4. Recite</strong><div class="text-muted" style="font-size:0.75rem;">Menceritakan kembali</div></div>
+              <div class="col"><strong>5. Review</strong><div class="text-muted" style="font-size:0.75rem;">Meninjau pemahaman</div></div>
+            </div>
+          </div>
+
+          <!-- CRUD Toolbar -->
+          <div class="crud-toolbar">
+            <div class="crud-filter-group">
+              <div class="position-relative">
+                <i class="bi bi-search position-absolute text-muted" style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
+                <input type="text" class="crud-search-input" id="sq3rSearchInput" placeholder="Cari catatan teks SQ3R...">
+              </div>
+            </div>
+            <div class="small text-muted">Jurnal langkah membaca mandiri siswa.</div>
+          </div>
+
+          <div class="row" id="sq3rCardsContainer"></div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 3: E-LKPD (CRUD)
+             ============================================================== -->
+        <section id="viewSection_elkpd" class="dashboard-view-section" aria-labelledby="headingElkpdSection">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-1">Lembar Kerja Digital</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="headingElkpdSection">E-LKPD Peserta Didik</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="e-lkpd.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Buka E-LKPD Lengkap
+              </a>
+              <button type="button" class="btn-crud-add" onclick="openElkpdForm()">
+                <i class="bi bi-plus-circle-fill"></i> Tambah E-LKPD Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- CRUD Toolbar -->
+          <div class="crud-toolbar">
+            <div class="crud-filter-group">
+              <div class="position-relative">
+                <i class="bi bi-search position-absolute text-muted" style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
+                <input type="text" class="crud-search-input" id="elkpdSearchInput" placeholder="Cari lembar kerja...">
+              </div>
+            </div>
+            <div class="small text-muted">Tugas & laporan teks informasi siswa.</div>
+          </div>
+
+          <div class="row" id="elkpdCardsContainer"></div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 4: LATIHAN SOAL (CRUD)
+             ============================================================== -->
+        <section id="viewSection_latihan" class="dashboard-view-section" aria-labelledby="headingLatihanSection">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-success text-white rounded-pill px-3 py-1 mb-1">Kuis & Bank Soal</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="headingLatihanSection">Bank Soal Latihan Pemahaman</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="latihan.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Halaman Kuis Interaktif
+              </a>
+              <button type="button" class="btn-crud-add" onclick="openLatihanForm()">
+                <i class="bi bi-plus-circle-fill"></i> Tambah Butir Soal Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- CRUD Toolbar -->
+          <div class="crud-toolbar">
+            <div class="crud-filter-group">
+              <div class="position-relative">
+                <i class="bi bi-search position-absolute text-muted" style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
+                <input type="text" class="crud-search-input" id="latihanSearchInput" placeholder="Cari pertanyaan...">
+              </div>
+            </div>
+            <div class="small text-muted">Uji pemahaman kuis pilihan ganda instan.</div>
+          </div>
+
+          <div class="row" id="latihanCardsContainer"></div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 5: EVALUASI MEMBACA (CRUD)
+             ============================================================== -->
+        <section id="viewSection_evaluasi" class="dashboard-view-section" aria-labelledby="headingEvaluasiSection">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-danger text-white rounded-pill px-3 py-1 mb-1">Ujian & Rapor</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="headingEvaluasiSection">Paket Evaluasi Akhir & Rapor</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="evaluasi.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Kerjakan Evaluasi
+              </a>
+              <a href="hasil-evaluasi.html" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                <i class="bi bi-award me-1"></i> Rapor Skor Siswa
+              </a>
+              <button type="button" class="btn-crud-add" onclick="openEvaluasiForm()">
+                <i class="bi bi-plus-circle-fill"></i> Tambah Paket Evaluasi
+              </button>
+            </div>
+          </div>
+
+          <!-- CRUD Toolbar -->
+          <div class="crud-toolbar">
+            <div class="crud-filter-group">
+              <div class="position-relative">
+                <i class="bi bi-search position-absolute text-muted" style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
+                <input type="text" class="crud-search-input" id="evaluasiSearchInput" placeholder="Cari paket tes...">
+              </div>
+            </div>
+            <div class="small text-muted">Penilaian standar ketercapaian membaca.</div>
+          </div>
+
+          <div class="row" id="evaluasiCardsContainer"></div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 6: REFLEKSI DIRI (CRUD)
+             ============================================================== -->
+        <section id="viewSection_refleksi" class="dashboard-view-section" aria-labelledby="headingRefleksiSection">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-info text-dark rounded-pill px-3 py-1 mb-1">Evaluasi Diri</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="headingRefleksiSection">Jurnal Refleksi Pembelajaran Siswa</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="refleksi.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Lembar Refleksi Penuh
+              </a>
+              <button type="button" class="btn-crud-add" onclick="openRefleksiForm()">
+                <i class="bi bi-pencil-fill"></i> Tulis Refleksi Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- CRUD Toolbar -->
+          <div class="crud-toolbar">
+            <div class="crud-filter-group">
+              <div class="position-relative">
+                <i class="bi bi-search position-absolute text-muted" style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
+                <input type="text" class="crud-search-input" id="refleksiSearchInput" placeholder="Cari catatan refleksi...">
+              </div>
+            </div>
+            <div class="small text-muted">Catatan pemahaman, perasaan belajar, dan perbaikan diri.</div>
+          </div>
+
+          <div class="row" id="refleksiCardsContainer"></div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 7: GAME PETUALANGAN (CRUD)
+             ============================================================== -->
+        <section id="viewSection_game" class="dashboard-view-section" aria-labelledby="headingGameSection">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-1">10 Level Sekolah</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="headingGameSection">Manajemen Quest Detektif Sekolah</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="game.html" class="btn btn-sm btn-sibaca-yellow px-3 py-1">
+                <i class="bi bi-compass-fill me-1"></i> Buka Peta Game Lengkap
+              </a>
+              <button type="button" class="btn-crud-add" onclick="openGameForm()">
+                <i class="bi bi-plus-circle-fill"></i> Tambah Misi Quest Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- CRUD Toolbar -->
+          <div class="crud-toolbar">
+            <div class="crud-filter-group">
+              <div class="position-relative">
+                <i class="bi bi-search position-absolute text-muted" style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
+                <input type="text" class="crud-search-input" id="gameSearchInput" placeholder="Cari misi atau lokasi...">
+              </div>
+            </div>
+            <div class="small text-muted">Konfigurasi investigasi dunia nyata berjenjang.</div>
+          </div>
+
+          <div class="row" id="gameCardsContainer"></div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 8: PRESTASI & LENCANA (CRUD)
+             ============================================================== -->
+        <section id="viewSection_prestasi" class="dashboard-view-section" aria-labelledby="headingPrestasiSection">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-success text-white rounded-pill px-3 py-1 mb-1">Piala & Lencana</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="headingPrestasiSection">Koleksi Prestasi & Gelar Detektif</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openDashboardModal('modalPrestasiSaya')">
+                <i class="bi bi-trophy me-1"></i> Piagam Penghargaan
+              </button>
+              <button type="button" class="btn-crud-add" onclick="openPrestasiForm()">
+                <i class="bi bi-plus-circle-fill"></i> Tambah Lencana Baru
+              </button>
+            </div>
+          </div>
+
+          <div class="crud-toolbar">
+            <span class="small text-navy fw-bold"><i class="bi bi-award-fill text-warning me-1"></i>Daftar Lencana Keahlian Membaca Siswa:</span>
+            <span class="small text-muted">Klaim dan simpan sertifikasi lencana.</span>
+          </div>
+
+          <div class="row" id="prestasiCardsContainer"></div>
+
+        </section>
+
+        <!-- ==============================================================
+             VIEW 9: PENGATURAN & DATA MANAGEMENT
+             ============================================================== -->
+        <section id="viewSection_pengaturan" class="dashboard-view-section" aria-labelledby="headingPengaturanSection">
+          
+          <div class="mb-4">
+            <span class="badge bg-dark text-white rounded-pill px-3 py-1 mb-1">Preferensi & Akun</span>
+            <h2 class="h3 fw-bold text-navy mb-1" id="headingPengaturanSection">Pengaturan Belajar & Manajemen Data</h2>
+            <p class="small text-secondary mb-0">Kelola identitas siswa, preferensi aksesibilitas suara dan teks, serta kontrol data demo SIBACA.</p>
+          </div>
+
+          <div class="row g-4">
+            
+            <div class="col-lg-6">
+              <div class="dash-card">
+                <h4 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-person-gear text-primary me-2"></i>Profil Siswa & Tampilan</h4>
+                
+                <form id="formSettingsStudentInView" onsubmit="event.preventDefault(); document.getElementById('formSettingsStudent').dispatchEvent(new Event('submit'));">
+                  <div class="mb-3">
+                    <label class="form-label-sibaca fw-bold small">Nama Siswa Terdaftar:</label>
+                    <input type="text" class="form-control form-control-sibaca" id="settingStudentNameViewInput" value="Rafi Muhamad" onchange="document.getElementById('settingStudentNameInput').value = this.value;">
+                  </div>
+                  
+                  <div class="mb-3">
+                    <label class="form-label-sibaca fw-bold small">Ukuran Teks Bacaan:</label>
+                    <div class="btn-group w-100" role="group">
+                      <button type="button" class="btn btn-outline-primary" onclick="document.body.style.fontSize=''; window.SIBACA?.showSibacaToast('Ukuran Font', 'Teks diatur ke ukuran Normal.', 'info');">Ukuran Normal</button>
+                      <button type="button" class="btn btn-outline-primary fw-bold" onclick="document.body.style.fontSize='1.1rem'; window.SIBACA?.showSibacaToast('Ukuran Font', 'Teks diatur ke ukuran Lebih Besar.', 'info');">Lebih Besar (A+)</button>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label-sibaca fw-bold small">Panduan Suara Text-to-Speech (id-ID):</label>
+                    <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                      <span class="small text-secondary">Suara aksen bahasa Indonesia</span>
+                      <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="document.getElementById('btnTestSpeechVoice').click();">
+                        <i class="bi bi-volume-up-fill me-1"></i> Uji Suara
+                      </button>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn btn-sibaca-primary px-4 py-2" onclick="document.getElementById('formSettingsStudent').dispatchEvent(new Event('submit'));">
+                    <i class="bi bi-check-lg me-1"></i> Simpan Pengaturan
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="dash-card">
+                <h4 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-database-gear text-warning me-2"></i>Manajemen Data Demo SIBACA</h4>
+                <p class="small text-secondary mb-3">
+                  Seluruh data CRUD Materi, SQ3R, E-LKPD, Latihan, Evaluasi, Refleksi, dan Game tersimpan di sesi peramban lokal. Kamu dapat mengekspor cadangan JSON atau mereset data.
+                </p>
+
+                <div class="d-flex flex-column gap-2 mb-3">
+                  <button type="button" class="btn btn-outline-primary text-start p-3 rounded-3" onclick="exportDashboardCrudData()">
+                    <div class="fw-bold"><i class="bi bi-download me-2"></i>Ekspor Data Demo (.JSON)</div>
+                    <div class="small text-muted">Unduh seluruh catatan materi, soal, refleksi, dan evaluasi dalam format file JSON.</div>
+                  </button>
+
+                  <button type="button" class="btn btn-outline-danger text-start p-3 rounded-3" onclick="resetAllDashboardCrudData()">
+                    <div class="fw-bold"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset Seluruh Data CRUD ke Bawaan</div>
+                    <div class="small text-muted">Kembalikan semua daftar ke sampel kurikulum standar SIBACA.</div>
+                  </button>
+                </div>
+
+                <div class="p-3 bg-primary-subtle border border-primary-subtle rounded-3 small text-secondary">
+                  <i class="bi bi-info-circle text-primary me-1"></i>
+                  <strong>Kesiapan Backend:</strong> Semua form CRUD telah menggunakan atribut <code>name</code> stabil dan semantik untuk pemrosesan form PHP Native dan tabel MySQL.
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- Shared Footer -->
+      <footer class="footer-sibaca py-3 border-top mt-auto bg-white" role="contentinfo">
+        <div class="container-fluid px-4 text-center small text-muted">
+          &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Dashboard Siswa dengan Modul CRUD Lengkap.
+        </div>
+      </footer>
+
+    </div>
+
+  </div>
+
+  <!-- ==============================================================
+       OFFCANVAS SIDEBAR NAVIGASI (UNTUK SMARTPHONE / TABLET)
+       ============================================================== -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMobileOffcanvas" aria-labelledby="sidebarMobileOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+      <div class="d-flex align-items-center gap-2" id="sidebarMobileOffcanvasLabel">
+        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="120" height="34">
+        <span class="sidebar-brand-sub">SISWA</span>
+      </div>
+      <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+    </div>
+    
+    <div class="offcanvas-body p-0 d-flex flex-column justify-content-between">
+      
+      <div>
+        <div class="sidebar-user-card m-3">
+          <img src="/assets/images/mascot.jpg" alt="Foto Siswa" class="sidebar-user-avatar" width="40" height="40">
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">Rafi Muhamad</div>
+            <div class="sidebar-user-rank">
+              <i class="bi bi-patch-check-fill text-primary"></i>
+              <span>Detektif Penyelidik</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3 pb-3">
+          <div class="sidebar-section-title">Menu Utama</div>
+          <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-item">
+              <a href="#overview" class="sidebar-nav-link active" data-dash-view="overview">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="#materi" class="sidebar-nav-link" data-dash-view="materi">
+                <i class="bi bi-book-half"></i>
+                <span>Materi Belajar</span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="#sq3r" class="sidebar-nav-link" data-dash-view="sq3r">
+                <i class="bi bi-diagram-3-fill"></i>
+                <span>Metode SQ3R</span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="#elkpd" class="sidebar-nav-link" data-dash-view="elkpd">
+                <i class="bi bi-journal-text"></i>
+                <span>E-LKPD</span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="#latihan" class="sidebar-nav-link" data-dash-view="latihan">
+                <i class="bi bi-pencil-square"></i>
+                <span>Latihan</span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="#evaluasi" class="sidebar-nav-link" data-dash-view="evaluasi">
+                <i class="bi bi-clipboard2-check-fill"></i>
+                <span>Evaluasi</span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="#refleksi" class="sidebar-nav-link" data-dash-view="refleksi">
+                <i class="bi bi-emoji-smile-fill"></i>
+                <span>Refleksi</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="sidebar-section-title">Petualangan & Capaian</div>
+          <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-item">
+              <a href="#game" class="sidebar-nav-link" data-dash-view="game">
+                <i class="bi bi-compass-fill text-warning"></i>
+                <span>Game Petualangan</span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="#prestasi" class="sidebar-nav-link" data-dash-view="prestasi">
+                <i class="bi bi-award-fill text-success"></i>
+                <span>Prestasi Saya</span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="#pengaturan" class="sidebar-nav-link" data-dash-view="pengaturan">
+                <i class="bi bi-gear-fill"></i>
+                <span>Pengaturan</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-3 border-top">
+        <a href="login.html" class="sidebar-footer-btn">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Keluar / Ganti Akun</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CRUD MODALS: MATERI
+       ============================================================== -->
+  <!-- Create / Edit Materi Modal -->
+  <div class="modal fade" id="modalMateriForm" tabindex="-1" aria-labelledby="modalMateriFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="modalMateriFormTitle">Tambah Materi Belajar Baru</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formMateriCrud" action="#" method="post">
+          <div class="modal-body p-4">
+            <input type="hidden" id="materi_id" name="materi_id">
+            
+            <div class="mb-3">
+              <label for="materi_judul" class="form-label-sibaca fw-bold small">Judul Materi:</label>
+              <input type="text" class="form-control form-control-sibaca" id="materi_judul" name="judul_materi" placeholder="Contoh: Mengenal Ciri Bahasa Teks Informasi..." required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label for="materi_kategori" class="form-label-sibaca fw-bold small">Kategori Topik:</label>
+                <select class="form-select form-control-sibaca" id="materi_kategori" name="kategori_materi">
+                  <option value="Definisi & Konsep">Definisi & Konsep</option>
+                  <option value="Struktur Teks">Struktur Teks</option>
+                  <option value="Kaidah Bahasa">Kaidah Bahasa</option>
+                  <option value="Analisis Kasus">Analisis Kasus</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="materi_estimasi" class="form-label-sibaca fw-bold small">Estimasi Waktu Baca:</label>
+                <input type="text" class="form-control form-control-sibaca" id="materi_estimasi" name="estimasi_baca" value="10 Menit" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="materi_deskripsi" class="form-label-sibaca fw-bold small">Deskripsi Singkat:</label>
+              <textarea class="form-control form-control-sibaca" id="materi_deskripsi" name="deskripsi_materi" rows="2" placeholder="Ringkasan isi bahasan materi..." required></textarea>
+            </div>
+
+            <div class="mb-0">
+              <label for="materi_isi" class="form-label-sibaca fw-bold small">Isi Konten Materi Lengkap:</label>
+              <textarea class="form-control form-control-sibaca" id="materi_isi" name="isi_materi" rows="5" placeholder="Tuliskan naskah materi pembelajaran lengkap..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Materi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Read Materi Detail Modal -->
+  <div class="modal fade" id="modalMateriDetail" tabindex="-1" aria-labelledby="materiDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-primary text-white rounded-pill px-3 py-1 small" id="materiDetailCategory">Kategori</span>
+            <h3 class="h4 fw-bold text-navy mb-0 mt-1" id="materiDetailTitle">Judul Materi</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="p-3 bg-light rounded-3 border mb-3 small text-secondary" id="materiDetailDesc"></div>
+          <div class="p-3 bg-white border rounded-4 shadow-sm" style="line-height: 1.7;" id="materiDetailContent"></div>
+          <div class="small text-muted mt-3"><i class="bi bi-clock me-1"></i>Estimasi Belajar: <strong id="materiDetailTime">10 Menit</strong></div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CRUD MODALS: SQ3R
+       ============================================================== -->
+  <div class="modal fade" id="modalSq3rForm" tabindex="-1" aria-labelledby="modalSq3rFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="modalSq3rFormTitle">Catatan 5 Langkah SQ3R</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formSq3rCrud" action="#" method="post">
+          <div class="modal-body p-4">
+            <input type="hidden" id="sq3r_id" name="sq3r_id">
+            
+            <div class="mb-3">
+              <label for="sq3r_judul_teks" class="form-label-sibaca fw-bold small">Judul Teks yang Dibaca:</label>
+              <input type="text" class="form-control form-control-sibaca" id="sq3r_judul_teks" name="judul_teks" placeholder="Contoh: Mengapa Kita Harus Menghemat Air?..." required>
+            </div>
+
+            <div class="mb-2">
+              <label for="sq3r_survey" class="form-label-sibaca fw-bold small">1. Survey (Tinjau Awal):</label>
+              <input type="text" class="form-control form-control-sibaca" id="sq3r_survey" name="survey_note" placeholder="Catatan judul, gambar, subtopik..." required>
+            </div>
+
+            <div class="mb-2">
+              <label for="sq3r_question" class="form-label-sibaca fw-bold small">2. Question (Pertanyaan Pemandu 5W1H):</label>
+              <input type="text" class="form-control form-control-sibaca" id="sq3r_question" name="question_note" placeholder="Contoh: Mengapa air tawar bisa habis?..." required>
+            </div>
+
+            <div class="mb-2">
+              <label for="sq3r_read" class="form-label-sibaca fw-bold small">3. Read (Catatan Membaca Fakta Inti):</label>
+              <textarea class="form-control form-control-sibaca" id="sq3r_read" name="read_note" rows="2" placeholder="Fakta penting yang ditemukan dalam bacaan..." required></textarea>
+            </div>
+
+            <div class="mb-2">
+              <label for="sq3r_recite" class="form-label-sibaca fw-bold small">4. Recite (Ceritakan Kembali):</label>
+              <textarea class="form-control form-control-sibaca" id="sq3r_recite" name="recite_note" rows="2" placeholder="Penjelasan dengan kata-kata sendiri..." required></textarea>
+            </div>
+
+            <div class="mb-0">
+              <label for="sq3r_review" class="form-label-sibaca fw-bold small">5. Review (Tinjau Ulang & Kesimpulan):</label>
+              <textarea class="form-control form-control-sibaca" id="sq3r_review" name="review_note" rows="2" placeholder="Kesimpulan akhir dan pemeriksaan catatan..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Catatan SQ3R</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Read SQ3R Detail Modal -->
+  <div class="modal fade" id="modalSq3rDetail" tabindex="-1" aria-labelledby="sq3rDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-purple text-white rounded-pill px-3 py-1 small" style="background:#8b5cf6;">Jurnal 5 Langkah SQ3R</span>
+            <h3 class="h4 fw-bold text-navy mb-0 mt-1" id="sq3rDetailTitle">Judul Teks</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="list-group list-group-flush border rounded-4 p-2 bg-light">
+            <div class="list-group-item bg-transparent"><strong>1. Survey:</strong> <span id="sq3rDetailSurvey"></span></div>
+            <div class="list-group-item bg-transparent"><strong>2. Question:</strong> <span id="sq3rDetailQuestion"></span></div>
+            <div class="list-group-item bg-transparent"><strong>3. Read:</strong> <span id="sq3rDetailRead"></span></div>
+            <div class="list-group-item bg-transparent"><strong>4. Recite:</strong> <span id="sq3rDetailRecite"></span></div>
+            <div class="list-group-item bg-transparent"><strong>5. Review:</strong> <span id="sq3rDetailReview"></span></div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CRUD MODALS: E-LKPD
+       ============================================================== -->
+  <div class="modal fade" id="modalElkpdForm" tabindex="-1" aria-labelledby="modalElkpdFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="modalElkpdFormTitle">Tambah Lembar Kerja E-LKPD</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formElkpdCrud" action="#" method="post">
+          <div class="modal-body p-4">
+            <input type="hidden" id="elkpd_id" name="elkpd_id">
+            
+            <div class="mb-3">
+              <label for="elkpd_judul" class="form-label-sibaca fw-bold small">Judul E-LKPD:</label>
+              <input type="text" class="form-control form-control-sibaca" id="elkpd_judul" name="judul_lkpd" placeholder="Contoh: LKPD 04: Analisis Sebab Akibat Lingkungan..." required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label for="elkpd_topik" class="form-label-sibaca fw-bold small">Topik Bahasan:</label>
+                <input type="text" class="form-control form-control-sibaca" id="elkpd_topik" name="topik_lkpd" placeholder="Contoh: Teks Eksplanasi Sains..." required>
+              </div>
+              <div class="col-md-6">
+                <label for="elkpd_status" class="form-label-sibaca fw-bold small">Status Pengerjaan:</label>
+                <select class="form-select form-control-sibaca" id="elkpd_status" name="status_lkpd">
+                  <option value="Belum Dikerjakan">Belum Dikerjakan</option>
+                  <option value="Terkumpul (Menunggu Review)">Terkumpul (Menunggu Review)</option>
+                  <option value="Dinilai (100/100)">Dinilai (100/100)</option>
+                  <option value="Dinilai (95/100)">Dinilai (95/100)</option>
+                  <option value="Dinilai (88/100)">Dinilai (88/100)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="elkpd_tujuan" class="form-label-sibaca fw-bold small">Tujuan Pembelajaran:</label>
+              <input type="text" class="form-control form-control-sibaca" id="elkpd_tujuan" name="tujuan_lkpd" placeholder="Tujuan yang diharapkan dari pengerjaan..." required>
+            </div>
+
+            <div class="mb-0">
+              <label for="elkpd_instruksi" class="form-label-sibaca fw-bold small">Petunjuk Pengerjaan Lembar Kerja:</label>
+              <textarea class="form-control form-control-sibaca" id="elkpd_instruksi" name="instruksi_lkpd" rows="4" placeholder="Langkah-langkah yang harus diselesaikan siswa..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan E-LKPD</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalElkpdDetail" tabindex="-1" aria-labelledby="elkpdDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-primary text-white rounded-pill px-3 py-1 small" id="elkpdDetailTopic">Topik</span>
+            <h3 class="h4 fw-bold text-navy mb-0 mt-1" id="elkpdDetailTitle">Judul E-LKPD</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="p-3 bg-info-subtle border border-info rounded-3 mb-3 small" id="elkpdDetailObjective"></div>
+          <div class="p-3 bg-light rounded-4 border mb-3">
+            <strong class="d-block mb-1 text-navy">Instruksi Pengerjaan:</strong>
+            <p class="small text-secondary mb-0" id="elkpdDetailInstructions"></p>
+          </div>
+          <div class="small text-muted">Status: <strong id="elkpdDetailStatus" class="text-primary"></strong></div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <a href="detail-lkpd.html" class="btn btn-sibaca-yellow px-4 py-2">Buka Lembar Kerja Interaktif</a>
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CRUD MODALS: LATIHAN SOAL
+       ============================================================== -->
+  <div class="modal fade" id="modalLatihanForm" tabindex="-1" aria-labelledby="modalLatihanFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="modalLatihanFormTitle">Tambah Butir Soal Latihan</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formLatihanCrud" action="#" method="post">
+          <div class="modal-body p-4">
+            <input type="hidden" id="latihan_id" name="latihan_id">
+            
+            <div class="row g-2 mb-3">
+              <div class="col-md-8">
+                <label for="latihan_kategori" class="form-label-sibaca fw-bold small">Kategori Materi Soal:</label>
+                <input type="text" class="form-control form-control-sibaca" id="latihan_kategori" name="kategori_soal" placeholder="Contoh: Struktur Teks, Kaidah Bahasa..." required>
+              </div>
+              <div class="col-md-4">
+                <label for="latihan_kunci" class="form-label-sibaca fw-bold small text-success">Kunci Jawaban:</label>
+                <select class="form-select form-control-sibaca border-success" id="latihan_kunci" name="kunci_jawaban">
+                  <option value="A">Opsi A</option>
+                  <option value="B">Opsi B</option>
+                  <option value="C">Opsi C</option>
+                  <option value="D">Opsi D</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="latihan_pertanyaan" class="form-label-sibaca fw-bold small">Pertanyaan Soal:</label>
+              <textarea class="form-control form-control-sibaca" id="latihan_pertanyaan" name="pertanyaan_soal" rows="2" placeholder="Tuliskan pertanyaan pemahaman..." required></textarea>
+            </div>
+
+            <div class="mb-2">
+              <label for="latihan_opsi_a" class="form-label-sibaca small">Opsi A:</label>
+              <input type="text" class="form-control form-control-sibaca" id="latihan_opsi_a" name="opsi_a" required>
+            </div>
+            <div class="mb-2">
+              <label for="latihan_opsi_b" class="form-label-sibaca small">Opsi B:</label>
+              <input type="text" class="form-control form-control-sibaca" id="latihan_opsi_b" name="opsi_b" required>
+            </div>
+            <div class="mb-2">
+              <label for="latihan_opsi_c" class="form-label-sibaca small">Opsi C:</label>
+              <input type="text" class="form-control form-control-sibaca" id="latihan_opsi_c" name="opsi_c" required>
+            </div>
+            <div class="mb-3">
+              <label for="latihan_opsi_d" class="form-label-sibaca small">Opsi D:</label>
+              <input type="text" class="form-control form-control-sibaca" id="latihan_opsi_d" name="opsi_d" required>
+            </div>
+
+            <div class="mb-0">
+              <label for="latihan_pembahasan" class="form-label-sibaca fw-bold small">Penjelasan / Pembahasan:</label>
+              <textarea class="form-control form-control-sibaca" id="latihan_pembahasan" name="pembahasan_soal" rows="2" placeholder="Alasan mengapa jawaban tersebut benar..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Butir Soal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CRUD MODALS: EVALUASI
+       ============================================================== -->
+  <div class="modal fade" id="modalEvaluasiForm" tabindex="-1" aria-labelledby="modalEvaluasiFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="modalEvaluasiFormTitle">Paket Evaluasi Membaca</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formEvaluasiCrud" action="#" method="post">
+          <div class="modal-body p-4">
+            <input type="hidden" id="evaluasi_id" name="evaluasi_id">
+            
+            <div class="mb-3">
+              <label for="evaluasi_judul" class="form-label-sibaca fw-bold small">Judul Paket Evaluasi:</label>
+              <input type="text" class="form-control form-control-sibaca" id="evaluasi_judul" name="judul_evaluasi" required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label for="evaluasi_tipe" class="form-label-sibaca fw-bold small">Tipe Penilaian:</label>
+                <input type="text" class="form-control form-control-sibaca" id="evaluasi_tipe" name="tipe_evaluasi" value="Pilihan Ganda & Analisis" required>
+              </div>
+              <div class="col-md-6">
+                <label for="evaluasi_status" class="form-label-sibaca fw-bold small">Status Kelulusan Siswa:</label>
+                <select class="form-select form-control-sibaca" id="evaluasi_status" name="status_kelulusan">
+                  <option value="Lulus Kompeten">Lulus Kompeten</option>
+                  <option value="Lulus Memuaskan">Lulus Memuaskan</option>
+                  <option value="Perlu Bimbingan">Perlu Bimbingan</option>
+                  <option value="Belum Dikerjakan">Belum Dikerjakan</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-0">
+              <div class="col-md-4">
+                <label for="evaluasi_jumlah_soal" class="form-label-sibaca fw-bold small">Jumlah Butir Soal:</label>
+                <input type="number" class="form-control form-control-sibaca" id="evaluasi_jumlah_soal" name="jumlah_soal" min="1" max="50" value="10" required>
+              </div>
+              <div class="col-md-4">
+                <label for="evaluasi_durasi" class="form-label-sibaca fw-bold small">Durasi (Menit):</label>
+                <input type="number" class="form-control form-control-sibaca" id="evaluasi_durasi" name="durasi_menit" min="5" max="120" value="30" required>
+              </div>
+              <div class="col-md-4">
+                <label for="evaluasi_skor" class="form-label-sibaca fw-bold small">Skor Tertinggi (0-100):</label>
+                <input type="number" class="form-control form-control-sibaca" id="evaluasi_skor" name="skor_tertinggi" min="0" max="100" value="85" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Paket Evaluasi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CRUD MODALS: REFLEKSI
+       ============================================================== -->
+  <div class="modal fade" id="modalRefleksiForm" tabindex="-1" aria-labelledby="modalRefleksiFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="modalRefleksiFormTitle">Tulis Refleksi Belajar Baru</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formRefleksiCrud" action="#" method="post">
+          <div class="modal-body p-4">
+            <input type="hidden" id="refleksi_id" name="refleksi_id">
+            
+            <div class="mb-3">
+              <label for="refleksi_topik" class="form-label-sibaca fw-bold small">Topik Materi yang Direfleksikan:</label>
+              <input type="text" class="form-control form-control-sibaca" id="refleksi_topik" name="topik_refleksi" placeholder="Contoh: Membaca teks hemat air dan investigasi kelas..." required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label for="refleksi_perasaan" class="form-label-sibaca fw-bold small">Perasaan Belajar Hari Ini:</label>
+                <select class="form-select form-control-sibaca" id="refleksi_perasaan" name="emotikon_perasaan">
+                  <option value="😄 Senang & Bersemangat">😄 Senang & Bersemangat</option>
+                  <option value="🤔 Penasaran & Tertantang">🤔 Penasaran & Tertantang</option>
+                  <option value="😌 Cukup Tenang & Paham">😌 Cukup Tenang & Paham</option>
+                  <option value="😓 Butuh Bimbingan Lebih">😓 Butuh Bimbingan Lebih</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="refleksi_pemahaman" class="form-label-sibaca fw-bold small">Tingkat Pemahaman:</label>
+                <select class="form-select form-control-sibaca" id="refleksi_pemahaman" name="tingkat_pemahaman">
+                  <option value="Sangat Paham (Bintang 5)">Sangat Paham (Bintang 5)</option>
+                  <option value="Paham dengan Baik (Bintang 4)">Paham dengan Baik (Bintang 4)</option>
+                  <option value="Cukup Paham (Bintang 3)">Cukup Paham (Bintang 3)</option>
+                  <option value="Kurang Paham (Bintang 2)">Kurang Paham (Bintang 2)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="refleksi_dipahami" class="form-label-sibaca fw-bold small">Hal Penting yang Berhasil Dipahami:</label>
+              <textarea class="form-control form-control-sibaca" id="refleksi_dipahami" name="hal_dipahami" rows="2" placeholder="Apa fakta atau ilmu baru yang kamu dapatkan?..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="refleksi_kendala" class="form-label-sibaca fw-bold small">Kendala yang Dihadapi:</label>
+              <textarea class="form-control form-control-sibaca" id="refleksi_kendala" name="kendala_dihadapi" rows="2" placeholder="Bagian mana yang dirasa sulit?..."></textarea>
+            </div>
+
+            <div class="mb-0">
+              <label for="refleksi_rencana" class="form-label-sibaca fw-bold small">Rencana Perbaikan Belajar:</label>
+              <textarea class="form-control form-control-sibaca" id="refleksi_rencana" name="rencana_perbaikan" rows="2" placeholder="Apa yang akan kamu lakukan agar lebih paham?..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Refleksi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalRefleksiDetail" tabindex="-1" aria-labelledby="refleksiDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-warning-subtle text-warning-emphasis border rounded-pill px-3 py-1 small" id="refleksiDetailFeeling">Perasaan</span>
+            <h3 class="h5 fw-bold text-navy mb-0 mt-1" id="refleksiDetailTitle">Topik Refleksi</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="small text-muted mb-2"><i class="bi bi-star-fill text-warning me-1"></i>Tingkat Pemahaman: <strong id="refleksiDetailLevel"></strong></div>
+          <div class="p-3 bg-light rounded-3 border mb-2">
+            <strong class="small text-navy d-block">Hal yang Dipahami:</strong>
+            <p class="small text-secondary mb-0" id="refleksiDetailUnderstood"></p>
+          </div>
+          <div class="p-3 bg-light rounded-3 border mb-2">
+            <strong class="small text-navy d-block">Kendala:</strong>
+            <p class="small text-secondary mb-0" id="refleksiDetailObstacle"></p>
+          </div>
+          <div class="p-3 bg-light rounded-3 border">
+            <strong class="small text-navy d-block">Rencana Perbaikan:</strong>
+            <p class="small text-secondary mb-0" id="refleksiDetailPlan"></p>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CRUD MODALS: GAME QUEST
+       ============================================================== -->
+  <div class="modal fade" id="modalGameForm" tabindex="-1" aria-labelledby="modalGameFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="modalGameFormTitle">Quest Petualangan Detektif</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formGameCrud" action="#" method="post">
+          <div class="modal-body p-4">
+            <input type="hidden" id="game_id" name="game_id">
+            
+            <div class="row g-2 mb-3">
+              <div class="col-md-3">
+                <label for="game_level" class="form-label-sibaca fw-bold small">Nomor Level:</label>
+                <input type="number" class="form-control form-control-sibaca" id="game_level" name="nomor_level" min="1" max="50" value="1" required>
+              </div>
+              <div class="col-md-9">
+                <label for="game_title" class="form-label-sibaca fw-bold small">Judul Misi Quest:</label>
+                <input type="text" class="form-control form-control-sibaca" id="game_title" name="judul_misi" placeholder="Contoh: Benda yang Hilang..." required>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label for="game_location" class="form-label-sibaca fw-bold small">Lokasi Nyata di Sekolah:</label>
+                <input type="text" class="form-control form-control-sibaca" id="game_location" name="lokasi_misi" placeholder="Contoh: Ruang Kelas, UKS, Kantin..." required>
+              </div>
+              <div class="col-md-6">
+                <label for="game_difficulty" class="form-label-sibaca fw-bold small">Tingkat Kesulitan:</label>
+                <select class="form-select form-control-sibaca" id="game_difficulty" name="kesulitan_misi">
+                  <option value="Mudah">Mudah</option>
+                  <option value="Sedang">Sedang</option>
+                  <option value="Menantang">Menantang</option>
+                  <option value="Tinggi">Tinggi</option>
+                  <option value="Master">Master</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-0">
+              <div class="col-md-6">
+                <label for="game_xp" class="form-label-sibaca fw-bold small">Hadiah Poin (XP):</label>
+                <input type="number" class="form-control form-control-sibaca" id="game_xp" name="xp_reward" min="50" max="1000" value="100" required>
+              </div>
+              <div class="col-md-6">
+                <label for="game_status" class="form-label-sibaca fw-bold small">Status Misi:</label>
+                <select class="form-select form-control-sibaca" id="game_status" name="status_misi">
+                  <option value="available">Tersedia (Available)</option>
+                  <option value="in_progress">Sedang Diselidiki (In Progress)</option>
+                  <option value="completed">Selesai (Completed)</option>
+                  <option value="locked">Terkunci (Locked)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-yellow px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Quest</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CRUD MODALS: PRESTASI & LENCANA
+       ============================================================== -->
+  <div class="modal fade" id="modalPrestasiForm" tabindex="-1" aria-labelledby="modalPrestasiFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="modalPrestasiFormTitle">Lencana Prestasi Detektif</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formPrestasiCrud" action="#" method="post">
+          <div class="modal-body p-4">
+            <input type="hidden" id="prestasi_id" name="prestasi_id">
+            
+            <div class="mb-3">
+              <label for="prestasi_nama" class="form-label-sibaca fw-bold small">Nama Lencana:</label>
+              <input type="text" class="form-control form-control-sibaca" id="prestasi_nama" name="nama_lencana" placeholder="Contoh: Detektif Pemula: Mata Elang..." required>
+            </div>
+
+            <div class="mb-3">
+              <label for="prestasi_kategori" class="form-label-sibaca fw-bold small">Kategori / Keterangan:</label>
+              <input type="text" class="form-control form-control-sibaca" id="prestasi_kategori" name="kategori_lencana" placeholder="Syarat perolehan..." required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label for="prestasi_xp" class="form-label-sibaca fw-bold small">Bonus Poin (XP):</label>
+                <input type="number" class="form-control form-control-sibaca" id="prestasi_xp" name="bonus_xp" min="10" max="1000" value="100" required>
+              </div>
+              <div class="col-md-6">
+                <label for="prestasi_icon" class="form-label-sibaca fw-bold small">Ikon Lencana:</label>
+                <select class="form-select form-control-sibaca" id="prestasi_icon" name="ikon_lencana">
+                  <option value="bi-eye-fill">Mata (bi-eye-fill)</option>
+                  <option value="bi-book-half">Buku (bi-book-half)</option>
+                  <option value="bi-compass-fill">Kompas (bi-compass-fill)</option>
+                  <option value="bi-trophy-fill">Piala (bi-trophy-fill)</option>
+                  <option value="bi-star-fill">Bintang (bi-star-fill)</option>
+                  <option value="bi-award-fill">Medali (bi-award-fill)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-0">
+              <label for="prestasi_status" class="form-label-sibaca fw-bold small">Status Perolehan:</label>
+              <select class="form-select form-control-sibaca" id="prestasi_status" name="status_lencana">
+                <option value="Terbuka">Terbuka (Sudah Diraih)</option>
+                <option value="Terkunci">Terkunci (Belum Memenuhi Syarat)</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Lencana</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL UNIVERSAL KONFIRMASI HAPUS
+       ============================================================== -->
+  <div class="modal fade" id="modalDeleteConfirm" tabindex="-1" aria-labelledby="modalDeleteConfirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-body p-4 text-center">
+          <div class="p-3 bg-danger-subtle text-danger rounded-circle d-inline-flex mb-3 fs-2">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </div>
+          <h3 class="h5 fw-bold text-navy mb-2" id="modalDeleteConfirmTitle">Hapus Item Ini?</h3>
+          <p class="small text-secondary mb-3">
+            Apakah kamu yakin ingin menghapus data <strong id="deleteConfirmItemName" class="text-danger">item ini</strong>? Tindakan ini akan menghapus data dari sesi peramban.
+          </p>
+          <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="button" class="btn btn-danger rounded-pill px-4" id="btnExecuteDeleteConfirm">
+              <i class="bi bi-trash-fill me-1"></i> Ya, Hapus Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODALS PENDUKUNG: PRESTASI SAYA, PENGATURAN, NOTIFIKASI
+       ============================================================== -->
+  <div class="modal fade" id="modalPrestasiSaya" tabindex="-1" aria-labelledby="modalPrestasiTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill px-3 py-1 small fw-bold mb-1">
+              Portofolio Detektif Literasi
+            </span>
+            <h3 class="h4 fw-bold text-navy mb-0" id="modalPrestasiTitle">Prestasi & Gelar Keahlian</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="p-4 rounded-4 mb-4 text-center border" style="background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); border-color: #fde68a !important;">
+            <div class="p-2 bg-warning-subtle text-warning-emphasis rounded-circle d-inline-flex mb-2 fs-1">
+              <i class="bi bi-trophy-fill text-warning"></i>
+            </div>
+            <h4 class="h5 fw-bold text-navy mb-1">Pangkat Siswa: Detektif Penyelidik</h4>
+            <p class="small text-secondary mb-3" style="max-width: 520px; margin: 0 auto;">
+              Diberikan kepada siswa yang telah membuktikan kemampuan memahami informasi tersurat, membaca buku ilmiah di perpustakaan, dan mematuhi navigasi membaca di sekolah.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap small">
+              <span class="badge bg-primary text-white px-3 py-2 rounded-pill">Total: 380 XP</span>
+              <span class="badge bg-success text-white px-3 py-2 rounded-pill">3 Lencana Terverifikasi</span>
+              <span class="badge bg-info text-dark px-3 py-2 rounded-pill">4 Misi Selesai</span>
+            </div>
+          </div>
+          <h5 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-award me-1 text-primary"></i>Lencana yang Dimiliki:</h5>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
+                <div class="stat-icon-disc" style="background: #2563eb; color: #fff; width: 44px; height: 44px; font-size: 1.2rem;"><i class="bi bi-eye-fill"></i></div>
+                <div>
+                  <div class="fw-bold text-navy small">Detektif Pemula: Mata Elang</div>
+                  <div class="text-muted" style="font-size: 0.75rem;">Mencocokkan ciri fisik benda tersurat di kelas</div>
+                  <span class="badge bg-success-subtle text-success border border-success mt-1" style="font-size: 0.65rem;">+100 XP Terbuka</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
+                <div class="stat-icon-disc" style="background: #10b981; color: #fff; width: 44px; height: 44px; font-size: 1.2rem;"><i class="bi bi-book-half"></i></div>
+                <div>
+                  <div class="fw-bold text-navy small">Pembaca Teliti: Pemburu Kata</div>
+                  <div class="text-muted" style="font-size: 0.75rem;">Mencari buku sains nonfiksi di rak perpustakaan</div>
+                  <span class="badge bg-success-subtle text-success border border-success mt-1" style="font-size: 0.65rem;">+120 XP Terbuka</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+          <a href="game.html" class="btn btn-sibaca-yellow px-4 py-2"><span>Buka Seluruh 10 Misi di Peta</span><i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalPengaturanBelajar" tabindex="-1" aria-labelledby="modalSettingsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 small fw-bold mb-1">Preferensi Belajar</span>
+            <h3 class="h4 fw-bold text-navy mb-0" id="modalSettingsTitle">Pengaturan Tampilan & Suara</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formSettingsStudent" action="#" method="post">
+          <div class="modal-body p-4">
+            <div class="mb-4">
+              <label for="settingStudentNameInput" class="form-label-sibaca fw-bold">Nama Panggilan Siswa:</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control form-control-sibaca" id="settingStudentNameInput" name="nama_siswa" placeholder="Contoh: Rafi, Nisa, Dimas..." required>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label-sibaca fw-bold d-block mb-2">Ukuran Teks Bacaan:</label>
+              <div class="btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="setting_font_size" id="fontNormal" value="normal" checked>
+                <label class="btn btn-outline-primary py-2" for="fontNormal">Normal</label>
+                <input type="radio" class="btn-check" name="setting_font_size" id="fontLarge" value="large">
+                <label class="btn btn-outline-primary py-2 fw-bold" for="fontLarge">Lebih Besar (A+)</label>
+              </div>
+            </div>
+
+            <div class="p-3 bg-light rounded-4 border mb-3">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small fw-bold text-navy"><i class="bi bi-volume-up-fill text-primary me-1"></i>Panduan Suara Teks (id-ID)</span>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnTestSpeechVoice">
+                  <i class="bi bi-play-fill me-1"></i> Uji Suara
+                </button>
+              </div>
+              <p class="small text-muted mb-0" style="font-size: 0.78rem;">
+                SIBACA menggunakan Web Speech API bahasa Indonesia untuk membacakan teks materi dan petunjuk detektif.
+              </p>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-check-lg me-1"></i> Simpan Pengaturan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalNotifikasiBelajar" tabindex="-1" aria-labelledby="modalNotifTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-info-subtle text-info-emphasis border rounded-pill px-3 py-1 small fw-bold mb-1">Pemberitahuan Belajar</span>
+            <h3 class="h4 fw-bold text-navy mb-0" id="modalNotifTitle">Notifikasi Siswa</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="list-group list-group-flush mb-3">
+            <div class="list-group-item px-0 py-3 border-bottom notif-list-item unread">
+              <div class="d-flex align-items-start gap-3">
+                <div class="p-2 bg-warning-subtle text-warning-emphasis rounded-circle fs-5 flex-shrink-0"><i class="bi bi-star-fill"></i></div>
+                <div>
+                  <div class="fw-bold text-navy small">Lencana Baru Diraih!</div>
+                  <div class="small text-secondary">Selamat! Lencana <strong>Detektif Pemula: Mata Elang</strong> telah ditambahkan ke koleksimu.</div>
+                  <div class="small text-muted mt-1" style="font-size: 0.72rem;">1 jam yang lalu</div>
+                </div>
+              </div>
+            </div>
+            <div class="list-group-item px-0 py-3 border-bottom notif-list-item unread">
+              <div class="d-flex align-items-start gap-3">
+                <div class="p-2 bg-primary-subtle text-primary rounded-circle fs-5 flex-shrink-0"><i class="bi bi-book-half"></i></div>
+                <div>
+                  <div class="fw-bold text-navy small">Materi Siap Dibaca</div>
+                  <div class="small text-secondary">Materi "Struktur Teks Informasi" menunggumu untuk diselesaikan.</div>
+                  <div class="small text-muted mt-1" style="font-size: 0.72rem;">Kemarin, 14:00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnMarkAllNotificationsRead">
+            <i class="bi bi-check2-all me-1"></i> Tandai Sudah Dibaca
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SIBACA Core JS -->
+  <script src="/assets/js/main.js"></script>
+  <!-- Student Dashboard JS with Full CRUD System -->
+  <script src="/assets/js/dashboard.js"></script>
+</body>
+</html>

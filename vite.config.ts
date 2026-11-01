@@ -24,6 +24,7 @@ export default defineConfig({
         hasilEvaluasi: path.resolve(__dirname, 'hasil-evaluasi.html'),
         refleksi: path.resolve(__dirname, 'refleksi.html'),
         login: path.resolve(__dirname, 'login.html'),
+        dashboard: path.resolve(__dirname, 'dashboard.html'),
       },
     },
   },

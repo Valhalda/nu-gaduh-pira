@@ -3,19 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game Literasi Membaca - SIBACA</title>
-  <meta name="description" content="Belajar membaca pemahaman dan mengenali fakta teks informasi sambil bermain game interaktif di SIBACA.">
+  <title>SIBACA Real-Life Adventure - Petualangan Detektif Literasi di Sekolah</title>
+  <meta name="description" content="SIBACA Real-Life Adventure: Permainan detektif membaca berbasis dunia nyata di sekolah dengan 10 level quest, pengamatan bukti langsung, dan metode pemahaman teks.">
+  <meta property="og:title" content="SIBACA Real-Life Adventure - Petualangan Detektif Literasi di Sekolah">
+  <meta property="og:description" content="Petualangan membaca pemahaman teks informasi berbasis eksplorasi nyata di sekolah.">
 
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Custom SIBACA CSS -->
+  <!-- SIBACA Core Stylesheet -->
   <link rel="stylesheet" href="/assets/css/style.css">
+  <!-- Adventure Quest Stylesheet -->
+  <link rel="stylesheet" href="/assets/css/game.css">
 </head>
 <body>
 
-  <!-- Shared Navbar -->
+  <!-- Shared Navbar SIBACA -->
   <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
     <div class="container">
       <a class="navbar-brand navbar-brand-sibaca" href="index.html">
@@ -57,7 +61,7 @@
         <div class="d-flex align-items-center gap-3">
           <div class="user-profile-badge">
             <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
-            <span>Halo, Siswa</span>
+            <span>Halo, Detektif Cilik</span>
           </div>
         </div>
       </div>
@@ -68,197 +72,817 @@
   <main class="flex-grow-1 py-4">
     <div class="container">
 
-      <!-- Breadcrumbs -->
-      <nav aria-label="breadcrumb">
-        <ol class="breadcrumb breadcrumb-sibaca">
-          <li class="breadcrumb-item"><a href="index.html">Beranda</a></li>
-          <li class="breadcrumb-item active" aria-current="page">Game Edukatif</li>
-        </ol>
-      </nav>
+      <!-- Breadcrumbs & Quick Reset Action -->
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb breadcrumb-sibaca mb-0">
+            <li class="breadcrumb-item"><a href="index.html">Beranda</a></li>
+            <li class="breadcrumb-item"><a href="game.html">Game</a></li>
+            <li class="breadcrumb-item active" aria-current="page" id="breadcrumbActiveItem">Peta Petualangan</li>
+          </ol>
+        </nav>
+        <div class="d-flex gap-2">
+          <a href="dashboard.html" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            <i class="bi bi-grid-1x2-fill me-1"></i> Dashboard
+          </a>
+          <a href="index.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-house-door me-1"></i> Ke Beranda
+          </a>
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="resetAdventureDemo()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Progres Demo
+          </button>
+        </div>
+      </div>
 
-      <!-- Header Card -->
-      <div class="sibaca-header-card position-relative overflow-hidden mb-4">
+      <!-- Header Card SIBACA Real-Life Adventure -->
+      <section class="sibaca-header-card position-relative overflow-hidden mb-3" aria-labelledby="adventureMainHeading">
         <div class="d-flex align-items-center gap-4">
-          <div class="sibaca-header-card-icon" style="background: #ede9fe; color: #8b5cf6;">
-            <i class="bi bi-controller"></i>
+          <div class="sibaca-header-card-icon" style="background: #e0f2fe; color: #0284c7;">
+            <i class="bi bi-compass-fill"></i>
           </div>
           <div>
-            <h1 class="h2 fw-bold text-navy mb-1">Game Literasi SIBACA</h1>
-            <p class="text-secondary mb-0" style="max-width: 580px;">
-              Belajar sambil bermain lebih seru! Uji ketangkasanmu membedakan Fakta vs Opini dan menyusun urutan tahapan SQ3R secara tepat.
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+              <span class="badge bg-primary text-white fw-bold rounded-pill px-3 py-1">SIBACA Real-Life Adventure</span>
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill px-3 py-1">10 Level Quest Sekolah</span>
+              <span id="hudRankBadge" class="badge bg-primary-subtle text-primary border border-primary rounded-pill px-3 py-1">Detektif Pemula</span>
+            </div>
+            <h1 class="h2 fw-bold text-navy mb-1" id="adventureMainHeading">Petualangan Detektif Literasi di Sekolah</h1>
+            <p class="text-secondary mb-0" style="max-width: 720px;">
+              Tinggalkan layar sejenak, selidiki benda dan bukti nyata di lingkungan sekolah, hubungkan dengan teks informasi, dan pecahkan 10 misteri literasi bertahap!
             </p>
           </div>
         </div>
+      </section>
 
-        <div class="d-flex align-items-center gap-3 bg-white p-2 px-3 rounded-4 border shadow-sm">
-          <div class="text-center">
-            <span class="small text-muted d-block">Poin Bintang</span>
-            <strong id="gameScoreTotal" class="text-warning fs-5"><i class="bi bi-star-fill me-1"></i>0</strong>
-          </div>
+      <!-- NAVIGATION TAB PILLS -->
+      <section class="mb-3" aria-label="Navigasi Menu Game">
+        <div class="game-nav-pills">
+          <button type="button" class="game-tab-btn active" data-tab="map">
+            <i class="bi bi-map-fill"></i>
+            <span>Peta Petualangan</span>
+          </button>
+          <button type="button" class="game-tab-btn" data-tab="badges">
+            <i class="bi bi-award-fill"></i>
+            <span>Galeri Lencana <span id="tabBadgesCount" class="small">(0/10)</span></span>
+          </button>
+          <button type="button" class="game-tab-btn" data-tab="evidence">
+            <i class="bi bi-journal-check"></i>
+            <span>Jurnal Bukti <span id="tabEvidenceCount" class="small">(0)</span></span>
+          </button>
+          <button type="button" class="game-tab-btn" data-tab="teacher">
+            <i class="bi bi-person-workspace"></i>
+            <span>Kelola Misi (Guru Demo)</span>
+          </button>
         </div>
-      </div>
+      </section>
 
-      <!-- Game Tabs -->
-      <ul class="nav nav-pills justify-content-center mb-4 gap-2" id="gameNav" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active rounded-pill px-4 fw-bold" id="game1-tab" data-bs-toggle="pill" data-bs-target="#game1" type="button" role="tab">
-            <i class="bi bi-bullseye me-1"></i> Game 1: Detektif Fakta vs Opini
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link rounded-pill px-4 fw-bold" id="game2-tab" data-bs-toggle="pill" data-bs-target="#game2" type="button" role="tab">
-            <i class="bi bi-sort-numeric-down me-1"></i> Game 2: Susun Misi SQ3R
-          </button>
-        </li>
-      </ul>
+      <!-- DETECTIVE HUD BAR (XP, Progress Bar, Legenda Status) -->
+      <section class="detective-hud-card" aria-label="Status Progres Petualangan">
+        <div class="row g-3 align-items-center">
+          
+          <!-- XP Counter -->
+          <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="hud-stat-pill">
+              <div class="hud-stat-icon" style="background: #f59e0b;">
+                <i class="bi bi-star-fill"></i>
+              </div>
+              <div>
+                <span class="small text-muted d-block fw-semibold">Total Poin (XP)</span>
+                <strong class="fs-5 text-navy font-heading" id="hudTotalXP">0 XP</strong>
+              </div>
+            </div>
+          </div>
 
-      <div class="tab-content" id="gameTabContent">
+          <!-- Progress Bar -->
+          <div class="col-lg-4 col-md-4 col-sm-6">
+            <div class="p-2 px-3 bg-light rounded-4 border">
+              <div class="d-flex justify-content-between small fw-bold mb-1">
+                <span class="text-navy"><i class="bi bi-flag-fill text-primary me-1"></i>Progres Level:</span>
+                <span class="text-primary" id="hudProgressText">0 / 10 Level Selesai (0%)</span>
+              </div>
+              <div class="progress rounded-pill" style="height: 10px;">
+                <div id="hudProgressBar" class="progress-bar bg-success rounded-pill" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+            </div>
+          </div>
 
-        <!-- ==========================================
-             GAME 1: FAKTA VS OPINI
-             ========================================== -->
-        <div class="tab-pane fade show active" id="game1" role="tabpanel" aria-labelledby="game1-tab">
-          <div class="sibaca-card p-4 p-md-5 text-center position-relative">
-            
-            <div class="badge bg-purple-subtle text-primary border rounded-pill px-3 py-1 mb-3" style="background-color: #ede9fe; color: #8b5cf6 !important;">
-              Tingkat 1 - Mengasah Kemampuan Analisis Teks
+          <!-- Legenda Status (5 Status) -->
+          <div class="col-lg-5 col-md-12 text-lg-end">
+            <div class="map-legend-box justify-content-lg-end">
+              <div class="legend-item" title="Level siap dimainkan">
+                <span class="legend-dot" style="background: #0284c7;"></span>
+                <span>Tersedia</span>
+              </div>
+              <div class="legend-item" title="Sedang dalam penyelidikan nyata">
+                <span class="legend-dot" style="background: #f59e0b;"></span>
+                <span>Investigasi</span>
+              </div>
+              <div class="legend-item" title="Laporan telah dikirim siswa">
+                <span class="legend-dot" style="background: #8b5cf6;"></span>
+                <span>Terkirim</span>
+              </div>
+              <div class="legend-item" title="Tuntas & lencana diraih">
+                <span class="legend-dot" style="background: #10b981;"></span>
+                <span>Selesai</span>
+              </div>
+              <div class="legend-item" title="Selesaikan level sebelumnya">
+                <span class="legend-dot" style="background: #94a3b8;"></span>
+                <span>Terkunci</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           VIEW 1: PETA PETUALANGAN & PANEL DAFTAR 10 LEVEL
+           ============================================================== -->
+      <section id="gameMapSection" aria-labelledby="mapSectionHeading">
+        <h2 id="mapSectionHeading" class="visually-hidden">Peta Sekolah dan Daftar Level</h2>
+        
+        <div class="row g-4">
+          <!-- Left: Interactive School Map with 10 Markers -->
+          <div class="col-xl-8 col-lg-7">
+            <div class="game-map-wrapper">
+              <div class="game-map-canvas" id="adventureMapCanvas" style="background-image: url('/assets/images/school-adventure-map.jpg');">
+                
+                <!-- SVG Trail line connecting markers -->
+                <svg class="map-trail-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none">
+                  <path id="adventureTrailPath" class="map-trail-path" d="" />
+                </svg>
+
+                <!-- Location Name Tags across campus -->
+                <div class="map-location-tag" style="left: 18%; top: 31%;">Ruang Kelas</div>
+                <div class="map-location-tag" style="left: 42%; top: 15%;">Perpustakaan</div>
+                <div class="map-location-tag" style="left: 30%; top: 48%;">Koridor Mading</div>
+                <div class="map-location-tag" style="left: 58%; top: 11%;">Taman Botani</div>
+                <div class="map-location-tag" style="left: 78%; top: 28%;">Kantin Sehat</div>
+                <div class="map-location-tag" style="left: 72%; top: 83%;">Ruang UKS</div>
+                <div class="map-location-tag" style="left: 55%; top: 63%;">Lapangan</div>
+                <div class="map-location-tag" style="left: 86%; top: 57%;">Laboratorium</div>
+                <div class="map-location-tag" style="left: 38%; top: 79%;">Arsip Sejarah</div>
+                <div class="map-location-tag" style="left: 50%; top: 37%;">Misteri Puncak</div>
+
+                <!-- Markers injected dynamically by game.js -->
+              </div>
             </div>
 
-            <h2 class="h4 fw-bold text-navy mb-2">Apakah Kalimat Berikut Termasuk FAKTA atau OPINI?</h2>
-            <p class="text-muted small mb-4" id="game1RoundIndicator">Kartu 1 dari 5</p>
+            <!-- Map Instruction Banner -->
+            <div class="p-3 bg-white rounded-4 border d-flex align-items-center gap-3">
+              <div class="p-2 bg-primary-subtle text-primary rounded-circle fs-4">
+                <i class="bi bi-info-circle-fill"></i>
+              </div>
+              <div class="small text-secondary">
+                <strong class="text-navy">Panduan Petualang:</strong> Klik pin bernomor biru/oranye di peta atau kartu di samping untuk membuka misi penyelidikan. Selesaikan setiap misi secara berurutan untuk membuka level berikutnya!
+              </div>
+            </div>
+          </div>
 
-            <!-- Card Statement Box -->
-            <div class="mx-auto p-4 p-md-5 bg-light rounded-4 border shadow-sm mb-4" style="max-width: 680px; min-height: 140px; display: flex; align-items: center; justify-content: center;">
-              <p class="h5 fw-bold text-navy mb-0" id="statementText">
-                "Air mendidih pada suhu 100 derajat Celsius pada tekanan udara standar."
+          <!-- Right: 10 Level Cards Scrollable List Container -->
+          <div class="col-xl-4 col-lg-5">
+            <div class="sibaca-card p-3 p-md-4 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-journal-bookmark text-primary fs-5"></i>
+                  <h3 class="fs-6 fw-bold text-navy mb-0">Daftar Misi Penyelidikan</h3>
+                </div>
+                <span class="badge bg-light text-muted border rounded-pill">10 Level</span>
+              </div>
+
+              <!-- List rendered dynamically by game.js -->
+              <div id="levelCardsListContainer" class="flex-grow-1 overflow-auto" style="max-height: 480px; padding-right: 4px;">
+                <!-- Cards injected here -->
+              </div>
+
+              <div class="pt-3 border-top mt-3 small text-muted">
+                <i class="bi bi-shield-check text-success me-1"></i>
+                Setiap level membutuhkan membaca teks petunjuk dan mengamati bukti fisik di sekolah.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           VIEW 2: MODE INVESTIGASI REAL-LIFE (DINAMIS UNTUK SETIAP LEVEL)
+           ============================================================== -->
+      <section id="investigationSection" class="d-none" aria-labelledby="invHeading">
+        <div class="sibaca-card p-4 p-md-5">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+              <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 mb-2" id="invLevelBadge">
+                Mode Investigasi Lapangan: Level 1
+              </span>
+              <h2 class="h3 fw-bold text-navy mb-1" id="invHeading">Judul Quest</h2>
+              <div class="small text-secondary">
+                <i class="bi bi-geo-alt-fill text-danger me-1"></i>Lokasi Pengamatan: <strong id="invLocationText">Lokasi</strong> (Area yang Diizinkan Guru)
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="backToMap()">
+              <i class="bi bi-map-fill me-1"></i> Kembali ke Peta
+            </button>
+          </div>
+
+          <!-- Safety Warning Banner -->
+          <div class="safety-warning-banner mb-4">
+            <i class="bi bi-shield-exclamation fs-3 me-2"></i>
+            <div class="small">
+              <strong class="d-block mb-1">Perhatian Keselamatan Penyelidikan di Lingkungan Sekolah:</strong>
+              <span id="invSafetyNotice">Lakukan penyelidikan dengan tertib dan tenang. Dilarang berlari, merusak fasilitas, atau mengambil barang milik orang lain tanpa izin.</span>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <!-- Left: Clues Notebook -->
+            <div class="col-lg-6">
+              <div class="detective-notebook h-100">
+                <div class="d-flex align-items-center gap-2 mb-2 ps-3">
+                  <i class="bi bi-journal-bookmark-fill text-danger fs-5"></i>
+                  <h3 class="fs-6 fw-bold text-navy mb-0">Catatan Petunjuk Detektif</h3>
+                </div>
+
+                <div class="ps-3">
+                  <h4 class="small fw-bold text-muted mb-2">Rincian Informasi Teks dari Guru:</h4>
+                  <!-- Clues cards dynamically populated -->
+                  <div id="invCluesList"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Real-Life Action Checklist -->
+            <div class="col-lg-6">
+              <div class="p-4 bg-light rounded-4 border h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-check2-square text-success fs-5"></i>
+                    <h3 class="fs-6 fw-bold text-navy mb-0">Checklist Investigasi Nyata di Sekolah</h3>
+                  </div>
+                  <p class="small text-secondary mb-3">
+                    Tinggalkan layar sejenak, amati objek atau petunjuk nyata di lokasi yang telah diizinkan guru, lalu centang langkah yang telah kamu laksanakan:
+                  </p>
+
+                  <!-- Dynamic Interactive Checklist -->
+                  <div class="mb-4" id="invTasksChecklist">
+                    <!-- Tasks checkboxes injected dynamically -->
+                  </div>
+                </div>
+
+                <div class="pt-3 border-top text-center">
+                  <p class="small text-muted mb-2">Sudah mengamati dan menemukan petunjuk nyata di sekolah?</p>
+                  <button type="button" class="btn btn-sibaca-yellow w-100 py-3 fw-bold fs-6 justify-content-center" onclick="goToReportForm()">
+                    <i class="bi bi-pencil-square me-2"></i> Saya Menemukan Petunjuk! Isi Laporan ➔
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           VIEW 3: FORM LAPORAN DETEKTIF (DINAMIS UNTUK SETIAP LEVEL)
+           ============================================================== -->
+      <section id="reportSection" class="d-none" aria-labelledby="reportHeading">
+        <div class="sibaca-card p-4 p-md-5">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-primary text-white rounded-pill px-3 py-1 mb-2" id="reportBadgeTitle">Formulir Bukti Detektif: Level 1</span>
+              <h2 class="h3 fw-bold text-navy mb-0" id="reportHeading">Laporan Temuan: Benda yang Hilang</h2>
+              <span class="small text-muted">Lokasi Bukti: <strong id="reportLocationName">Ruang Kelas</strong></span>
+            </div>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="goToInvestigation()">
+              <i class="bi bi-arrow-left me-1"></i> Kembali ke Mode Investigasi
+            </button>
+          </div>
+
+          <!-- HTML Form with action="#" and method="post" for future PHP/MySQL POST -->
+          <form id="formLaporanDetektif" action="#" method="post" data-sibaca-form novalidate>
+            <!-- Semantic Hidden Fields for Backend Integration -->
+            <input type="hidden" name="level_id" id="report_level_id" value="1">
+            <input type="hidden" name="quest_id" id="report_quest_id" value="quest_lvl_1">
+            <input type="hidden" name="tahap_quest" id="report_tahap_quest" value="laporan_temuan">
+            <input type="hidden" name="status_transisi" id="report_status_transisi" value="submitted">
+
+            <div class="row g-4">
+              <!-- Left Column: Pertanyaan Bukti & Pilihan Jawaban -->
+              <div class="col-lg-7">
+                <div class="report-section-card">
+                  <h3 class="fs-6 fw-bold text-navy mb-3">
+                    <i class="bi bi-search text-primary me-2"></i>Bukti Pengamatan Nyata & Identifikasi
+                  </h3>
+
+                  <!-- 1. Input Hasil Pengamatan -->
+                  <div class="mb-4">
+                    <label for="hasil_pengamatan" class="form-label-sibaca fw-bold">
+                      1. Hasil Pengamatan Objek Nyata di Lokasi:
+                    </label>
+                    <input type="text" class="form-control form-control-sibaca" id="hasil_pengamatan" name="hasil_pengamatan" placeholder="Tuliskan nama objek, teks, atau ciri yang kamu amati langsung..." required>
+                    <div class="invalid-feedback small">Silakan tuliskan hasil pengamatanmu secara langsung.</div>
+                  </div>
+
+                  <!-- 2. Dynamic Radio Options Identifikasi (jawaban_quest) -->
+                  <div class="mb-4">
+                    <label class="form-label-sibaca fw-bold mb-2 d-block" id="reportQuestionPrompt">
+                      2. Berdasarkan petunjuk teks dan pengamatanmu, benda apakah yang sedang dicari?
+                    </label>
+                    
+                    <div class="d-flex flex-column gap-2" id="radioJawabanQuestGroup">
+                      <!-- Injected dynamically by game.js -->
+                    </div>
+                    <div id="radioErrorFeedback" class="text-danger small mt-1 d-none">
+                      Silakan pilih salah satu opsi jawaban di atas!
+                    </div>
+                  </div>
+
+                  <!-- 3. Jawaban Pemahaman (Informasi Tersurat / Teks) -->
+                  <div class="mb-3">
+                    <label for="jawaban_pemahaman" class="form-label-sibaca fw-bold" id="reportComprehensionLabel">
+                      3. Sebutkan informasi tersurat yang tertulis pada teks petunjuk yang membuktikan pilihanmu:
+                    </label>
+                    <textarea class="form-control form-control-sibaca" id="jawaban_pemahaman" name="jawaban_pemahaman" rows="2" placeholder="Tuliskan bukti kalimat atau fakta dari petunjuk..." required></textarea>
+                    <div class="invalid-feedback small">Silakan tuliskan bukti kalimat atau ciri tersurat dari teks.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Kesimpulan Siswa & Catatan -->
+              <div class="col-lg-5">
+                <div class="report-section-card h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <h3 class="fs-6 fw-bold text-navy mb-3">
+                      <i class="bi bi-lightbulb-fill text-warning me-2"></i>Penalaran & Kesimpulan Detektif
+                    </h3>
+
+                    <!-- 4. Kesimpulan Siswa -->
+                    <div class="mb-4">
+                      <label for="kesimpulan_siswa" class="form-label-sibaca fw-bold">
+                        4. Kesimpulan Siswa: Mengapa bukti nyata ini cocok dengan teks petunjuk?
+                      </label>
+                      <textarea class="form-control form-control-sibaca" id="kesimpulan_siswa" name="kesimpulan_siswa" rows="3" placeholder="Jelaskan alasan hubungan antara teks bacaan dan temuan nyata..." required></textarea>
+                      <div class="invalid-feedback small">Silakan tuliskan kesimpulan penalaranmu.</div>
+                    </div>
+
+                    <!-- 5. Catatan Siswa (Opsional) -->
+                    <div class="mb-3">
+                      <label for="catatan_siswa" class="form-label-sibaca small">
+                        5. Catatan Tambahan Siswa (Opsional):
+                      </label>
+                      <input type="text" class="form-control form-control-sibaca" id="catatan_siswa" name="catatan_siswa" placeholder="Catatan kondisi lokasi, teman penyelidik, atau hal menarik...">
+                    </div>
+                  </div>
+
+                  <div class="pt-3 border-top">
+                    <button type="submit" id="btnSubmitReport" class="btn btn-sibaca-yellow w-100 py-3 fw-bold fs-6 justify-content-center">
+                      <i class="bi bi-send-check-fill me-2"></i> Kirim Laporan Detektif ➔
+                    </button>
+                    <div class="small text-muted text-center mt-2" style="font-size: 0.78rem;">
+                      <i class="bi bi-info-circle me-1"></i> Data laporan ini disiapkan dengan struktur atribut form untuk penyimpanan PHP Native & MySQL.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           VIEW 4: HASIL MISI & FEEDBACK ANALITIS (KONSISTEN UNTUK SEMUA LEVEL)
+           ============================================================== -->
+      <section id="resultSection" class="d-none" aria-labelledby="resultHeading">
+        <div class="sibaca-card p-4 p-md-5 text-center mx-auto" style="max-width: 740px;">
+          
+          <!-- Result Icon Disc -->
+          <div id="resultIconDisc" class="badge-icon-disc mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2.5rem; background: #10b981;">
+            <i class="bi bi-award-fill"></i>
+          </div>
+
+          <h2 id="resultHeading" class="h3 fw-bold text-navy mb-2">MISI LEVEL BERHASIL DIPECAHKAN! 🏆</h2>
+          <p id="resultSubtitle" class="text-secondary small mb-4">
+            Luar biasa! Kamu berhasil menghubungkan ciri teks dengan objek nyata di lingkungan sekolah.
+          </p>
+
+          <!-- Result Explanation -->
+          <div id="resultExplanation" class="mb-3">
+            <!-- Dynamic explanation text -->
+          </div>
+
+          <!-- Reward Box (XP & Badge) -->
+          <div id="resultRewardBox" class="mb-3">
+            <!-- Dynamic reward card -->
+          </div>
+
+          <!-- Constructive Hint Box (Shown if Incorrect) -->
+          <div id="resultHintBox" class="d-none mb-3">
+            <!-- Dynamic hint text -->
+          </div>
+
+          <!-- Action Buttons -->
+          <div id="resultActionButtons" class="d-flex justify-content-center gap-3 pt-3 border-top flex-wrap">
+            <!-- Dynamic action buttons -->
+          </div>
+
+          <!-- Frontend Demo Disclaimer -->
+          <div class="small text-muted mt-3" style="font-size: 0.75rem;">
+            <i class="bi bi-shield-check me-1"></i> Simulasi frontend: Progres disimpan ke sesi peramban dan siap dihubungkan ke tabel database MySQL.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           VIEW 5: GALERI 10 LENCANA DETEKTIF SIBACA
+           ============================================================== -->
+      <section id="badgeGallerySection" class="d-none" aria-labelledby="badgesHeading">
+        <div class="sibaca-card p-4 p-md-5 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 mb-1">
+                Koleksi Prestasi Literasi
+              </span>
+              <h2 class="h3 fw-bold text-navy mb-1" id="badgesHeading">Galeri 10 Lencana Detektif SIBACA</h2>
+              <p class="small text-secondary mb-0">
+                Setiap level yang kamu selesaikan memberikan lencana keahlian membaca dan poin XP!
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="switchGameTab('map')">
+              <i class="bi bi-map me-1"></i> Kembali ke Peta
+            </button>
+          </div>
+
+          <!-- 10 Badges Grid -->
+          <div class="row g-3" id="badgesGridContainer">
+            <!-- Badges injected dynamically by game.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           VIEW 6: JURNAL BUKTI PENYELIDIKAN SISWA
+           ============================================================== -->
+      <section id="evidenceJournalSection" class="d-none" aria-labelledby="evidenceHeading">
+        <div class="sibaca-card p-4 p-md-5 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-primary text-white rounded-pill px-3 py-1 mb-1">
+                Portofolio Penyelidikan
+              </span>
+              <h2 class="h3 fw-bold text-navy mb-1" id="evidenceHeading">Jurnal Bukti Penyelidikan Sekolah</h2>
+              <p class="small text-secondary mb-0">
+                Daftar rekaman bukti nyata, catatan pengamatan, dan kesimpulan literasi yang telah kamu kirimkan.
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="switchGameTab('map')">
+              <i class="bi bi-map me-1"></i> Kembali ke Peta
+            </button>
+          </div>
+
+          <!-- Evidence List Container -->
+          <div id="evidenceLogContainer">
+            <!-- Evidence cards injected dynamically -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="evidenceEmptyState" class="text-center py-5">
+            <div class="p-3 bg-light rounded-circle d-inline-flex mb-3">
+              <i class="bi bi-folder2-open fs-1 text-muted"></i>
+            </div>
+            <h4 class="h5 fw-bold text-navy mb-1">Belum Ada Bukti yang Dikumpulkan</h4>
+            <p class="small text-secondary mb-3" style="max-width: 480px; margin: 0 auto;">
+              Mulailah dari Level 1: Benda yang Hilang, lakukan investigasi di kelas, dan kirim laporan untuk mengisi lembar jurnal buktimu!
+            </p>
+            <button type="button" class="btn btn-sibaca-yellow px-4 py-2" onclick="switchGameTab('map')">
+              <i class="bi bi-play-circle-fill me-1"></i> Mulai Penyelidikan di Peta
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           VIEW 7: PANEL GURU (DEMO RANCANGAN FORM PENGATURAN MISI)
+           ============================================================== -->
+      <section id="teacherPanelSection" class="d-none" aria-labelledby="teacherHeading">
+        <div class="teacher-panel-card mb-4">
+          
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-dark text-white rounded-pill px-3 py-1 fw-bold">Mode Guru (Demo)</span>
+                <span class="teacher-badge-tag"><i class="bi bi-gear-fill me-1"></i>Konfigurasi Quest & Kurikulum</span>
+              </div>
+              <h2 class="h3 fw-bold text-navy mb-1" id="teacherHeading">Panel Pengaturan Quest Detektif Sekolah</h2>
+              <p class="small text-secondary mb-0">
+                Guru dapat mengatur lokasi nyata di sekolah, petunjuk deskriptif, pertanyaan pemahaman teks, opsi pilihan, dan kunci acuan.
               </p>
             </div>
 
-            <!-- Choice Action Buttons -->
-            <div class="d-flex justify-content-center gap-3 mb-4">
-              <button type="button" class="btn btn-lg btn-success rounded-pill px-5 py-3 fw-bold shadow-sm" onclick="chooseAnswer('FAKTA')">
-                <i class="bi bi-check-circle-fill me-2"></i> INI FAKTA
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="switchGameTab('map')">
+                <i class="bi bi-eye me-1"></i> Mode Siswa
               </button>
-              <button type="button" class="btn btn-lg btn-warning rounded-pill px-5 py-3 fw-bold text-dark shadow-sm" onclick="chooseAnswer('OPINI')">
-                <i class="bi bi-chat-quote-fill me-2"></i> INI OPINI
+              <button type="button" class="btn btn-outline-danger rounded-pill px-3" onclick="resetTeacherFormToDefault()">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset ke Standar
               </button>
             </div>
-
-            <!-- Feedback Notification Box -->
-            <div id="game1Feedback" class="alert d-none rounded-4 p-3 max-w-md mx-auto fw-bold" style="max-width: 500px;">
-            </div>
-
-            <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
-              <span class="small text-muted"><i class="bi bi-info-circle me-1"></i> Fakta didukung bukti ilmiah, opini adalah pendapat pribadi.</span>
-              <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="resetGame1()">Mulai Ulang Game</button>
-            </div>
-
           </div>
-        </div>
 
-        <!-- ==========================================
-             GAME 2: SUSUN TAHAPAN SQ3R
-             ========================================== -->
-        <div class="tab-pane fade" id="game2" role="tabpanel" aria-labelledby="game2-tab">
-          <div class="sibaca-card p-4 p-md-5 text-center">
+          <!-- Alert Note on PHP/MySQL Compatibility -->
+          <div class="p-3 bg-primary-subtle border border-primary-subtle rounded-4 mb-4 d-flex align-items-center gap-3">
+            <i class="bi bi-database-check text-primary fs-3 flex-shrink-0"></i>
+            <div class="small text-secondary">
+              <strong class="text-navy d-block mb-1">Kesiapan Integrasi Backend (PHP Native & MySQL):</strong>
+              Semua field di form ini memiliki atribut <code>name</code> stabil dan semantik. Pada tahap frontend ini, penyimpanan dilakukan pada simulasi sesi browser sehingga Bapak/Ibu guru dapat langsung menguji perubahan quest di layar murid!
+            </div>
+          </div>
+
+          <!-- Form Pengaturan Guru -->
+          <form id="formKelolaMisiGuru" action="#" method="post" data-sibaca-teacher-form novalidate>
             
-            <div class="badge bg-success-subtle text-success border rounded-pill px-3 py-1 mb-3">
-              Teka-Teki Urutan Belajar
-            </div>
-
-            <h2 class="h4 fw-bold text-navy mb-2">Susun 5 Langkah SQ3R dalam Urutan yang Benar!</h2>
-            <p class="text-muted small mb-4">Klik kotak langkah di bawah ini secara berurutan mulai dari langkah 1 sampai 5!</p>
-
-            <!-- Target sequence slots -->
-            <div class="row g-2 justify-content-center mb-4">
-              <div class="col-md-2 col-4">
-                <div class="p-3 bg-light border rounded-4 text-center target-slot" id="slot1">
-                  <span class="badge bg-secondary mb-1">1</span>
-                  <div class="fw-bold small text-muted slot-content">Kosong</div>
+            <!-- Pilih Level untuk Dikonfigurasi -->
+            <div class="p-3 bg-light rounded-4 border mb-4">
+              <div class="row g-3 align-items-center">
+                <div class="col-md-4">
+                  <label for="teacherLevelSelect" class="form-label-sibaca fw-bold mb-0">
+                    <i class="bi bi-list-ol me-1 text-primary"></i>Pilih Level Quest untuk Diedit:
+                  </label>
                 </div>
-              </div>
-              <div class="col-md-2 col-4">
-                <div class="p-3 bg-light border rounded-4 text-center target-slot" id="slot2">
-                  <span class="badge bg-secondary mb-1">2</span>
-                  <div class="fw-bold small text-muted slot-content">Kosong</div>
-                </div>
-              </div>
-              <div class="col-md-2 col-4">
-                <div class="p-3 bg-light border rounded-4 text-center target-slot" id="slot3">
-                  <span class="badge bg-secondary mb-1">3</span>
-                  <div class="fw-bold small text-muted slot-content">Kosong</div>
-                </div>
-              </div>
-              <div class="col-md-2 col-4">
-                <div class="p-3 bg-light border rounded-4 text-center target-slot" id="slot4">
-                  <span class="badge bg-secondary mb-1">4</span>
-                  <div class="fw-bold small text-muted slot-content">Kosong</div>
-                </div>
-              </div>
-              <div class="col-md-2 col-4">
-                <div class="p-3 bg-light border rounded-4 text-center target-slot" id="slot5">
-                  <span class="badge bg-secondary mb-1">5</span>
-                  <div class="fw-bold small text-muted slot-content">Kosong</div>
+                <div class="col-md-8">
+                  <select class="form-select form-control-sibaca" id="teacherLevelSelect">
+                    <option value="1">Level 1: Benda yang Hilang (Ruang Kelas)</option>
+                    <option value="2">Level 2: Buku Misterius (Perpustakaan)</option>
+                    <option value="3">Level 3: Petunjuk Arah (Koridor Mading)</option>
+                    <option value="4">Level 4: Rahasia Taman (Taman Sekolah)</option>
+                    <option value="5">Level 5: Pesan Rahasia Kantin (Kantin)</option>
+                    <option value="6">Level 6: Kasus Kotak P3K (Ruang UKS)</option>
+                    <option value="7">Level 7: Jejak di Lapangan (Lapangan Olahraga)</option>
+                    <option value="8">Level 8: Eksperimen Rahasia (Laboratorium IPA)</option>
+                    <option value="9">Level 9: Arsip yang Terlupakan (Arsip Sejarah)</option>
+                    <option value="10">Level 10: Misteri Besar SIBACA (Puncak Literasi)</option>
+                  </select>
                 </div>
               </div>
             </div>
 
-            <!-- Available cards to click -->
-            <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="availableCardsBox">
-              <button type="button" class="btn btn-outline-primary rounded-pill py-2 px-3 fw-bold step-card-btn" data-step="Read" onclick="clickStepCard(this, 'Read')">
-                <i class="bi bi-book me-1"></i> Read (Membaca Teliti)
-              </button>
-              <button type="button" class="btn btn-outline-primary rounded-pill py-2 px-3 fw-bold step-card-btn" data-step="Survey" onclick="clickStepCard(this, 'Survey')">
-                <i class="bi bi-search me-1"></i> Survey (Mengenali Teks)
-              </button>
-              <button type="button" class="btn btn-outline-primary rounded-pill py-2 px-3 fw-bold step-card-btn" data-step="Review" onclick="clickStepCard(this, 'Review')">
-                <i class="bi bi-arrow-repeat me-1"></i> Review (Meninjau & Simpulan)
-              </button>
-              <button type="button" class="btn btn-outline-primary rounded-pill py-2 px-3 fw-bold step-card-btn" data-step="Question" onclick="clickStepCard(this, 'Question')">
-                <i class="bi bi-question-lg me-1"></i> Question (Membuat Pertanyaan)
-              </button>
-              <button type="button" class="btn btn-outline-primary rounded-pill py-2 px-3 fw-bold step-card-btn" data-step="Recite" onclick="clickStepCard(this, 'Recite')">
-                <i class="bi bi-chat-left-dots me-1"></i> Recite (Menceritakan Kembali)
-              </button>
+            <input type="hidden" name="level_id" id="teacher_level_id" value="1">
+
+            <div class="row g-4">
+              <!-- Kolom Kiri: Metadata Quest & Lokasi -->
+              <div class="col-lg-6">
+                <div class="p-4 bg-white rounded-4 border mb-3">
+                  <h4 class="fs-6 fw-bold text-navy mb-3">
+                    <i class="bi bi-geo-alt-fill text-danger me-2"></i>Informasi & Lokasi Lapangan
+                  </h4>
+
+                  <div class="mb-3">
+                    <label for="teacher_judul_quest" class="form-label-sibaca fw-bold">Judul Quest:</label>
+                    <input type="text" class="form-control form-control-sibaca" id="teacher_judul_quest" name="judul_quest" required>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-md-7">
+                      <label for="teacher_lokasi_quest" class="form-label-sibaca fw-bold">Lokasi Nyata di Sekolah:</label>
+                      <input type="text" class="form-control form-control-sibaca" id="teacher_lokasi_quest" name="lokasi_quest" required>
+                    </div>
+                    <div class="col-md-5">
+                      <label for="teacher_tingkat_kesulitan" class="form-label-sibaca fw-bold">Tingkat Kesulitan:</label>
+                      <select class="form-select form-control-sibaca" id="teacher_tingkat_kesulitan" name="tingkat_kesulitan">
+                        <option value="Mudah">Mudah</option>
+                        <option value="Sedang">Sedang</option>
+                        <option value="Menantang">Menantang</option>
+                        <option value="Tinggi">Tinggi</option>
+                        <option value="Master">Master</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                      <label for="teacher_estimasi_menit" class="form-label-sibaca fw-bold">Estimasi Waktu (Menit):</label>
+                      <input type="number" class="form-control form-control-sibaca" id="teacher_estimasi_menit" name="estimasi_menit" min="5" max="60" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="teacher_reward_xp" class="form-label-sibaca fw-bold">Hadiah Poin (XP):</label>
+                      <input type="number" class="form-control form-control-sibaca" id="teacher_reward_xp" name="reward_xp" min="50" max="1000" required>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="teacher_tujuan_pembelajaran" class="form-label-sibaca fw-bold">Tujuan Pembelajaran Membaca:</label>
+                    <textarea class="form-control form-control-sibaca" id="teacher_tujuan_pembelajaran" name="tujuan_pembelajaran" rows="2" required></textarea>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="teacher_peralatan_dibutuhkan" class="form-label-sibaca fw-bold">Peralatan yang Dibutuhkan Siswa:</label>
+                    <input type="text" class="form-control form-control-sibaca" id="teacher_peralatan_dibutuhkan" name="peralatan_dibutuhkan" placeholder="Buku catatan detektif, pensil...">
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="teacher_catatan_keselamatan" class="form-label-sibaca fw-bold">Instruksi Keselamatan Siswa:</label>
+                    <textarea class="form-control form-control-sibaca" id="teacher_catatan_keselamatan" name="catatan_keselamatan" rows="2" required></textarea>
+                  </div>
+                </div>
+
+                <!-- Petunjuk & Checklist Lapangan -->
+                <div class="p-4 bg-white rounded-4 border">
+                  <h4 class="fs-6 fw-bold text-navy mb-3">
+                    <i class="bi bi-card-checklist text-success me-2"></i>Petunjuk Teks & Checklist Tugas Lapangan
+                  </h4>
+
+                  <div class="mb-3">
+                    <label for="teacher_teks_petunjuk" class="form-label-sibaca fw-bold">Teks Petunjuk Deskriptif untuk Siswa:</label>
+                    <textarea class="form-control form-control-sibaca" id="teacher_teks_petunjuk" name="teks_petunjuk" rows="3" placeholder="Tuliskan petunjuk ciri-ciri fisik atau teks yang harus dicari siswa di sekolah..." required></textarea>
+                  </div>
+
+                  <div class="mb-0">
+                    <label for="teacher_daftar_tugas" class="form-label-sibaca fw-bold">Daftar Checklist Tugas (1 baris per langkah):</label>
+                    <textarea class="form-control form-control-sibaca" id="teacher_daftar_tugas" name="daftar_tugas" rows="4" placeholder="Minta izin guru...&#10;Amati ciri benda...&#10;Kembali ke layar..." required></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kolom Kanan: Soal Pemahaman, Kunci Jawaban, & Publikasi -->
+              <div class="col-lg-6">
+                <div class="p-4 bg-white rounded-4 border mb-3">
+                  <h4 class="fs-6 fw-bold text-navy mb-3">
+                    <i class="bi bi-patch-question-fill text-primary me-2"></i>Soal Pemahaman Teks Informasi
+                  </h4>
+
+                  <div class="mb-3">
+                    <label for="teacher_pertanyaan_quest" class="form-label-sibaca fw-bold">Pertanyaan Identifikasi Quest:</label>
+                    <textarea class="form-control form-control-sibaca" id="teacher_pertanyaan_quest" name="pertanyaan_quest" rows="2" required></textarea>
+                  </div>
+
+                  <!-- 4 Opsi Jawaban -->
+                  <div class="mb-3">
+                    <label class="form-label-sibaca fw-bold mb-2">Opsi Pilihan Jawaban (A, B, C, D):</label>
+                    <div class="input-group mb-2">
+                      <span class="input-group-text fw-bold">A</span>
+                      <input type="text" class="form-control" id="teacher_opsi_a" name="opsi_a" required>
+                    </div>
+                    <div class="input-group mb-2">
+                      <span class="input-group-text fw-bold">B</span>
+                      <input type="text" class="form-control" id="teacher_opsi_b" name="opsi_b" required>
+                    </div>
+                    <div class="input-group mb-2">
+                      <span class="input-group-text fw-bold">C</span>
+                      <input type="text" class="form-control" id="teacher_opsi_c" name="opsi_c" required>
+                    </div>
+                    <div class="input-group mb-2">
+                      <span class="input-group-text fw-bold">D</span>
+                      <input type="text" class="form-control" id="teacher_opsi_d" name="opsi_d" required>
+                    </div>
+                  </div>
+
+                  <!-- Kunci Jawaban Acuan -->
+                  <div class="mb-3">
+                    <label for="teacher_kunci_jawaban_acuan" class="form-label-sibaca fw-bold text-success">
+                      <i class="bi bi-key-fill me-1"></i>Kunci Jawaban Acuan Guru:
+                    </label>
+                    <select class="form-select form-control-sibaca border-success" id="teacher_kunci_jawaban_acuan" name="kunci_jawaban_acuan">
+                      <option value="A">Opsi A</option>
+                      <option value="B">Opsi B</option>
+                      <option value="C">Opsi C</option>
+                      <option value="D">Opsi D</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-0">
+                    <label for="teacher_pertanyaan_pemahaman_esai" class="form-label-sibaca fw-bold">Instruksi Bukti Pemahaman Tersurat:</label>
+                    <textarea class="form-control form-control-sibaca" id="teacher_pertanyaan_pemahaman_esai" name="pertanyaan_pemahaman_esai" rows="2" required></textarea>
+                  </div>
+                </div>
+
+                <!-- Hints & Status Publikasi -->
+                <div class="p-4 bg-white rounded-4 border">
+                  <h4 class="fs-6 fw-bold text-navy mb-3">
+                    <i class="bi bi-lightbulb-fill text-warning me-2"></i>Petunjuk Bertahap (Hints) & Status
+                  </h4>
+
+                  <div class="mb-2">
+                    <label for="teacher_hint_1" class="form-label-sibaca small fw-bold">Hint Percobaan 1 (Bila Salah):</label>
+                    <input type="text" class="form-control form-control-sibaca" id="teacher_hint_1" name="hint_1">
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="teacher_hint_2" class="form-label-sibaca small fw-bold">Hint Percobaan 2 (Bila Salah Lagi):</label>
+                    <input type="text" class="form-control form-control-sibaca" id="teacher_hint_2" name="hint_2">
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                      <label for="teacher_nama_lencana" class="form-label-sibaca fw-bold">Nama Lencana:</label>
+                      <input type="text" class="form-control form-control-sibaca" id="teacher_nama_lencana" name="nama_lencana" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="teacher_status_publikasi" class="form-label-sibaca fw-bold">Status Publikasi:</label>
+                      <select class="form-select form-control-sibaca" id="teacher_status_publikasi" name="status_publikasi">
+                        <option value="dipublikasikan">Dipublikasikan (Aktif)</option>
+                        <option value="draf">Draf (Hanya Guru)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="d-flex gap-2 pt-3 border-top">
+                    <button type="submit" class="btn btn-sibaca-yellow flex-grow-1 py-2 fw-bold">
+                      <i class="bi bi-save me-1"></i> Simpan Konfigurasi Misi (Demo)
+                    </button>
+                    <button type="button" class="btn btn-outline-primary px-3" onclick="previewQuestFromTeacher()">
+                      <i class="bi bi-play-circle me-1"></i> Pratinjau
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-
-            <div id="game2Feedback" class="alert d-none rounded-4 p-3 max-w-md mx-auto fw-bold" style="max-width: 500px;"></div>
-
-            <div class="d-flex justify-content-center gap-3 mt-3">
-              <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="resetGame2()">
-                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Urutan
-              </button>
-              <button type="button" class="btn btn-sibaca-primary px-4" onclick="checkGame2Order()">
-                <i class="bi bi-check-circle me-1"></i> Cek Urutan
-              </button>
-            </div>
-
-          </div>
+          </form>
         </div>
-
-      </div>
-
-      <!-- Footer CTA to Evaluation -->
-      <div class="sibaca-card p-4 mt-4 text-center d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <img src="/assets/images/mascot.jpg" alt="Mascot Siswa" width="48" height="48" class="rounded-circle border">
-          <div class="text-start">
-            <h3 class="fs-6 fw-bold text-navy mb-0">Sudah Selesai Bermain Game?</h3>
-            <p class="small text-muted mb-0">Kini saatnya menguji kemampuanmu di Evaluasi Akhir Pemahaman Membaca.</p>
-          </div>
-        </div>
-        <a href="evaluasi.html" class="btn btn-sibaca-yellow">
-          Menuju Evaluasi Akhir <i class="bi bi-arrow-right ms-1"></i>
-        </a>
-      </div>
+      </section>
 
     </div>
   </main>
 
-  <!-- Shared Footer -->
+  <!-- ==============================================================
+       MODAL DETAIL LEVEL (DINAMIS UNTUK LEVEL 1 - 10)
+       ============================================================== -->
+  <div class="modal fade" id="levelDetailModal" tabindex="-1" aria-labelledby="modalLevelTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        
+        <!-- Modal Header -->
+        <div class="quest-modal-header d-flex justify-content-between align-items-center">
+          <div>
+            <span class="badge bg-primary text-white rounded-pill px-3 py-1 small fw-bold" id="modalLevelBadge">
+              Level 1
+            </span>
+            <h3 class="h4 fw-bold text-navy mb-0 mt-1" id="modalLevelTitle">Benda yang Hilang</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="quest-modal-body">
+          
+          <!-- Location & Status Meta -->
+          <div class="p-3 bg-light rounded-4 border mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div id="modalLevelLocation" class="fw-bold text-navy">
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i>Ruang Kelas
+            </div>
+            <div id="modalLevelStatusBadge">
+              <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-1 rounded-pill">Status: Tersedia</span>
+            </div>
+          </div>
+
+          <!-- Learning Objective -->
+          <div class="p-3 bg-info-subtle border border-info rounded-4 mb-3">
+            <strong class="text-navy small d-block mb-1">
+              <i class="bi bi-bullseye text-primary me-1"></i>Tujuan Pembelajaran Membaca:
+            </strong>
+            <p class="small text-secondary mb-0" id="modalLevelObjective"></p>
+          </div>
+
+          <!-- Short Description -->
+          <div class="mb-3">
+            <h4 class="fs-6 fw-bold text-navy mb-1">
+              <i class="bi bi-card-text text-primary me-2"></i>Cerita & Deskripsi Kasus:
+            </h4>
+            <p class="small text-secondary mb-0" id="modalLevelDescription" style="line-height: 1.6;"></p>
+          </div>
+
+          <!-- Clue Highlight Preview -->
+          <div id="modalCluePreviewBox" class="p-3 bg-warning-subtle border border-warning rounded-4 mb-3 d-none">
+            <strong class="small text-warning-emphasis d-block mb-1">
+              <i class="bi bi-search me-1"></i>Petunjuk Awal:
+            </strong>
+            <p class="small text-navy mb-0 fst-italic fw-bold" id="modalCluePreviewText"></p>
+          </div>
+
+          <!-- Specs & Equipment Info -->
+          <div class="small text-muted py-2 px-3 bg-white rounded-3 border mb-3 d-flex justify-content-between flex-wrap gap-2">
+            <span id="modalLevelSpecs">Estimasi: 10 Menit | Tingkat: Mudah | Hadiah: +100 XP</span>
+            <span><i class="bi bi-tools me-1 text-primary"></i>Peralatan: <strong id="modalLevelEquipment">Buku catatan</strong></span>
+          </div>
+
+          <!-- Safety Reminder -->
+          <div class="p-2 px-3 bg-light rounded-3 small text-muted" id="modalLevelSafety">
+            <i class="bi bi-shield-check text-success me-1"></i>
+            <strong>Aturan:</strong> Siswa hanya mengamati objek nyata di lokasi yang telah diizinkan guru. Dilarang mengambil barang tanpa izin.
+          </div>
+
+        </div>
+
+        <!-- Modal Actions Footer -->
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between" id="modalActionButtons">
+          <!-- Populated by game.js: Kembali ke Peta & Mulai Misi -->
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Footer SIBACA -->
   <footer class="footer-sibaca" role="contentinfo">
     <div class="container text-center small text-muted">
-      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Real-Life Adventure Detective Quest (10 Level Misi Sekolah).
     </div>
   </footer>
 
@@ -266,117 +890,9 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
   <script src="/assets/js/main.js"></script>
-  <script>
-    // Game 1 Logic: Fakta vs Opini
-    let totalScore = 0;
-    const statements = [
-      { text: '"Air mendidih pada suhu 100 derajat Celsius pada tekanan udara standar."', type: 'FAKTA' },
-      { text: '"Menurut saya, pemandangan air terjun di pegunungan adalah yang terindah di dunia."', type: 'OPINI' },
-      { text: '"Hutan mangrove berfungsi melindungi garis pantai dari abrasi gelombang laut."', type: 'FAKTA' },
-      { text: '"Membaca teks informasi di malam hari rasanya membosankan."', type: 'OPINI' },
-      { text: '"Sekitar 71% permukaan bumi tertutup oleh air."', type: 'FAKTA' }
-    ];
-    let currentIndex = 0;
-
-    function chooseAnswer(userChoice) {
-      const current = statements[currentIndex];
-      const feedbackBox = document.getElementById('game1Feedback');
-      feedbackBox.classList.remove('d-none', 'alert-success', 'alert-danger');
-
-      if (userChoice === current.type) {
-        totalScore += 20;
-        document.getElementById('gameScoreTotal').innerHTML = `<i class="bi bi-star-fill me-1"></i>${totalScore}`;
-        feedbackBox.classList.add('alert-success');
-        feedbackBox.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> TEPAT SEKALI! Jawabanmu benar. Ini adalah ${current.type}.`;
-        window.SIBACA?.playSuccessChime();
-      } else {
-        feedbackBox.classList.add('alert-danger');
-        feedbackBox.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i> Kurang tepat. Pernyataan ini sebenarnya adalah ${current.type}.`;
-      }
-
-      setTimeout(() => {
-        currentIndex++;
-        if (currentIndex < statements.length) {
-          document.getElementById('statementText').textContent = statements[currentIndex].text;
-          document.getElementById('game1RoundIndicator').textContent = `Kartu ${currentIndex + 1} dari ${statements.length}`;
-          feedbackBox.classList.add('d-none');
-        } else {
-          feedbackBox.classList.remove('d-none', 'alert-danger');
-          feedbackBox.classList.add('alert-success');
-          feedbackBox.innerHTML = `🎉 Selamat! Kamu telah menyelesaikan semua kartu Fakta vs Opini! Skor Game 1: ${totalScore} poin.`;
-          window.SIBACA?.showSibacaToast('Game Selesai', `Skor total kamu: ${totalScore}`, 'success');
-        }
-      }, 1400);
-    }
-
-    function resetGame1() {
-      currentIndex = 0;
-      totalScore = 0;
-      document.getElementById('gameScoreTotal').innerHTML = `<i class="bi bi-star-fill me-1"></i>0`;
-      document.getElementById('statementText').textContent = statements[0].text;
-      document.getElementById('game1RoundIndicator').textContent = `Kartu 1 dari ${statements.length}`;
-      document.getElementById('game1Feedback').classList.add('d-none');
-    }
-
-    // Game 2 Logic: SQ3R Sequence
-    let userSequence = [];
-    const correctSequence = ['Survey', 'Question', 'Read', 'Recite', 'Review'];
-
-    function clickStepCard(btn, stepName) {
-      if (userSequence.length >= 5) return;
-      userSequence.push(stepName);
-      btn.disabled = true;
-      btn.classList.add('opacity-50');
-
-      const slotIndex = userSequence.length;
-      const slotEl = document.getElementById('slot' + slotIndex);
-      if (slotEl) {
-        slotEl.querySelector('.slot-content').textContent = stepName;
-        slotEl.querySelector('.slot-content').classList.remove('text-muted');
-        slotEl.querySelector('.slot-content').classList.add('text-primary');
-        slotEl.classList.add('border-primary');
-      }
-    }
-
-    function checkGame2Order() {
-      const feedback = document.getElementById('game2Feedback');
-      feedback.classList.remove('d-none', 'alert-success', 'alert-danger');
-
-      if (userSequence.length < 5) {
-        feedback.classList.add('alert-warning');
-        feedback.textContent = 'Lengkapi seluruh 5 langkah terlebih dahulu!';
-        return;
-      }
-
-      const isMatch = userSequence.every((val, idx) => val === correctSequence[idx]);
-      if (isMatch) {
-        totalScore += 50;
-        document.getElementById('gameScoreTotal').innerHTML = `<i class="bi bi-star-fill me-1"></i>${totalScore}`;
-        feedback.classList.add('alert-success');
-        feedback.innerHTML = '🏆 LUAR BIASA! Urutan SQ3R kamu 100% Benar: Survey -> Question -> Read -> Recite -> Review!';
-        window.SIBACA?.playSuccessChime();
-        window.SIBACA?.showSibacaToast('Hebat!', 'Urutan SQ3R berhasil disusun sempurna!', 'success');
-      } else {
-        feedback.classList.add('alert-danger');
-        feedback.innerHTML = '⚠️ Urutan belum tepat. Ingat: 1. Survey -> 2. Question -> 3. Read -> 4. Recite -> 5. Review. Klik "Reset Urutan" untuk coba lagi!';
-      }
-    }
-
-    function resetGame2() {
-      userSequence = [];
-      document.querySelectorAll('.step-card-btn').forEach(b => {
-        b.disabled = false;
-        b.classList.remove('opacity-50');
-      });
-      for (let i = 1; i <= 5; i++) {
-        const slotEl = document.getElementById('slot' + i);
-        slotEl.querySelector('.slot-content').textContent = 'Kosong';
-        slotEl.querySelector('.slot-content').classList.add('text-muted');
-        slotEl.querySelector('.slot-content').classList.remove('text-primary');
-        slotEl.classList.remove('border-primary');
-      }
-      document.getElementById('game2Feedback').classList.add('d-none');
-    }
-  </script>
+  <!-- Quest Data (10 Level Modular Configuration) -->
+  <script src="/assets/js/quest-data.js"></script>
+  <!-- Quest Engine JS (10-Level Dynamic Engine) -->
+  <script src="/assets/js/game.js"></script>
 </body>
 </html>

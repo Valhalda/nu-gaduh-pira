@@ -18,7 +18,7 @@ SIBACA/
 ├── e-lkpd.html              # Daftar Lembar Kerja Peserta Didik Elektronik (Mandiri & Kelompok)
 ├── detail-lkpd.html         # Lembar Pengerjaan Tugas E-LKPD Interaktif
 ├── latihan.html             # Kuis Latihan Pemahaman Interaktif & Pembahasan Langsung
-├── game.html                # Game Edukatif (Detektif Fakta vs Opini & Susun Misi SQ3R)
+├── game.html                # Real-Life Adventure Detective Quest (Peta Sekolah 10 Level & Mini-Game)
 ├── evaluasi.html            # Ujian Evaluasi Akhir Pemahaman dengan Timer Countdown
 ├── hasil-evaluasi.html      # Rapor Hasil Evaluasi & Analisis Kemampuan Kompetensi
 ├── refleksi.html            # Lembar Refleksi Pembelajaran Mandiri Siswa
@@ -26,17 +26,22 @@ SIBACA/
 ├── README.md                # Dokumentasi & Panduan Integrasi Masa Depan
 ├── assets/
 │   ├── css/
-│   │   └── style.css        # Desain kustom: Poppins + Nunito, palet warna ramah anak
+│   │   ├── style.css        # Desain kustom: Poppins + Nunito, palet warna ramah anak
+│   │   └── game.css         # Gaya khusus peta sekolah, pin level, kartu petunjuk & HUD
 │   ├── js/
 │   │   ├── main.js          # Core utilities: TTS (Web Speech), Chime (Web Audio), Toasts
-│   │   └── sq3r-activity.js # Logika 5 langkah SQ3R wizard, validasi, dan draft caching
+│   │   ├── sq3r-activity.js # Logika 5 langkah SQ3R wizard, validasi, dan draft caching
+│   │   ├── quest-data.js    # Konfigurasi data 10 level petualangan detektif sekolah
+│   │   └── game.js          # Engine petualangan detektif nyata, validasi laporan & reward
 │   └── images/
-│       ├── logo-sibaca.svg         # Logo vektor SIBACA dengan ikon buku terbuka
-│       ├── hero-reading.jpg        # Ilustrasi anak membaca buku di bukit hijau
-│       ├── water-conservation.jpg  # Ilustrasi teks bacaan penghematan air bumi
-│       ├── trophy.jpg              # Ilustrasi piala penghargaan emas siswa
-│       ├── mascot.jpg              # Maskot ramah siswa berseragam sekolah
-│       └── books-stack.jpg         # Ilustrasi tumpukan buku warna-warni & pensil
+│       ├── logo-sibaca.svg              # Logo vektor SIBACA dengan ikon buku terbuka
+│       ├── hero-reading.jpg             # Ilustrasi anak membaca buku di bukit hijau
+│       ├── water-conservation.jpg       # Ilustrasi teks bacaan penghematan air bumi
+│       ├── school-adventure-map.jpg     # Peta ilustratif kampus sekolah untuk 10 level
+│       ├── detective-badge.jpg          # Lencana perisai detektif emas
+│       ├── trophy.jpg                   # Ilustrasi piala penghargaan emas siswa
+│       ├── mascot.jpg                   # Maskot ramah siswa berseragam sekolah
+│       └── books-stack.jpg              # Ilustrasi tumpukan buku warna-warni & pensil
 ```
 
 ---
@@ -74,9 +79,15 @@ Desain antarmuka dibuat ramah anak (*friendly Indonesian literacy-learning platf
    - Menghitung skor secara otomatis (0 - 100).
    - Menampilkan kotak pembahasan ilmiah (*explanation*) pada setiap butir soal.
 
-4. **Game Edukasi Literasi (`game.html`)**:
-   - **Game 1**: Detektif Fakta vs Opini (kartu interaktif dengan skor bintang).
-   - **Game 2**: Susun 5 Misi SQ3R secara tepat ke dalam slot urutan.
+4. **Real-Life Adventure Detective Quest (`game.html`)**:
+   - **Konsep Permainan Lapangan Nyata**: Anak menerima misi lewat website, membaca teks petunjuk, meninggalkan layar untuk mengamati objek fisik nyata di sekolah (kelas, perpustakaan, taman, kantin, UKS, lapangan, lab IPA, arsip sejarah), lalu kembali ke website untuk mengirimkan laporan detektif.
+   - **Peta Kampus Interaktif (Halaman 1)**: Visual peta kampus sekolah dengan 10 marker level yang saling terhubung jalur SVG dan memiliki 4 status: `locked`, `available`, `in_progress`, dan `completed`.
+   - **Detail Quest (Halaman 2)**: Menampilkan cerita misteri kasus, tujuan literasi, lokasi yang diizinkan, alat yang dibutuhkan, dan aturan keselamatan.
+   - **Mode Investigasi (Halaman 3)**: Buku catatan petunjuk, checklist langkah nyata yang dapat dicentang, dan pengingat keselamatan.
+   - **Formulir Laporan Detektif (Halaman 4)**: Menguji kecocokan bukti fisik dengan pemahaman teks, input pengamatan nyata, dan kesimpulan logis.
+   - **Hasil & Evaluasi Misi (Halaman 5)**: Feedback instan, petunjuk konstruktif jika salah (tanpa membocorkan langsung), batas percobaan (*attempts*), perolehan XP, dan koleksi 10 lencana perisai.
+   - **Panel Guru**: Panduan persiapan objek fisik nyata di sekolah serta demo pengaturan misi.
+   - **Mini-Game Literasi**: Game pelengkap Fakta vs Opini dan susun urutan SQ3R tetap dipertahankan pada tab tersendiri.
 
 5. **Evaluasi dengan Timer Real-Time (`evaluasi.html` & `hasil-evaluasi.html`)**:
    - Timer hitung mundur 20 menit dengan peringatan otomatis.
@@ -93,6 +104,18 @@ Semua form kontrol HTML pada setiap halaman telah dilengkapi atribut `name` dan 
   - `username` : NISN atau nama pengguna siswa/guru.
   - `password` : Kata sandi akun.
   - `role_user`: Peran akun (`siswa` atau `guru`).
+- **Real-Life Adventure Detective Quest (`game.html`)**:
+  - `level_id` : Nomor level quest (1 sampai 10).
+  - `quest_id` : Kode unik quest (misal `quest_lvl_1`).
+  - `aktivitas_id` : ID aktivitas detektif (`act_detektif_1`).
+  - `tahap_quest` : Status tahapan quest (`laporan_temuan`).
+  - `percobaan_ke` : Nomor percobaan pengerjaan siswa.
+  - `status_quest` : Status kirim laporan (`submitted`).
+  - `bukti_ditemukan` : Nama benda/bukti nyata yang diamati siswa di sekolah.
+  - `jawaban_quest` : Pilihan ganda analisis bukti (A, B, C, D).
+  - `hasil_pengamatan` : Deskripsi detail pengamatan visual siswa di lapangan.
+  - `kesimpulan_siswa` : Kesimpulan logis hubungan teks dan bukti.
+  - `catatan_siswa` : Catatan pengalaman lapangan siswa.
 - **Aktivitas SQ3R (`aktivitas-sq3r.html`)**:
   - `aktivitas_id` : ID referensi sesi SQ3R (`sq3r_01`).
   - `materi_id` : ID materi teks bacaan (`teks_info_air`).
