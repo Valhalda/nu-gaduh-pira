@@ -24,4 +24,4 @@ if (ini_get('session.use_cookies')) {
 }
 
 session_destroy();
-redirect('/SIBACA/login.html');
+redirect('/SIBACA/login.php');
