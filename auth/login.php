@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('/SIBACA/login.html');
+    redirect('/SIBACA/login.php');
 }
 
 if (!verify_csrf($_POST['_csrf'] ?? null)) {
@@ -20,7 +20,7 @@ if (!in_array($role, ['admin', 'guru', 'siswa'], true)
     || $identifier === ''
     || $password === '') {
     set_flash('error', 'Lengkapi identitas login dan password.');
-    redirect('/SIBACA/login.html');
+    redirect('/SIBACA/login.php');
 }
 
 $column = $role === 'siswa' ? 'nisn' : 'username';
@@ -42,7 +42,7 @@ try {
         || $user['status'] !== 'aktif'
         || !password_verify($password, $user['password_hash'])) {
         set_flash('error', 'Identitas atau password tidak sesuai.');
-        redirect('/SIBACA/login.html');
+        redirect('/SIBACA/login.php');
     }
 
     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
