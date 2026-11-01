@@ -45,7 +45,9 @@ Jika konfigurasi MySQL lokal berbeda, atur environment variables berikut pada ko
 - `SIBACA_DB_USER`
 - `SIBACA_DB_PASS`
 
-6. Setelah file PHP entry point dibuat pada tahap berikutnya, akses melalui `http://localhost/SIBACA/`.
+6. Akses halaman login melalui `http://localhost/SIBACA/login.php`. Halaman utama statis tetap tersedia di `http://localhost/SIBACA/`.
+7. Buat akun admin pertama dari terminal Laragon pada direktori proyek: `php bin/create-admin.php`. Ikuti prompt untuk username, nama lengkap, dan password admin.
+8. Login sebagai admin, lalu siapkan data kelas pada tabel `kelas` melalui phpMyAdmin sebelum membuat akun siswa. Admin dapat membuat akun guru dan siswa; guru dapat membuat akun siswa.
 
 ## Catatan keamanan
 
@@ -58,4 +60,4 @@ Jika konfigurasi MySQL lokal berbeda, atur environment variables berikut pada ko
 
 ## Pemeriksaan koneksi
 
-Setelah tahap berikutnya menyediakan halaman pemeriksaan koneksi, uji koneksi melalui Apache. Jangan menaruh pesan error PDO lengkap pada halaman yang dapat diakses umum; detail error cukup dicatat ke PHP error log.
+Uji login dan dashboard melalui Apache setelah database diimpor dan akun admin dibuat. Pastikan PHP memiliki ekstensi `pdo_mysql`. Jangan menaruh pesan error PDO lengkap pada halaman yang dapat diakses umum; detail error cukup dicatat ke PHP error log.
