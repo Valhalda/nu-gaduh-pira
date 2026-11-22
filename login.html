@@ -72,16 +72,21 @@
                 <!-- Form Login -->
                 <form id="formLogin" action="#" method="post" novalidate>
                   
-                  <!-- Role Selector (Siswa / Guru) -->
+                  <!-- Role Selector (Siswa / Guru / Admin) -->
                   <div class="btn-group w-100 mb-3" role="group" aria-label="Pilih Peran Akun">
                     <input type="radio" class="btn-check" name="role_user" id="roleSiswa" value="siswa" checked>
                     <label class="btn btn-outline-primary py-2 fw-bold small" for="roleSiswa">
-                      <i class="bi bi-person-badge me-1"></i> Saya Siswa
+                      <i class="bi bi-person-badge me-1"></i> Siswa
                     </label>
 
                     <input type="radio" class="btn-check" name="role_user" id="roleGuru" value="guru">
                     <label class="btn btn-outline-primary py-2 fw-bold small" for="roleGuru">
-                      <i class="bi bi-mortarboard me-1"></i> Saya Guru / Pendidik
+                      <i class="bi bi-mortarboard me-1"></i> Guru
+                    </label>
+
+                    <input type="radio" class="btn-check" name="role_user" id="roleAdmin" value="admin">
+                    <label class="btn btn-outline-primary py-2 fw-bold small" for="roleAdmin">
+                      <i class="bi bi-gear me-1"></i> Admin
                     </label>
                   </div>
 
