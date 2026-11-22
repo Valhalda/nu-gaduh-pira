@@ -13,9 +13,9 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- SIBACA Core Stylesheet -->
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
   <!-- Student Dashboard Stylesheet -->
-  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
 </head>
 <body class="dashboard-body">
 
@@ -29,14 +29,14 @@
       <!-- Brand Header -->
       <div class="sidebar-header">
         <a href="dashboard.html" class="sidebar-brand" data-dash-view="overview">
-          <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="130" height="38">
+          <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="130" height="38">
           <span class="sidebar-brand-sub">SISWA</span>
         </a>
       </div>
 
       <!-- User Card -->
       <div class="sidebar-user-card">
-        <img src="/assets/images/mascot.jpg" alt="Foto Siswa" class="sidebar-user-avatar" width="44" height="44">
+        <img src="assets/images/mascot.jpg" alt="Foto Siswa" class="sidebar-user-avatar" width="44" height="44">
         <div class="sidebar-user-info">
           <div class="sidebar-user-name" id="sidebarStudentName">Rafi Muhamad</div>
           <div class="sidebar-user-rank">
@@ -183,25 +183,25 @@
           <!-- User Pill Dropdown -->
           <div class="dropdown">
             <div class="topbar-user-pill" data-bs-toggle="dropdown" aria-expanded="false" role="button">
-              <img src="/assets/images/mascot.jpg" alt="Foto Siswa" class="topbar-avatar" width="32" height="32">
+              <img src="assets/images/mascot.jpg" alt="Foto Siswa" class="topbar-avatar" width="32" height="32">
               <span class="small fw-bold text-navy d-none d-md-inline" id="topbarStudentName">Halo, Rafi</span>
               <i class="bi bi-chevron-down small text-muted"></i>
             </div>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-4 p-2" style="width: 230px;">
-              <li><span class="dropdown-item-text small text-muted">Akun Siswa Demo</span></li>
+              <li><span class="dropdown-item-text small text-muted" id="topbarStudentRoleLabel">Akun Siswa Aktif</span></li>
               <li><hr class="dropdown-divider"></li>
               <li>
-                <a class="dropdown-item rounded-3 small fw-semibold" href="javascript:void(0)" onclick="switchDashboardView('prestasi')">
+                <a class="dropdown-item rounded-3 small fw-semibold" href="#prestasi" data-dash-view="prestasi">
                   <i class="bi bi-award me-2 text-warning"></i>Prestasi & Lencana
                 </a>
               </li>
               <li>
-                <a class="dropdown-item rounded-3 small fw-semibold" href="javascript:void(0)" onclick="switchDashboardView('evaluasi')">
+                <a class="dropdown-item rounded-3 small fw-semibold" href="#evaluasi" data-dash-view="evaluasi">
                   <i class="bi bi-clipboard-data me-2 text-primary"></i>Laporan Rapor Belajar
                 </a>
               </li>
               <li>
-                <a class="dropdown-item rounded-3 small fw-semibold" href="javascript:void(0)" onclick="switchDashboardView('pengaturan')">
+                <a class="dropdown-item rounded-3 small fw-semibold" href="#pengaturan" data-dash-view="pengaturan">
                   <i class="bi bi-sliders me-2 text-secondary"></i>Pengaturan Akun & Data
                 </a>
               </li>
@@ -260,7 +260,7 @@
 
               <div class="col-lg-4 col-md-5">
                 <div class="hero-illustration-wrapper">
-                  <img src="/assets/images/dashboard-detective.jpg" alt="Ilustrasi Detektif Cilik Membaca" class="hero-detective-img" width="220" height="220">
+                  <img src="assets/images/dashboard-detective.jpg" alt="Ilustrasi Detektif Cilik Membaca" class="hero-detective-img" width="220" height="220">
                 </div>
               </div>
 
@@ -276,8 +276,8 @@
                 </div>
                 <div class="stat-content">
                   <div class="stat-label">Total Poin (XP)</div>
-                  <div class="stat-value" id="statTotalXP">380 XP</div>
-                  <div class="stat-note text-success"><i class="bi bi-arrow-up-short"></i>+60 XP minggu ini</div>
+                  <div class="stat-value" id="statTotalXP">0 XP</div>
+                  <div class="stat-note text-success" id="statXpWeekNote"><i class="bi bi-arrow-up-short"></i>+0 XP minggu ini</div>
                 </div>
               </div>
             </div>
@@ -290,7 +290,7 @@
                 <div class="stat-content">
                   <div class="stat-label">Pangkat Detektif</div>
                   <div class="stat-value fs-6 mt-1 mb-1" id="statLevelDetektif">Detektif Penyelidik</div>
-                  <div class="stat-note text-muted"><i class="bi bi-award"></i>Tingkat 3 dari 5</div>
+                  <div class="stat-note text-muted" id="statRankNote"><i class="bi bi-award"></i>Tingkat 3 dari 5</div>
                 </div>
               </div>
             </div>
@@ -303,7 +303,7 @@
                 <div class="stat-content">
                   <div class="stat-label">Misi Selesai</div>
                   <div class="stat-value" id="statMisiSelesai">4 / 10 Misi</div>
-                  <div class="stat-note text-muted"><i class="bi bi-geo-alt"></i>40% Lokasi Sekolah</div>
+                  <div class="stat-note text-muted" id="statMisiNote"><i class="bi bi-geo-alt"></i>40% Lokasi Sekolah</div>
                 </div>
               </div>
             </div>
@@ -315,8 +315,8 @@
                 </div>
                 <div class="stat-content">
                   <div class="stat-label">Streak Belajar</div>
-                  <div class="stat-value" id="statStreakBelajar">5 Hari 🔥</div>
-                  <div class="stat-note text-orange"><i class="bi bi-calendar-check"></i>Konsisten membaca</div>
+                  <div class="stat-value" id="statStreakBelajar">0 Hari</div>
+                  <div class="stat-note text-orange" id="statStreakNote"><i class="bi bi-calendar-check"></i>Konsisten membaca</div>
                 </div>
               </div>
             </div>
@@ -330,30 +330,30 @@
                 <div>
                   <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="continue-card-tag"><i class="bi bi-bookmark-fill"></i> Terakhir Dipelajari</span>
-                    <span class="small text-muted">Teks Eksplanasi Sains</span>
+                    <span class="small text-muted" id="continueMateriCategory">Teks Eksplanasi Sains</span>
                   </div>
 
-                  <h2 class="continue-title">Struktur Teks Informasi: Mengapa Kita Harus Menghemat Air?</h2>
-                  <p class="continue-desc">
-                    Pelajari pernyataan umum, deretan penjelas kausalitas, dan interpretasi kesimpulan teks konservasi alam sebelum menguji pemahaman di LKPD.
+                  <h2 class="continue-title" id="continueMateriTitle">Struktur Teks Informasi: Mengapa Kita Harus Menghemat Air?</h2>
+                  <p class="continue-desc" id="continueMateriDesc">
+                    Pelajari bagian pembuka, penjelasan sebab-akibat, dan kesimpulan teks hemat air sebelum berlatih di E-LKPD.
                   </p>
 
                   <div class="continue-progress-wrap">
                     <div class="continue-progress-meta">
                       <span class="text-navy"><i class="bi bi-check2-circle text-primary me-1"></i>Progres Membaca</span>
-                      <span class="text-primary fw-bold">65% Selesai</span>
+                      <span class="text-primary fw-bold" id="continueMateriPctText">0% Selesai</span>
                     </div>
                     <div class="continue-progress-bar">
-                      <div class="continue-progress-fill" style="width: 65%;"></div>
+                      <div class="continue-progress-fill" id="continueMateriProgressFill" style="width: 0%;"></div>
                     </div>
-                    <div class="small text-muted mt-2" style="font-size: 0.78rem;">
-                      <i class="bi bi-journal-check me-1"></i>3 dari 5 Bagian Terbaca (Pernyataan Umum & Deretan Penjelas)
+                    <div class="small text-muted mt-2" id="continueMateriSubNote" style="font-size: 0.78rem;">
+                      <i class="bi bi-journal-check me-1"></i>Siap dipelajari
                     </div>
                   </div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-                  <a href="detail-materi.html" class="btn btn-sibaca-primary px-4 py-2">
+                  <a href="detail-materi.html" id="continueMateriLink" class="btn btn-sibaca-primary px-4 py-2">
                     <i class="bi bi-book-half me-1"></i> Lanjutkan Membaca
                   </a>
                   <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 small" data-dash-view="materi">
@@ -368,26 +368,26 @@
                 <div>
                   <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="quest-badge-tag"><i class="bi bi-search"></i> Misi Detektif Hari Ini</span>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">Tersedia</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small" id="todayQuestStatusBadge">Tersedia</span>
                   </div>
 
-                  <h2 class="quest-title">Kasus 001: Benda yang Hilang di Kelas</h2>
-                  <p class="quest-desc">
-                    Sebuah benda penting untuk mengoreksi tulisan pensil sedang dicari di kelas. Baca petunjuk teks guru, amati benda nyata di meja belajarmu, dan laporkan buktimu!
+                  <h2 class="quest-title" id="todayQuestTitle">Level 1: Benda yang Hilang</h2>
+                  <p class="quest-desc" id="todayQuestDesc">
+                    Ada satu benda kecil di kelas yang membantu kita merapikan tulisan pensil. Ayo baca petunjuknya dan temukan benda yang cocok di kelas!
                   </p>
 
                   <div class="quest-specs-grid">
-                    <div class="quest-spec-item"><i class="bi bi-geo-alt-fill"></i><span>Lokasi: <strong>Ruang Kelas</strong></span></div>
-                    <div class="quest-spec-item"><i class="bi bi-bar-chart-fill"></i><span>Tingkat: <strong>Mudah</strong></span></div>
-                    <div class="quest-spec-item"><i class="bi bi-clock-history"></i><span>Waktu: <strong>10 Menit</strong></span></div>
-                    <div class="quest-spec-item"><i class="bi bi-award-fill"></i><span>Hadiah: <strong>+100 XP</strong></span></div>
+                    <div class="quest-spec-item"><i class="bi bi-geo-alt-fill"></i><span>Lokasi: <strong id="todayQuestLocation">Ruang Kelas</strong></span></div>
+                    <div class="quest-spec-item"><i class="bi bi-bar-chart-fill"></i><span>Tingkat: <strong id="todayQuestDifficulty">Mudah</strong></span></div>
+                    <div class="quest-spec-item"><i class="bi bi-clock-history"></i><span>Waktu: <strong id="todayQuestMinutes">10 Menit</strong></span></div>
+                    <div class="quest-spec-item"><i class="bi bi-award-fill"></i><span>Hadiah: <strong id="todayQuestXP">+100 XP</strong></span></div>
                   </div>
 
-                  <div class="quest-map-mini-preview" style="background-image: url('/assets/images/school-adventure-map.jpg');">
+                  <div class="quest-map-mini-preview" style="background-image: url('assets/images/school-adventure-map.jpg');">
                     <div class="quest-map-mini-overlay">
                       <div class="d-flex align-items-center gap-2">
-                        <div class="quest-map-pin-pulse">1</div>
-                        <div class="small fw-bold">Pos Investigasi: Ruang Kelas Utama</div>
+                        <div class="quest-map-pin-pulse" id="todayQuestPinNum">1</div>
+                        <div class="small fw-bold" id="todayQuestPinLabel">Pos Investigasi: Ruang Kelas</div>
                       </div>
                       <span class="badge bg-dark bg-opacity-75 small">Peta Sekolah</span>
                     </div>
@@ -423,55 +423,55 @@
                 <div class="progress-module-row">
                   <div class="progress-module-info">
                     <div class="progress-module-icon" style="background-color: #dbeafe; color: #1e40af;"><i class="bi bi-book"></i></div>
-                    <div><div class="text-navy">Materi Bacaan</div><div class="small text-muted">3 dari 4 topik</div></div>
+                    <div><div class="text-navy">Materi Bacaan</div><div class="small text-muted" id="progMateriMeta">3 dari 4 topik</div></div>
                   </div>
                   <div class="progress-module-bar-wrap text-end">
-                    <span class="small fw-bold text-navy">75%</span>
-                    <div class="progress-tiny-bar"><div class="bg-primary h-100" style="width: 75%;"></div></div>
+                    <span class="small fw-bold text-navy" id="progMateriPct">75%</span>
+                    <div class="progress-tiny-bar"><div class="bg-primary h-100" id="progMateriBar" style="width: 75%;"></div></div>
                   </div>
                 </div>
 
                 <div class="progress-module-row">
                   <div class="progress-module-info">
                     <div class="progress-module-icon" style="background-color: #ede9fe; color: #6d28d9;"><i class="bi bi-diagram-3"></i></div>
-                    <div><div class="text-navy">Metode SQ3R</div><div class="small text-muted">5 langkah tuntas</div></div>
+                    <div><div class="text-navy">Metode SQ3R</div><div class="small text-muted" id="progSq3rMeta">5 langkah tuntas</div></div>
                   </div>
                   <div class="progress-module-bar-wrap text-end">
-                    <span class="small fw-bold text-navy">100%</span>
-                    <div class="progress-tiny-bar"><div class="bg-purple h-100" style="width: 100%; background-color: #8b5cf6;"></div></div>
+                    <span class="small fw-bold text-navy" id="progSq3rPct">100%</span>
+                    <div class="progress-tiny-bar"><div class="bg-purple h-100" id="progSq3rBar" style="width: 100%; background-color: #8b5cf6;"></div></div>
                   </div>
                 </div>
 
                 <div class="progress-module-row">
                   <div class="progress-module-info">
                     <div class="progress-module-icon" style="background-color: #fef3c7; color: #b45309;"><i class="bi bi-journal-text"></i></div>
-                    <div><div class="text-navy">E-LKPD Mandiri</div><div class="small text-muted">2 LKPD terkumpul</div></div>
+                    <div><div class="text-navy">E-LKPD Mandiri</div><div class="small text-muted" id="progElkpdMeta">2 LKPD terkumpul</div></div>
                   </div>
                   <div class="progress-module-bar-wrap text-end">
-                    <span class="small fw-bold text-navy">66%</span>
-                    <div class="progress-tiny-bar"><div class="bg-warning h-100" style="width: 66%;"></div></div>
+                    <span class="small fw-bold text-navy" id="progElkpdPct">66%</span>
+                    <div class="progress-tiny-bar"><div class="bg-warning h-100" id="progElkpdBar" style="width: 66%;"></div></div>
                   </div>
                 </div>
 
                 <div class="progress-module-row">
                   <div class="progress-module-info">
                     <div class="progress-module-icon" style="background-color: #dcfce7; color: #15803d;"><i class="bi bi-pencil"></i></div>
-                    <div><div class="text-navy">Latihan Soal</div><div class="small text-muted">4 dari 5 kuis</div></div>
+                    <div><div class="text-navy">Latihan Soal</div><div class="small text-muted" id="progLatihanMeta">4 dari 5 kuis</div></div>
                   </div>
                   <div class="progress-module-bar-wrap text-end">
-                    <span class="small fw-bold text-navy">80%</span>
-                    <div class="progress-tiny-bar"><div class="bg-success h-100" style="width: 80%;"></div></div>
+                    <span class="small fw-bold text-navy" id="progLatihanPct">80%</span>
+                    <div class="progress-tiny-bar"><div class="bg-success h-100" id="progLatihanBar" style="width: 80%;"></div></div>
                   </div>
                 </div>
 
                 <div class="progress-module-row">
                   <div class="progress-module-info">
                     <div class="progress-module-icon" style="background-color: #ffe4e6; color: #be123c;"><i class="bi bi-clipboard2-check"></i></div>
-                    <div><div class="text-navy">Evaluasi Akhir</div><div class="small text-muted">Skor: 88 / 100</div></div>
+                    <div><div class="text-navy">Evaluasi Akhir</div><div class="small text-muted" id="progEvaluasiMeta">Skor: 88 / 100</div></div>
                   </div>
                   <div class="progress-module-bar-wrap text-end">
-                    <span class="small fw-bold text-navy">88%</span>
-                    <div class="progress-tiny-bar"><div class="bg-danger h-100" style="width: 88%;"></div></div>
+                    <span class="small fw-bold text-navy" id="progEvaluasiPct">88%</span>
+                    <div class="progress-tiny-bar"><div class="bg-danger h-100" id="progEvaluasiBar" style="width: 88%;"></div></div>
                   </div>
                 </div>
 
@@ -493,7 +493,7 @@
                     </div>
                   </div>
 
-                  <div class="row g-2 mb-3">
+                  <div class="row g-2 mb-3" id="overviewBadgesGrid">
                     <div class="col-6">
                       <div class="badge-mini-card unlocked">
                         <div class="badge-mini-icon-disc" style="background-color: #2563eb;"><i class="bi bi-eye-fill"></i></div>
@@ -543,7 +543,7 @@
                     </div>
                   </div>
 
-                  <div class="timeline-list">
+                  <div class="timeline-list" id="overviewTimelineList">
                     <div class="timeline-item">
                       <div class="timeline-dot success"></div>
                       <div class="timeline-text">Menyelesaikan membaca materi: Struktur Teks Informasi</div>
@@ -617,7 +617,7 @@
               </div>
             </div>
             <div class="small text-muted">
-              <i class="bi bi-database me-1 text-primary"></i> Data tersimpan di sesi peramban dan siap diproses form PHP/MySQL.
+              <i class="bi bi-bookmark-check me-1 text-primary"></i> Catatan materimu tersimpan otomatis di perangkat ini.
             </div>
           </div>
 
@@ -901,17 +901,17 @@
               <div class="dash-card">
                 <h4 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-person-gear text-primary me-2"></i>Profil Siswa & Tampilan</h4>
                 
-                <form id="formSettingsStudentInView" onsubmit="event.preventDefault(); document.getElementById('formSettingsStudent').dispatchEvent(new Event('submit'));">
+                <form id="formSettingsStudentInView" action="#" method="post">
                   <div class="mb-3">
-                    <label class="form-label-sibaca fw-bold small">Nama Siswa Terdaftar:</label>
-                    <input type="text" class="form-control form-control-sibaca" id="settingStudentNameViewInput" value="Rafi Muhamad" onchange="document.getElementById('settingStudentNameInput').value = this.value;">
+                    <label for="settingStudentNameViewInput" class="form-label-sibaca fw-bold small">Nama Siswa Terdaftar:</label>
+                    <input type="text" class="form-control form-control-sibaca" id="settingStudentNameViewInput" name="nama_siswa" value="Rafi Muhamad" required>
                   </div>
                   
                   <div class="mb-3">
                     <label class="form-label-sibaca fw-bold small">Ukuran Teks Bacaan:</label>
                     <div class="btn-group w-100" role="group">
-                      <button type="button" class="btn btn-outline-primary" onclick="document.body.style.fontSize=''; window.SIBACA?.showSibacaToast('Ukuran Font', 'Teks diatur ke ukuran Normal.', 'info');">Ukuran Normal</button>
-                      <button type="button" class="btn btn-outline-primary fw-bold" onclick="document.body.style.fontSize='1.1rem'; window.SIBACA?.showSibacaToast('Ukuran Font', 'Teks diatur ke ukuran Lebih Besar.', 'info');">Lebih Besar (A+)</button>
+                      <button type="button" class="btn btn-outline-primary" id="btnViewFontNormal">Ukuran Normal</button>
+                      <button type="button" class="btn btn-outline-primary fw-bold" id="btnViewFontLarge">Lebih Besar (A+)</button>
                     </div>
                   </div>
 
@@ -919,13 +919,13 @@
                     <label class="form-label-sibaca fw-bold small">Panduan Suara Text-to-Speech (id-ID):</label>
                     <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
                       <span class="small text-secondary">Suara aksen bahasa Indonesia</span>
-                      <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="document.getElementById('btnTestSpeechVoice').click();">
+                      <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnViewTestVoice">
                         <i class="bi bi-volume-up-fill me-1"></i> Uji Suara
                       </button>
                     </div>
                   </div>
 
-                  <button type="button" class="btn btn-sibaca-primary px-4 py-2" onclick="document.getElementById('formSettingsStudent').dispatchEvent(new Event('submit'));">
+                  <button type="submit" class="btn btn-sibaca-primary px-4 py-2">
                     <i class="bi bi-check-lg me-1"></i> Simpan Pengaturan
                   </button>
                 </form>
@@ -981,7 +981,7 @@
   <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMobileOffcanvas" aria-labelledby="sidebarMobileOffcanvasLabel">
     <div class="offcanvas-header border-bottom">
       <div class="d-flex align-items-center gap-2" id="sidebarMobileOffcanvasLabel">
-        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="120" height="34">
+        <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="120" height="34">
         <span class="sidebar-brand-sub">SISWA</span>
       </div>
       <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
@@ -991,12 +991,12 @@
       
       <div>
         <div class="sidebar-user-card m-3">
-          <img src="/assets/images/mascot.jpg" alt="Foto Siswa" class="sidebar-user-avatar" width="40" height="40">
+          <img src="assets/images/mascot.jpg" alt="Foto Siswa" class="sidebar-user-avatar" width="40" height="40">
           <div class="sidebar-user-info">
-            <div class="sidebar-user-name">Rafi Muhamad</div>
+            <div class="sidebar-user-name" id="mobileSidebarStudentName">Rafi Muhamad</div>
             <div class="sidebar-user-rank">
               <i class="bi bi-patch-check-fill text-primary"></i>
-              <span>Detektif Penyelidik</span>
+              <span id="mobileSidebarStudentRank">Detektif Penyelidik</span>
             </div>
           </div>
         </div>
@@ -1128,7 +1128,7 @@
               <textarea class="form-control form-control-sibaca" id="materi_isi" name="isi_materi" rows="5" placeholder="Tuliskan naskah materi pembelajaran lengkap..." required></textarea>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Materi</button>
           </div>
@@ -1204,7 +1204,7 @@
               <textarea class="form-control form-control-sibaca" id="sq3r_review" name="review_note" rows="2" placeholder="Kesimpulan akhir dan pemeriksaan catatan..." required></textarea>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Catatan SQ3R</button>
           </div>
@@ -1286,7 +1286,7 @@
               <textarea class="form-control form-control-sibaca" id="elkpd_instruksi" name="instruksi_lkpd" rows="4" placeholder="Langkah-langkah yang harus diselesaikan siswa..." required></textarea>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan E-LKPD</button>
           </div>
@@ -1313,7 +1313,7 @@
           </div>
           <div class="small text-muted">Status: <strong id="elkpdDetailStatus" class="text-primary"></strong></div>
         </div>
-        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
           <a href="detail-lkpd.html" class="btn btn-sibaca-yellow px-4 py-2">Buka Lembar Kerja Interaktif</a>
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
         </div>
@@ -1378,7 +1378,7 @@
               <textarea class="form-control form-control-sibaca" id="latihan_pembahasan" name="pembahasan_soal" rows="2" placeholder="Alasan mengapa jawaban tersebut benar..." required></textarea>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Butir Soal</button>
           </div>
@@ -1437,7 +1437,7 @@
               </div>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Paket Evaluasi</button>
           </div>
@@ -1501,7 +1501,7 @@
               <textarea class="form-control form-control-sibaca" id="refleksi_rencana" name="rencana_perbaikan" rows="2" placeholder="Apa yang akan kamu lakukan agar lebih paham?..."></textarea>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Refleksi</button>
           </div>
@@ -1600,7 +1600,7 @@
               </div>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-yellow px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Quest</button>
           </div>
@@ -1659,7 +1659,7 @@
               </select>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-save me-1"></i> Simpan Lencana</button>
           </div>
@@ -1713,41 +1713,22 @@
             <div class="p-2 bg-warning-subtle text-warning-emphasis rounded-circle d-inline-flex mb-2 fs-1">
               <i class="bi bi-trophy-fill text-warning"></i>
             </div>
-            <h4 class="h5 fw-bold text-navy mb-1">Pangkat Siswa: Detektif Penyelidik</h4>
+            <h4 class="h5 fw-bold text-navy mb-1" id="modalPrestasiRank">Pangkat Siswa: Detektif Penyelidik</h4>
             <p class="small text-secondary mb-3" style="max-width: 520px; margin: 0 auto;">
               Diberikan kepada siswa yang telah membuktikan kemampuan memahami informasi tersurat, membaca buku ilmiah di perpustakaan, dan mematuhi navigasi membaca di sekolah.
             </p>
             <div class="d-flex justify-content-center gap-3 flex-wrap small">
-              <span class="badge bg-primary text-white px-3 py-2 rounded-pill">Total: 380 XP</span>
-              <span class="badge bg-success text-white px-3 py-2 rounded-pill">3 Lencana Terverifikasi</span>
-              <span class="badge bg-info text-dark px-3 py-2 rounded-pill">4 Misi Selesai</span>
+              <span class="badge bg-primary text-white px-3 py-2 rounded-pill" id="modalPrestasiXP">Total: 380 XP</span>
+              <span class="badge bg-success text-white px-3 py-2 rounded-pill" id="modalPrestasiBadgesCount">3 Lencana Terverifikasi</span>
+              <span class="badge bg-info text-dark px-3 py-2 rounded-pill" id="modalPrestasiMisiCount">4 Misi Selesai</span>
             </div>
           </div>
           <h5 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-award me-1 text-primary"></i>Lencana yang Dimiliki:</h5>
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
-                <div class="stat-icon-disc" style="background: #2563eb; color: #fff; width: 44px; height: 44px; font-size: 1.2rem;"><i class="bi bi-eye-fill"></i></div>
-                <div>
-                  <div class="fw-bold text-navy small">Detektif Pemula: Mata Elang</div>
-                  <div class="text-muted" style="font-size: 0.75rem;">Mencocokkan ciri fisik benda tersurat di kelas</div>
-                  <span class="badge bg-success-subtle text-success border border-success mt-1" style="font-size: 0.65rem;">+100 XP Terbuka</span>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
-                <div class="stat-icon-disc" style="background: #10b981; color: #fff; width: 44px; height: 44px; font-size: 1.2rem;"><i class="bi bi-book-half"></i></div>
-                <div>
-                  <div class="fw-bold text-navy small">Pembaca Teliti: Pemburu Kata</div>
-                  <div class="text-muted" style="font-size: 0.75rem;">Mencari buku sains nonfiksi di rak perpustakaan</div>
-                  <span class="badge bg-success-subtle text-success border border-success mt-1" style="font-size: 0.65rem;">+120 XP Terbuka</span>
-                </div>
-              </div>
-            </div>
+          <div class="row g-3 mb-3" id="modalPrestasiBadgesList">
+            <!-- Populated dynamically by dashboard.js -->
           </div>
         </div>
-        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
           <a href="game.html" class="btn btn-sibaca-yellow px-4 py-2"><span>Buka Seluruh 10 Misi di Peta</span><i class="bi bi-arrow-right ms-1"></i></a>
         </div>
@@ -1797,7 +1778,7 @@
               </p>
             </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-check-lg me-1"></i> Simpan Pengaturan</button>
           </div>
@@ -1817,7 +1798,7 @@
           <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
         <div class="modal-body p-4">
-          <div class="list-group list-group-flush mb-3">
+          <div class="list-group list-group-flush mb-3" id="modalNotifList">
             <div class="list-group-item px-0 py-3 border-bottom notif-list-item unread">
               <div class="d-flex align-items-start gap-3">
                 <div class="p-2 bg-warning-subtle text-warning-emphasis rounded-circle fs-5 flex-shrink-0"><i class="bi bi-star-fill"></i></div>
@@ -1840,7 +1821,7 @@
             </div>
           </div>
         </div>
-        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+        <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
           <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnMarkAllNotificationsRead">
             <i class="bi bi-check2-all me-1"></i> Tandai Sudah Dibaca
@@ -1850,11 +1831,37 @@
     </div>
   </div>
 
+  <!-- Modal Coba Soal Latihan Interaktif (Pengganti prompt()) -->
+  <div class="modal fade" id="modalTestLatihan" tabindex="-1" aria-labelledby="modalTestLatihanTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 small mb-1" id="testLatihanCategory">Latihan Interaktif</span>
+            <h3 class="h5 fw-bold text-navy mb-0" id="modalTestLatihanTitle">Uji Pemahaman Soal</h3>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="formTestLatihan" action="#" method="post">
+          <div class="modal-body p-4">
+            <p class="fw-bold text-navy mb-3" id="testLatihanQuestion"></p>
+            <div id="testLatihanOptions" class="d-flex flex-column gap-2 mb-3"></div>
+            <div id="testLatihanFeedback" class="alert d-none mb-0 small" role="alert"></div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+            <button type="submit" class="btn btn-sibaca-primary px-4 py-2"><i class="bi bi-check-circle me-1"></i> Cek Jawaban</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
   <!-- Student Dashboard JS with Full CRUD System -->
-  <script src="/assets/js/dashboard.js"></script>
+  <script src="assets/js/dashboard.js"></script>
 </body>
 </html>

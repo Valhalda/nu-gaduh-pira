@@ -11,7 +11,7 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Custom SIBACA CSS -->
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
   <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
     <div class="container">
       <a class="navbar-brand navbar-brand-sibaca" href="index.html">
-        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+        <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
       </a>
 
       <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
@@ -55,10 +55,10 @@
         </ul>
 
         <div class="d-flex align-items-center gap-3">
-          <div class="user-profile-badge">
-            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+          <a href="dashboard.html" class="user-profile-badge text-decoration-none" title="Buka Dashboard Siswa">
+            <img src="assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
             <span>Halo, Siswa</span>
-          </div>
+          </a>
         </div>
       </div>
     </div>
@@ -101,7 +101,7 @@
       </div>
 
       <!-- Evaluation Form -->
-      <form id="formEvaluasi" action="#" method="post" data-sibaca-form data-redirect="hasil-evaluasi.html">
+      <form id="formEvaluasi" action="#" method="post" data-redirect="hasil-evaluasi.html" novalidate>
         <!-- Stable name attributes for future PHP POST integration -->
         <input type="hidden" name="evaluasi_id" value="eval_akhir_01">
         <input type="hidden" name="materi_id" value="teks_siklus_air">
@@ -153,11 +153,11 @@
                 <div class="row g-2">
                   <div class="col-sm-6">
                     <label for="username_eval" class="form-label-sibaca small">Nama Peserta Didik:</label>
-                    <input type="text" class="form-control form-control-sibaca form-control-sm" id="username_eval" name="username" value="Ahmad Rizky Pratama" required>
+                    <input type="text" class="form-control form-control-sibaca form-control-sm" id="username_eval" name="username" data-sibaca-prefill="nama" placeholder="Masukkan nama lengkap..." required>
                   </div>
                   <div class="col-sm-6">
                     <label for="nisn_eval" class="form-label-sibaca small">NISN / Nomor Induk:</label>
-                    <input type="text" class="form-control form-control-sibaca form-control-sm" id="nisn_eval" name="nisn" value="0098472311" required>
+                    <input type="text" class="form-control form-control-sibaca form-control-sm" id="nisn_eval" name="nisn" data-sibaca-prefill="username" placeholder="Masukkan NISN..." required>
                   </div>
                 </div>
               </div>
@@ -316,7 +316,7 @@
               <div class="sibaca-card p-4 mb-0">
                 <div class="d-flex justify-content-between mb-2">
                   <span class="badge bg-success text-white rounded-pill px-3 py-1">Soal Uraian</span>
-                  <span class="small text-muted">Sintesis Pemahaman</span>
+                  <span class="small text-muted">Kesimpulan Sendiri</span>
                 </div>
                 <label for="penjelasan_siswa_eval" class="form-label-sibaca">
                   5. Tuliskan kesimpulan menyeluruh dari teks bacaan dengan kalimatmu sendiri!
@@ -342,51 +342,152 @@
   <!-- Shared Footer -->
   <footer class="footer-sibaca" role="contentinfo">
     <div class="container text-center small text-muted">
-      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Baca, Pahami, Temukan!
     </div>
   </footer>
 
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
   <script>
-    // Countdown Timer (20 minutes)
-    let timeLeft = 20 * 60;
-    const timerEl = document.getElementById('examTimer');
-    const timerInterval = setInterval(() => {
-      timeLeft--;
-      if (timeLeft <= 0) {
-        clearInterval(timerInterval);
-        timerEl.textContent = '00:00';
-        window.SIBACA?.showSibacaToast('Waktu Habis!', 'Waktu ujian telah berakhir, jawabanmu akan dikumpulkan otomatis.', 'warning');
-        document.getElementById('formEvaluasi').submit();
-        return;
-      }
-      const mins = Math.floor(timeLeft / 60);
-      const secs = timeLeft % 60;
-      timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      if (timeLeft < 180) {
-        timerEl.classList.add('text-danger');
-      }
-    }, 1000);
+    (function () {
+      const DEADLINE_KEY = 'sibaca_eval_deadline';
+      const DURATION_MS = 20 * 60 * 1000;
+      const form = document.getElementById('formEvaluasi');
+      const timerEl = document.getElementById('examTimer');
+      const btnSubmit = document.getElementById('btnSubmitEvaluasi');
+      let isFinalized = false;
 
-    // Save eval responses in localStorage for hasil-evaluasi.html demo view
-    document.getElementById('formEvaluasi').addEventListener('submit', function() {
-      try {
-        const answers = {
-          name: document.getElementById('username_eval').value,
-          nisn: document.getElementById('nisn_eval').value,
-          q1: document.querySelector('input[name="jawaban_evaluasi_1"]:checked')?.value || 'B',
-          q2: document.querySelector('input[name="jawaban_evaluasi_2"]:checked')?.value || 'C',
-          q3: document.querySelector('input[name="jawaban_evaluasi_3"]:checked')?.value || 'B',
-          q4: document.querySelector('input[name="jawaban_evaluasi_4"]:checked')?.value || 'A',
-          uraian: document.getElementById('penjelasan_siswa_eval').value,
-          submittedAt: new Date().toLocaleTimeString('id-ID')
+      let deadline = parseInt(sessionStorage.getItem(DEADLINE_KEY), 10);
+      if (!deadline || Number.isNaN(deadline) || deadline <= Date.now()) {
+        deadline = Date.now() + DURATION_MS;
+        try {
+          sessionStorage.setItem(DEADLINE_KEY, String(deadline));
+        } catch (e) { /* ignore sessionStorage issues */ }
+      }
+
+      function renderTimer() {
+        const remainingMs = Math.max(0, deadline - Date.now());
+        const totalSecs = Math.ceil(remainingMs / 1000);
+        const mins = Math.floor(totalSecs / 60);
+        const secs = totalSecs % 60;
+        if (timerEl) {
+          timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+          if (totalSecs < 180) {
+            timerEl.classList.add('text-danger');
+          }
+        }
+        return remainingMs;
+      }
+
+      function finalizeEvaluation(isTimeout) {
+        if (isFinalized) return;
+        isFinalized = true;
+        clearInterval(timerInterval);
+        window.SIBACA?.stopSpeech?.();
+
+        const nameVal = document.getElementById('username_eval')?.value.trim() || window.SIBACA?.getDemoProfile?.()?.nama || 'Siswa SIBACA';
+        const nisnVal = document.getElementById('nisn_eval')?.value.trim() || window.SIBACA?.getDemoProfile?.()?.username || '-';
+        const q1 = document.querySelector('input[name="jawaban_evaluasi_1"]:checked')?.value || '';
+        const q2 = document.querySelector('input[name="jawaban_evaluasi_2"]:checked')?.value || '';
+        const q3 = document.querySelector('input[name="jawaban_evaluasi_3"]:checked')?.value || '';
+        const q4 = document.querySelector('input[name="jawaban_evaluasi_4"]:checked')?.value || '';
+        const uraian = document.getElementById('penjelasan_siswa_eval')?.value.trim() || '';
+
+        const q1Correct = q1 === 'B';
+        const q2Correct = q2 === 'C';
+        const q3Correct = q3 === 'B';
+        const q4Correct = q4 === 'A';
+
+        const correctCount = [q1Correct, q2Correct, q3Correct, q4Correct].filter(Boolean).length;
+        const score = correctCount * 25;
+
+        let kategori = 'D';
+        let predikat = 'Perlu Bimbingan';
+        let statusTuntas = false;
+        if (score >= 85) {
+          kategori = 'A';
+          predikat = 'Mahir';
+          statusTuntas = true;
+        } else if (score >= 70) {
+          kategori = 'B';
+          predikat = 'Baik';
+          statusTuntas = true;
+        } else if (score >= 50) {
+          kategori = 'C';
+          predikat = 'Cukup';
+          statusTuntas = false;
+        }
+
+        const evalPayload = {
+          name: nameVal,
+          nisn: nisnVal,
+          q1,
+          q2,
+          q3,
+          q4,
+          uraian,
+          correctCount,
+          totalPg: 4,
+          score,
+          kategori,
+          predikat,
+          statusTuntas,
+          competencies: {
+            gagasanPokok: q1Correct ? 100 : 0,
+            faktaData: ((q2Correct ? 1 : 0) + (q3Correct ? 1 : 0)) * 50,
+            kausalitas: q4Correct ? 100 : 0,
+            uraianFilled: Boolean(uraian)
+          },
+          timedOut: Boolean(isTimeout),
+          submittedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
+          submittedIso: new Date().toISOString()
         };
-        localStorage.setItem('sibaca_last_eval', JSON.stringify(answers));
-      } catch(e) {}
-    });
+
+        try {
+          localStorage.setItem('sibaca_last_eval', JSON.stringify(evalPayload));
+          sessionStorage.removeItem(DEADLINE_KEY);
+        } catch (e) { /* ignore storage issues */ }
+
+        if (btnSubmit) {
+          btnSubmit.disabled = true;
+          btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan Hasil Evaluasi...';
+        }
+
+        if (isTimeout) {
+          window.SIBACA?.showSibacaToast('Waktu Habis!', 'Waktu ujian berakhir, jawaban yang terisi telah disimpan otomatis.', 'warning');
+        } else {
+          window.SIBACA?.playSuccessChime?.();
+          window.SIBACA?.showSibacaToast('Evaluasi Selesai!', `Skor Pilihan Ganda: ${score}/100. Mengarahkan ke laporan hasil...`, 'success');
+        }
+
+        setTimeout(() => {
+          window.location.href = form?.getAttribute('data-redirect') || 'hasil-evaluasi.html';
+        }, 1000);
+      }
+
+      renderTimer();
+      const timerInterval = setInterval(() => {
+        if (renderTimer() <= 0) {
+          finalizeEvaluation(true);
+        }
+      }, 1000);
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.classList.add('was-validated');
+          const firstInvalid = form.querySelector(':invalid');
+          if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          window.SIBACA?.showSibacaToast('Lengkapi Evaluasi', 'Mohon isi identitas dan seluruh 5 soal (4 pilihan ganda & 1 uraian) sebelum mengumpulkan.', 'warning');
+          return;
+        }
+        finalizeEvaluation(false);
+      });
+    })();
   </script>
 </body>
 </html>

@@ -20,6 +20,27 @@
 
   const STORAGE_KEY = 'sibaca_real_life_adventure_v2';
 
+  function esc(val) {
+    if (window.SIBACA?.escapeHtml) return window.SIBACA.escapeHtml(val);
+    if (val === null || val === undefined) return '';
+    return String(val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeHexColor(val, fallback) {
+    const raw = String(val || '').trim();
+    return /^#[0-9a-fA-F]{3,8}$/.test(raw) ? raw : (fallback || '#0284c7');
+  }
+
+  function safeBiIcon(val, fallback) {
+    const raw = String(val || '').trim();
+    return /^bi-[a-z0-9-]+$/i.test(raw) ? raw : (fallback || 'bi-award-fill');
+  }
+
   // State Default Awal
   const defaultState = {
     levels: {
@@ -44,6 +65,7 @@
   let gameState = loadState();
   let currentActiveLevel = null;
   let activeTab = 'map'; // 'map', 'badges', 'evidence', 'teacher'
+  const revealedCluesByLevel = {};
 
   // Inisialisasi saat dokumen siap
   document.addEventListener('DOMContentLoaded', () => {
@@ -118,6 +140,10 @@
         if (override.tasks && Array.isArray(override.tasks)) quest.tasks = override.tasks;
         if (override.questions) quest.questions = override.questions;
         if (override.hints && Array.isArray(override.hints)) quest.hints = override.hints;
+        if (override.badge && typeof override.badge === 'object') {
+          quest.badge = { ...quest.badge, ...override.badge };
+        }
+        if (override.statusPublikasi) quest.statusPublikasi = override.statusPublikasi;
       }
     });
   }
@@ -156,6 +182,7 @@
   }
 
   window.switchGameTab = function (tabName) {
+    window.SIBACA?.stopSpeech?.();
     activeTab = tabName;
 
     // Update active tab buttons
@@ -403,10 +430,11 @@
             ${status === 'completed' ? '<i class="bi bi-check-lg"></i>' : (status === 'locked' ? '<i class="bi bi-lock-fill"></i>' : level.id)}
           </div>
           <div>
-            <h4 class="fs-6 fw-bold text-navy mb-0">${level.levelNumber}. ${level.title}</h4>
+            <h4 class="fs-6 fw-bold text-navy mb-0">${level.levelNumber}. ${esc(level.title)}</h4>
             <div class="small text-muted">
-              <i class="bi bi-geo-alt-fill text-danger me-1"></i>${level.location}
-              <span class="ms-2 badge bg-light text-secondary border rounded-pill" style="font-size: 0.7rem;">${level.difficulty}</span>
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i>${esc(level.location)}
+              <span class="ms-2 badge bg-light text-secondary border rounded-pill" style="font-size: 0.7rem;">${esc(level.difficulty)}</span>
+              ${level.statusPublikasi === 'draf' ? '<span class="ms-1 badge bg-dark-subtle text-dark rounded-pill" style="font-size: 0.68rem;">Draf Guru</span>' : ''}
             </div>
           </div>
         </div>
@@ -481,7 +509,7 @@
 
     document.getElementById('modalLevelBadge').textContent = `Level ${level.levelNumber}`;
     document.getElementById('modalLevelTitle').textContent = level.title;
-    document.getElementById('modalLevelLocation').innerHTML = `<i class="bi bi-geo-alt-fill text-danger me-1"></i>${level.location}`;
+    document.getElementById('modalLevelLocation').innerHTML = `<i class="bi bi-geo-alt-fill text-danger me-1"></i>${esc(level.location)}`;
     document.getElementById('modalLevelObjective').textContent = level.learningObjective;
     document.getElementById('modalLevelDescription').textContent = level.description;
     document.getElementById('modalLevelSpecs').textContent = `Estimasi: ${level.estimatedMinutes} Menit | Tingkat: ${level.difficulty} | Hadiah: +${level.rewardXP} XP`;
@@ -521,8 +549,22 @@
     // Catatan Keselamatan
     const safetyNoteEl = document.getElementById('modalLevelSafety');
     if (safetyNoteEl) {
-      safetyNoteEl.innerHTML = `<i class="bi bi-shield-check text-success me-1"></i><strong>Aturan:</strong> ${level.safetyNotes}`;
+      safetyNoteEl.innerHTML = `<i class="bi bi-shield-check text-danger fs-5"></i><span class="small"><strong>Aturan Keselamatan:</strong> ${esc(level.safetyNotes)}</span>`;
     }
+
+    // Tombol Dengarkan Misi (TTS)
+    const btnModalTts = document.getElementById('btnModalQuestTts');
+    if (btnModalTts) {
+      btnModalTts.onclick = function () {
+        const firstClue = level.clues && level.clues.length > 0 ? `Petunjuk pertama: ${level.clues[0].text}` : '';
+        const textToSpeak = `Level ${level.levelNumber}: ${level.title}. Lokasi di ${level.location}. Tujuan misi: ${level.learningObjective}. Cerita misi: ${level.description}. ${firstClue}. Aturan keselamatan: ${level.safetyNotes}`;
+        window.SIBACA?.speakText(textToSpeak, btnModalTts, modalEl.querySelector('.quest-modal-body'));
+      };
+    }
+
+    modalEl.addEventListener('hidden.bs.modal', function onModalHidden() {
+      window.SIBACA?.stopSpeech?.();
+    }, { once: true });
 
     // Tombol Aksi Modal
     const actionArea = document.getElementById('modalActionButtons');
@@ -616,7 +658,86 @@
   // ==========================================
   // VIEW: MODE INVESTIGASI REAL-LIFE DINAMIS
   // ==========================================
+  function renderProgressiveClues(level) {
+    const cluesContainer = document.getElementById('invCluesList');
+    const clueProgressBadge = document.getElementById('invClueProgressBadge');
+    if (!cluesContainer) return;
+
+    const clues = Array.isArray(level.clues) ? level.clues : [];
+    const total = clues.length;
+    if (!revealedCluesByLevel[level.id] || revealedCluesByLevel[level.id] < 1) {
+      revealedCluesByLevel[level.id] = 1;
+    }
+    const revealedCount = Math.min(revealedCluesByLevel[level.id], total);
+
+    if (clueProgressBadge) {
+      clueProgressBadge.textContent = `${revealedCount}/${total} Terbuka`;
+    }
+
+    cluesContainer.innerHTML = '';
+
+    clues.forEach((c, idx) => {
+      if (idx < revealedCount) {
+        const clueCard = document.createElement('div');
+        clueCard.className = 'clue-card-item';
+        clueCard.innerHTML = `
+          <span class="clue-badge">${esc(c.label)}</span>
+          <p class="small text-secondary mb-0">${esc(c.text)}</p>
+        `;
+        cluesContainer.appendChild(clueCard);
+      } else if (idx === revealedCount) {
+        const lockedCard = document.createElement('div');
+        lockedCard.className = 'clue-locked-card';
+        lockedCard.innerHTML = `
+          <div class="small text-secondary">
+            <i class="bi bi-lock-fill text-warning me-1"></i>
+            <strong>Petunjuk ${idx + 1}</strong> masih tertutup. Buka jika butuh bantuan tambahan!
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" id="btnRevealNextClue">
+            <i class="bi bi-unlock-fill me-1"></i> Buka Petunjuk ${idx + 1}
+          </button>
+        `;
+        cluesContainer.appendChild(lockedCard);
+      } else {
+        const laterCard = document.createElement('div');
+        laterCard.className = 'clue-locked-card opacity-75';
+        laterCard.innerHTML = `
+          <div class="small text-muted">
+            <i class="bi bi-lock-fill me-1"></i>
+            <strong>Petunjuk ${idx + 1}</strong> akan terbuka setelah Petunjuk ${idx}.
+          </div>
+        `;
+        cluesContainer.appendChild(laterCard);
+      }
+    });
+
+    if (revealedCount < total) {
+      const btnNext = document.getElementById('btnRevealNextClue');
+      if (btnNext) {
+        btnNext.addEventListener('click', () => {
+          revealedCluesByLevel[level.id] = revealedCount + 1;
+          window.SIBACA?.playSuccessChime?.();
+          renderProgressiveClues(level);
+        });
+      }
+
+      const showAllWrap = document.createElement('div');
+      showAllWrap.className = 'text-end mt-1';
+      showAllWrap.innerHTML = `
+        <button type="button" class="btn btn-sm btn-link text-decoration-none small fw-semibold" id="btnRevealAllClues">
+          <i class="bi bi-eye me-1"></i> Buka Semua Petunjuk (${total})
+        </button>
+      `;
+      cluesContainer.appendChild(showAllWrap);
+      document.getElementById('btnRevealAllClues').addEventListener('click', () => {
+        revealedCluesByLevel[level.id] = total;
+        renderProgressiveClues(level);
+      });
+    }
+  }
+
   function showInvestigationView(level) {
+    window.SIBACA?.stopSpeech?.();
     currentActiveLevel = level;
     gameState.activeLevelId = level.id;
 
@@ -640,21 +761,24 @@
     document.getElementById('invLocationText').textContent = level.location;
     document.getElementById('invSafetyNotice').textContent = level.safetyNotes;
 
-    // Render Clues di Catatan Detektif
-    const cluesContainer = document.getElementById('invCluesList');
-    if (cluesContainer) {
-      cluesContainer.innerHTML = '';
-      if (level.clues && level.clues.length > 0) {
-        level.clues.forEach(c => {
-          const clueCard = document.createElement('div');
-          clueCard.className = 'clue-card-item';
-          clueCard.innerHTML = `
-            <span class="clue-badge">${c.label}</span>
-            <p class="small text-secondary mb-0">${c.text}</p>
-          `;
-          cluesContainer.appendChild(clueCard);
-        });
-      }
+    const invObjectiveEl = document.getElementById('invMissionObjective');
+    if (invObjectiveEl) {
+      invObjectiveEl.textContent = level.learningObjective;
+    }
+
+    // Render Petunjuk Bertahap
+    renderProgressiveClues(level);
+
+    // Wire TTS Bacakan Petunjuk di Mode Investigasi
+    const btnInvTts = document.getElementById('btnInvTts');
+    if (btnInvTts) {
+      btnInvTts.onclick = function () {
+        const clues = Array.isArray(level.clues) ? level.clues : [];
+        const revealedCount = Math.min(revealedCluesByLevel[level.id] || 1, clues.length);
+        const visibleCluesText = clues.slice(0, revealedCount).map(c => `${c.label}: ${c.text}`).join('. ');
+        const textToRead = `Level ${level.levelNumber}: ${level.title}. Lokasi di ${level.location}. Tujuan misi: ${level.learningObjective}. Aturan keselamatan: ${level.safetyNotes}. ${visibleCluesText}`;
+        window.SIBACA?.speakText(textToRead, btnInvTts, document.getElementById('invCluesList'));
+      };
     }
 
     // Render Tasks Checklist
@@ -669,7 +793,7 @@
           label.setAttribute('for', chkId);
           label.innerHTML = `
             <input class="form-check-input mt-1" type="checkbox" id="${chkId}" onchange="toggleChecklistItem(this)">
-            <span class="small fw-semibold text-secondary">${idx + 1}. ${t}</span>
+            <span class="small fw-semibold text-secondary">${idx + 1}. ${esc(t)}</span>
           `;
           tasksContainer.appendChild(label);
         });
@@ -715,6 +839,7 @@
   // VIEW: FORMULIR LAPORAN DETEKTIF DINAMIS
   // ==========================================
   function showReportFormView(level) {
+    window.SIBACA?.stopSpeech?.();
     currentActiveLevel = level;
     gameState.activeLevelId = level.id;
 
@@ -760,10 +885,10 @@
       label.className = 'choice-card-option';
       label.setAttribute('for', radioId);
       label.innerHTML = `
-        <input type="radio" name="jawaban_quest" id="${radioId}" value="${opt.value}" required>
+        <input type="radio" name="jawaban_quest" id="${radioId}" value="${esc(opt.value)}" required>
         <span class="choice-card-body py-2">
           <span class="choice-radio-indicator"></span>
-          <span><strong>${opt.value}.</strong> ${opt.text}</span>
+          <span><strong>${esc(opt.value)}.</strong> ${esc(opt.text)}</span>
         </span>
       `;
       radioContainer.appendChild(label);
@@ -960,28 +1085,32 @@
         <div class="p-3 bg-light rounded-4 text-start mb-3 border">
           <strong class="text-navy d-block mb-1"><i class="bi bi-check-circle-fill text-success me-1"></i>Analisis Bukti Tersurat & Tersirat:</strong>
           <p class="small text-secondary mb-2">
-            Jawaban <strong>${subData.answer}. ${selectedOptionText}</strong> adalah jawaban yang tepat!
+            Jawaban <strong>${esc(subData.answer)}. ${esc(selectedOptionText)}</strong> adalah jawaban yang tepat!
           </p>
           <p class="small text-secondary mb-0">
-            <strong>Kriteria Kelulusan:</strong> ${level.passCriteria}
+            <strong>Kriteria Kelulusan:</strong> ${esc(level.passCriteria)}
           </p>
         </div>
       `;
+
+      const safeColor = safeHexColor(level.badge?.color, '#0284c7');
+      const safeIcon = safeBiIcon(level.badge?.icon, 'bi-award-fill');
+      const safeXp = Math.max(0, parseInt(level.rewardXP, 10) || 0);
 
       rewardBox.classList.remove('d-none');
       rewardBox.innerHTML = `
         <div class="p-3 bg-warning-subtle border border-warning rounded-4 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 badge-pop-animate">
           <div class="d-flex align-items-center gap-3">
-            <div class="badge-icon-disc" style="background: ${level.badge.color}; width: 54px; height: 54px; font-size: 1.8rem; flex-shrink:0;">
-              <i class="bi ${level.badge.icon}"></i>
+            <div class="badge-icon-disc" style="background: ${safeColor}; width: 54px; height: 54px; font-size: 1.8rem; flex-shrink:0;">
+              <i class="bi ${safeIcon}"></i>
             </div>
             <div class="text-start">
-              <span class="badge bg-warning text-dark fw-bold mb-1">Lencana Diraih: ${level.badge.name}</span>
-              <div class="small text-secondary">${level.badge.description}</div>
+              <span class="badge bg-warning text-dark fw-bold mb-1">Lencana Diraih: ${esc(level.badge.name)}</span>
+              <div class="small text-secondary">${esc(level.badge.description)}</div>
             </div>
           </div>
           <div class="text-end">
-            <span class="badge bg-primary text-white fs-6 px-3 py-2 rounded-pill">+${level.rewardXP} XP</span>
+            <span class="badge bg-primary text-white fs-6 px-3 py-2 rounded-pill">+${safeXp} XP</span>
           </div>
         </div>
       `;
@@ -996,7 +1125,7 @@
             <i class="bi bi-map-fill me-1"></i> Kembali ke Peta
           </button>
           <button type="button" class="btn btn-sibaca-yellow px-4 py-2" onclick="openNextQuestDirectly(${levelId + 1})">
-            <span>Lanjut ke Level ${levelId + 1}: ${nextQuest ? nextQuest.title : 'Level Berikutnya'}</span>
+            <span>Lanjut ke Level ${levelId + 1}: ${esc(nextQuest ? nextQuest.title : 'Level Berikutnya')}</span>
             <i class="bi bi-arrow-right ms-1"></i>
           </button>
         `;
@@ -1020,21 +1149,21 @@
 
     } else {
       // ===================================
-      // JAWABAN SALAH!
+      // JAWABAN SALAH (RAMAH ANAK SD)
       // ===================================
-      iconDisc.style.background = '#ef4444';
-      iconDisc.innerHTML = '<i class="bi bi-question-lg"></i>';
+      iconDisc.style.background = '#f59e0b';
+      iconDisc.innerHTML = '<i class="bi bi-lightbulb-fill"></i>';
 
-      heading.className = 'h3 fw-bold text-danger mb-2';
-      heading.textContent = 'BUKTI BELUM TEPAT! 🔍';
+      heading.className = 'h3 fw-bold text-warning-emphasis mb-2';
+      heading.textContent = 'Hampir Tepat! Yuk Cek Lagi 🔍';
 
-      subtitle.textContent = `Pilihanmu belum sesuai dengan petunjuk teks atau bukti nyata di ${level.location}.`;
+      subtitle.textContent = `Semangat, Detektif! Pilihanmu belum cocok dengan ciri di ${level.location}. Ayo baca petunjuk tambahan di bawah lalu coba lagi.`;
 
       explanation.innerHTML = `
         <div class="p-3 bg-light rounded-4 text-start mb-3 border">
-          <strong class="text-navy d-block mb-1"><i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>Catatan Penyelidik:</strong>
+          <strong class="text-navy d-block mb-1"><i class="bi bi-chat-heart-fill text-warning me-1"></i>Catatan untuk Detektif:</strong>
           <p class="small text-secondary mb-0">
-            Kamu memilih opsi <strong>${subData.answer}. ${selectedOptionText}</strong>. Jawaban ini belum cocok dengan kriteria fakta dan bukti pada teks bacaan guru.
+            Kamu tadi memilih <strong>${esc(subData.answer)}. ${esc(selectedOptionText)}</strong>. Tidak apa-apa! Cek lagi bacaan petunjuk dari guru ya.
           </p>
         </div>
       `;
@@ -1045,7 +1174,7 @@
       const currentAttempt = gameState.levels[levelId].attempts;
       const hintText = (currentAttempt === 1 && level.hints && level.hints.length > 0)
         ? level.hints[0]
-        : (level.hints && level.hints.length > 1 ? level.hints[1] : (level.hints ? level.hints[0] : 'Baca kembali teks secara saksama.'));
+        : (level.hints && level.hints.length > 1 ? level.hints[1] : (level.hints ? level.hints[0] : 'Baca kembali teks petunjuk pelan-pelan ya.'));
 
       hintBox.classList.remove('d-none');
       hintBox.innerHTML = `
@@ -1053,7 +1182,7 @@
           <div class="fw-bold text-primary mb-1">
             <i class="bi bi-lightbulb-fill text-warning me-1"></i>Petunjuk Tambahan (Percobaan ke-${currentAttempt}):
           </div>
-          <p class="small text-secondary mb-0">${hintText}</p>
+          <p class="small text-secondary mb-0">${esc(hintText)}</p>
         </div>
       `;
 
@@ -1061,12 +1190,12 @@
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="backToMap()">
           <i class="bi bi-map-fill me-1"></i> Kembali ke Peta
         </button>
-        <button type="button" class="btn btn-sibaca-primary px-4 py-2" onclick="retryReportForm()">
-          <i class="bi bi-arrow-repeat me-1"></i> Coba Selidiki Lagi
+        <button type="button" class="btn btn-sibaca-yellow px-4 py-2" onclick="retryReportForm()">
+          <i class="bi bi-arrow-repeat me-1"></i> Coba Jawab Lagi
         </button>
       `;
 
-      window.SIBACA?.showSibacaToast('Coba Lagi', 'Perhatikan petunjuk tambahan dan teliti kembali bukti pengamatanmu.', 'warning');
+      window.SIBACA?.showSibacaToast('Hampir Tepat!', 'Baca petunjuk tambahan lalu pilih jawaban yang paling cocok ya!', 'warning');
     }
 
     window.scrollTo({ top: 120, behavior: 'smooth' });
@@ -1103,19 +1232,24 @@
     window.QUEST_LEVELS_DATA.forEach(level => {
       const isUnlocked = gameState.badges?.includes(level.badge.id) || gameState.levels[level.id]?.status === 'completed';
 
+      const safeColor = safeHexColor(level.badge?.color, '#0284c7');
+      const safeIcon = safeBiIcon(level.badge?.icon, 'bi-award-fill');
+      const safeXp = Math.max(0, parseInt(level.rewardXP, 10) || 0);
+      const safeLvlNum = Math.max(1, parseInt(level.id, 10) || 1);
+
       const col = document.createElement('div');
       col.className = 'col-lg-4 col-md-6';
       col.innerHTML = `
         <div class="badge-item-slot ${isUnlocked ? 'unlocked' : 'locked'}">
-          <div class="badge-icon-disc" style="background: ${isUnlocked ? level.badge.color : '#cbd5e1'};">
-            <i class="bi ${level.badge.icon}"></i>
+          <div class="badge-icon-disc" style="background: ${isUnlocked ? safeColor : '#cbd5e1'};">
+            <i class="bi ${safeIcon}"></i>
           </div>
-          <h4 class="fs-6 fw-bold text-navy mb-1 mt-1">${level.badge.name}</h4>
+          <h4 class="fs-6 fw-bold text-navy mb-1 mt-1">${esc(level.badge.name)}</h4>
           <span class="badge ${isUnlocked ? 'bg-success-subtle text-success border border-success' : 'bg-light text-muted border'} rounded-pill small mb-2">
-            ${isUnlocked ? '<i class="bi bi-check-circle-fill me-1"></i>Terbuka' : '<i class="bi bi-lock-fill me-1"></i>Terkunci (Level ' + level.id + ')'}
+            ${isUnlocked ? '<i class="bi bi-check-circle-fill me-1"></i>Terbuka' : '<i class="bi bi-lock-fill me-1"></i>Terkunci (Level ' + safeLvlNum + ')'}
           </span>
-          <p class="small text-secondary mb-1" style="font-size: 0.78rem;">${level.badge.description}</p>
-          <div class="small fw-semibold text-primary mt-auto">+${level.rewardXP} XP</div>
+          <p class="small text-secondary mb-1" style="font-size: 0.78rem;">${esc(level.badge.description)}</p>
+          <div class="small fw-semibold text-primary mt-auto">+${safeXp} XP</div>
         </div>
       `;
       container.appendChild(col);
@@ -1147,39 +1281,39 @@
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
           <div>
             <span class="badge bg-primary text-white rounded-pill px-3 py-1 small fw-bold mb-1">
-              Level ${log.levelNumber}
+              Level ${esc(log.levelNumber)}
             </span>
-            <h4 class="h5 fw-bold text-navy mb-0">${log.title}</h4>
+            <h4 class="h5 fw-bold text-navy mb-0">${esc(log.title)}</h4>
             <div class="small text-muted">
-              <i class="bi bi-geo-alt-fill text-danger me-1"></i>Lokasi: <strong>${log.location}</strong> &bull; Waktu: ${log.dateString || '-'}
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i>Lokasi: <strong>${esc(log.location)}</strong> &bull; Waktu: ${esc(log.dateString || '-')}
             </div>
           </div>
           <div class="text-end">
             <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3 py-1">
-              <i class="bi bi-check-circle-fill me-1"></i>Bukti Terverifikasi (+${log.xpEarned} XP)
+              <i class="bi bi-check-circle-fill me-1"></i>Bukti Terverifikasi (+${esc(log.xpEarned)} XP)
             </span>
           </div>
         </div>
 
         <div class="p-3 bg-light rounded-3 border mb-2">
           <div class="small mb-1 text-secondary">
-            <strong>Hasil Pengamatan Nyata:</strong> ${log.observation}
+            <strong>Hasil Pengamatan Nyata:</strong> ${esc(log.observation)}
           </div>
           <div class="small mb-1 text-secondary">
-            <strong>Jawaban Identifikasi:</strong> <span class="badge bg-info-subtle text-info-emphasis">${log.answer}</span> ${log.answerText || ''}
+            <strong>Jawaban Identifikasi:</strong> <span class="badge bg-info-subtle text-info-emphasis">${esc(log.answer)}</span> ${esc(log.answerText || '')}
           </div>
           <div class="small mb-1 text-secondary">
-            <strong>Bukti Informasi Teks:</strong> ${log.comprehension || '-'}
+            <strong>Bukti Informasi Teks:</strong> ${esc(log.comprehension || '-')}
           </div>
           <div class="small text-secondary">
-            <strong>Kesimpulan Penalaran Siswa:</strong> ${log.conclusion || '-'}
+            <strong>Kesimpulan Penalaran Siswa:</strong> ${esc(log.conclusion || '-')}
           </div>
         </div>
 
         ${log.badge ? `
           <div class="d-flex align-items-center gap-2 small text-muted">
-            <i class="bi ${log.badge.icon} text-warning fs-5"></i>
-            <span>Lencana: <strong>${log.badge.name}</strong></span>
+            <i class="bi ${esc(log.badge.icon)} text-warning fs-5"></i>
+            <span>Lencana: <strong>${esc(log.badge.name)}</strong></span>
           </div>
         ` : ''}
       `;
@@ -1205,6 +1339,12 @@
     teacherForm.addEventListener('submit', function (e) {
       e.preventDefault();
 
+      if (!teacherForm.checkValidity()) {
+        teacherForm.classList.add('was-validated');
+        window.SIBACA?.showSibacaToast('Form Guru Belum Lengkap', 'Silakan lengkapi seluruh kolom wajib sebelum menyimpan misi.', 'warning');
+        return;
+      }
+
       const lvlId = parseInt(document.getElementById('teacher_level_id').value, 10);
       const quest = window.QUEST_LEVELS_DATA.find(q => q.id === lvlId);
       if (!quest) return;
@@ -1229,7 +1369,17 @@
       const hint1 = document.getElementById('teacher_hint_1').value.trim();
       const hint2 = document.getElementById('teacher_hint_2').value.trim();
       const rewardXP = parseInt(document.getElementById('teacher_reward_xp').value, 10) || 100;
+      const badgeName = document.getElementById('teacher_nama_lencana').value.trim();
       const statusPublikasi = document.getElementById('teacher_status_publikasi').value;
+
+      // Parsing multi-baris clues "[Label]: teks"
+      const cluesArr = clueText.split('\n').map(line => line.trim()).filter(Boolean).map((line, idx) => {
+        const match = line.match(/^\[([^\]]+)\]:\s*(.+)$/);
+        if (match) {
+          return { label: match[1].trim(), text: match[2].trim() };
+        }
+        return { label: `Petunjuk ${idx + 1}`, text: line };
+      });
 
       // Parsing checklist tugas (per baris)
       const tasksArr = tasksStr.split('\n').map(t => t.replace(/^\d+[\.\)]\s*/, '').trim()).filter(Boolean);
@@ -1241,12 +1391,10 @@
         learningObjective,
         difficulty,
         estimatedMinutes,
-        equipment: equipmentStr ? equipmentStr.split(',').map(s => s.trim()) : quest.equipment,
+        equipment: equipmentStr ? equipmentStr.split(',').map(s => s.trim()).filter(Boolean) : quest.equipment,
         safetyNotes,
         rewardXP,
-        clues: [
-          { label: 'Petunjuk Khusus Guru', text: clueText }
-        ],
+        clues: cluesArr.length > 0 ? cluesArr : quest.clues,
         tasks: tasksArr.length > 0 ? tasksArr : quest.tasks,
         questions: {
           prompt,
@@ -1260,6 +1408,10 @@
           comprehensionPrompt: compPrompt
         },
         hints: [hint1, hint2].filter(Boolean),
+        badge: {
+          ...quest.badge,
+          name: badgeName || quest.badge.name
+        },
         statusPublikasi
       };
 
@@ -1283,6 +1435,11 @@
   function populateTeacherFormWithLevel(levelId) {
     const quest = window.QUEST_LEVELS_DATA.find(q => q.id === levelId);
     if (!quest) return;
+
+    const levelSelector = document.getElementById('teacherLevelSelect');
+    if (levelSelector && String(levelSelector.value) !== String(quest.id)) {
+      levelSelector.value = String(quest.id);
+    }
 
     document.getElementById('teacher_level_id').value = quest.id;
     document.getElementById('teacher_judul_quest').value = quest.title;
@@ -1323,16 +1480,39 @@
     document.getElementById('teacher_status_publikasi').value = override?.statusPublikasi || 'dipublikasikan';
   }
 
+  function showGameConfirmModal(title, bodyHtml, onConfirm) {
+    const modalEl = document.getElementById('gameConfirmModal');
+    if (!modalEl || !window.bootstrap?.Modal) return;
+
+    document.getElementById('gameConfirmTitle').textContent = title;
+    document.getElementById('gameConfirmBody').innerHTML = bodyHtml;
+
+    const btnProceed = document.getElementById('btnGameConfirmProceed');
+    const clonedBtn = btnProceed.cloneNode(true);
+    btnProceed.parentNode.replaceChild(clonedBtn, btnProceed);
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    clonedBtn.addEventListener('click', () => {
+      modal.hide();
+      if (typeof onConfirm === 'function') onConfirm();
+    });
+    modal.show();
+  }
+
   // Reset Konfigurasi Guru ke Bawaan
   window.resetTeacherFormToDefault = function () {
     const lvlId = parseInt(document.getElementById('teacher_level_id').value, 10);
-    if (confirm(`Kembalikan data Level ${lvlId} ke konfigurasi standar kurikulum SIBACA?`)) {
-      if (gameState.teacherOverrides && gameState.teacherOverrides[lvlId]) {
-        delete gameState.teacherOverrides[lvlId];
-        saveState();
+    showGameConfirmModal(
+      'Reset Konfigurasi Level',
+      `<p class="mb-0">Kembalikan data <strong>Level ${esc(lvlId)}</strong> ke konfigurasi standar kurikulum SIBACA?</p>`,
+      () => {
+        if (gameState.teacherOverrides && gameState.teacherOverrides[lvlId]) {
+          delete gameState.teacherOverrides[lvlId];
+          saveState();
+        }
+        window.location.reload();
       }
-      location.reload();
-    }
+    );
   };
 
   // Pratinjau Misi dari Panel Guru
@@ -1351,30 +1531,33 @@
   // RESET PROGRES DEMO DENGAN KONFIRMASI
   // ==========================================
   window.resetAdventureDemo = function () {
-    const conf = confirm(
-      'Apakah kamu yakin ingin mereset seluruh progres petualangan?\n\n' +
-      '• Level 1 akan kembali tersedia\n' +
-      '• Level 2 sampai 10 akan kembali terkunci\n' +
-      '• XP, lencana, dan jurnal bukti akan dikosongkan.'
+    showGameConfirmModal(
+      'Reset Progres Petualangan Demo',
+      `<p class="mb-2">Apakah kamu yakin ingin mereset seluruh progres petualangan?</p>
+       <ul class="mb-0 ps-3">
+         <li>Level 1 akan kembali tersedia</li>
+         <li>Level 2 sampai 10 akan kembali terkunci</li>
+         <li>XP, lencana, dan jurnal bukti akan dikosongkan.</li>
+       </ul>`,
+      () => {
+        const preservedOverrides = gameState.teacherOverrides || {};
+        gameState = JSON.parse(JSON.stringify(defaultState));
+        gameState.teacherOverrides = preservedOverrides;
+        saveState();
+        switchGameTab('map');
+        renderAll();
+
+        window.SIBACA?.showSibacaToast(
+          'Progres Direset',
+          'Petualangan telah dikembalikan ke awal: Level 1 (Tersedia) dan Level 2-10 (Terkunci).',
+          'info'
+        );
+
+        const modalEl = document.getElementById('levelDetailModal');
+        const bsModal = modalEl ? bootstrap.Modal.getInstance(modalEl) : null;
+        if (bsModal) bsModal.hide();
+      }
     );
-
-    if (conf) {
-      gameState = JSON.parse(JSON.stringify(defaultState));
-      saveState();
-      switchGameTab('map');
-      renderAll();
-
-      window.SIBACA?.showSibacaToast(
-        'Progres Direset',
-        'Petualangan telah dikembalikan ke awal: Level 1 (Tersedia) dan Level 2-10 (Terkunci).',
-        'info'
-      );
-
-      // Tutup modal jika sedang terbuka
-      const modalEl = document.getElementById('levelDetailModal');
-      const bsModal = bootstrap.Modal.getInstance(modalEl);
-      if (bsModal) bsModal.hide();
-    }
   };
 
   // Helper untuk menyembunyikan seluruh section game view

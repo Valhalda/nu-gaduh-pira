@@ -11,7 +11,7 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Custom SIBACA CSS -->
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
   <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
     <div class="container">
       <a class="navbar-brand navbar-brand-sibaca" href="index.html">
-        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+        <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
       </a>
 
       <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
@@ -55,10 +55,10 @@
         </ul>
 
         <div class="d-flex align-items-center gap-3">
-          <div class="user-profile-badge">
-            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+          <a href="dashboard.html" class="user-profile-badge text-decoration-none" title="Buka Dashboard Siswa">
+            <img src="assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
             <span>Halo, Siswa</span>
-          </div>
+          </a>
         </div>
       </div>
     </div>
@@ -90,9 +90,12 @@
           </div>
         </div>
 
-        <div class="bg-light p-2 px-3 rounded-4 border small fw-bold text-navy">
-          <i class="bi bi-people-fill text-danger me-1"></i>
-          Dikerjakan Mandiri / Berkelompok
+        <div class="mascot-tip-pill mt-0">
+          <img src="assets/images/mascot.jpg" alt="Maskot SIBACA" width="44" height="44">
+          <div class="small fw-semibold text-navy">
+            <span class="d-block">Mandiri atau Berkelompok</span>
+            <span class="text-muted fw-normal">Ayo berdiskusi dan temukan fakta bacaan!</span>
+          </div>
         </div>
       </div>
 
@@ -119,7 +122,7 @@
       <div class="row g-4" id="lkpdGrid">
         
         <!-- LKPD 1 -->
-        <div class="col-md-6 lkpd-card-item" data-type="kelompok" data-title="konservasi air bersih lingkungan sekolah">
+        <div class="col-md-6 lkpd-card-item" data-lkpd-id="lkpd-01" data-type="kelompok" data-title="konservasi air bersih lingkungan sekolah">
           <div class="sibaca-card h-100 p-4 border d-flex flex-column justify-content-between">
             <div>
               <div class="d-flex justify-content-between align-items-start mb-3">
@@ -137,7 +140,7 @@
               </div>
             </div>
             <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-              <span class="badge bg-success-subtle text-success small rounded-pill">Tersedia</span>
+              <span class="badge bg-success-subtle text-success small rounded-pill lkpd-status-badge">Tersedia</span>
               <a href="detail-lkpd.html?id=lkpd-01" class="btn btn-sm btn-sibaca-primary">
                 Kerjakan Sekarang <i class="bi bi-arrow-right ms-1"></i>
               </a>
@@ -146,7 +149,7 @@
         </div>
 
         <!-- LKPD 2 -->
-        <div class="col-md-6 lkpd-card-item" data-type="mandiri" data-title="daur ulang sampah plastik lingkungan rumah">
+        <div class="col-md-6 lkpd-card-item" data-lkpd-id="lkpd-02" data-type="mandiri" data-title="daur ulang sampah plastik lingkungan rumah">
           <div class="sibaca-card h-100 p-4 border d-flex flex-column justify-content-between">
             <div>
               <div class="d-flex justify-content-between align-items-start mb-3">
@@ -164,7 +167,7 @@
               </div>
             </div>
             <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-              <span class="badge bg-success-subtle text-success small rounded-pill">Tersedia</span>
+              <span class="badge bg-success-subtle text-success small rounded-pill lkpd-status-badge">Tersedia</span>
               <a href="detail-lkpd.html?id=lkpd-02" class="btn btn-sm btn-sibaca-primary">
                 Kerjakan Sekarang <i class="bi bi-arrow-right ms-1"></i>
               </a>
@@ -173,7 +176,7 @@
         </div>
 
         <!-- LKPD 3 -->
-        <div class="col-md-6 lkpd-card-item" data-type="kelompok" data-title="energi terbarukan surya angin matahari listrik">
+        <div class="col-md-6 lkpd-card-item" data-lkpd-id="lkpd-03" data-type="kelompok" data-title="energi terbarukan surya angin matahari listrik">
           <div class="sibaca-card h-100 p-4 border d-flex flex-column justify-content-between">
             <div>
               <div class="d-flex justify-content-between align-items-start mb-3">
@@ -191,7 +194,7 @@
               </div>
             </div>
             <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-              <span class="badge bg-success-subtle text-success small rounded-pill">Tersedia</span>
+              <span class="badge bg-success-subtle text-success small rounded-pill lkpd-status-badge">Tersedia</span>
               <a href="detail-lkpd.html?id=lkpd-03" class="btn btn-sm btn-sibaca-primary">
                 Kerjakan Sekarang <i class="bi bi-arrow-right ms-1"></i>
               </a>
@@ -200,7 +203,7 @@
         </div>
 
         <!-- LKPD 4 -->
-        <div class="col-md-6 lkpd-card-item" data-type="mandiri" data-title="flora fauna komodo orangutan hayati indonesia">
+        <div class="col-md-6 lkpd-card-item" data-lkpd-id="lkpd-04" data-type="mandiri" data-title="flora fauna komodo orangutan hayati indonesia">
           <div class="sibaca-card h-100 p-4 border d-flex flex-column justify-content-between">
             <div>
               <div class="d-flex justify-content-between align-items-start mb-3">
@@ -218,7 +221,7 @@
               </div>
             </div>
             <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-              <span class="badge bg-success-subtle text-success small rounded-pill">Tersedia</span>
+              <span class="badge bg-success-subtle text-success small rounded-pill lkpd-status-badge">Tersedia</span>
               <a href="detail-lkpd.html?id=lkpd-04" class="btn btn-sm btn-sibaca-primary">
                 Kerjakan Sekarang <i class="bi bi-arrow-right ms-1"></i>
               </a>
@@ -234,14 +237,14 @@
   <!-- Shared Footer -->
   <footer class="footer-sibaca" role="contentinfo">
     <div class="container text-center small text-muted">
-      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Baca, Pahami, Temukan!
     </div>
   </footer>
 
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
   <script>
     // Search and filter for E-LKPD
     const searchInput = document.getElementById('inputSearchLkpd');
@@ -280,6 +283,22 @@
         filterItems();
       });
     });
+
+    // Sinkronisasi status pengerjaan E-LKPD dari penyimpanan lokal
+    (function syncLkpdStatuses() {
+      try {
+        const raw = localStorage.getItem('sibaca_lkpd_submissions');
+        const submissions = raw ? JSON.parse(raw) : {};
+        document.querySelectorAll('.lkpd-card-item[data-lkpd-id]').forEach(card => {
+          const lkpdId = card.getAttribute('data-lkpd-id');
+          const badge = card.querySelector('.lkpd-status-badge');
+          if (badge && submissions[lkpdId]) {
+            badge.className = 'badge bg-primary-subtle text-primary small rounded-pill lkpd-status-badge';
+            badge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Terkumpul';
+          }
+        });
+      } catch (e) { /* ignore storage errors */ }
+    })();
   </script>
 </body>
 </html>

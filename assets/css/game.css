@@ -8,7 +8,9 @@
   position: relative;
   width: 100%;
   border-radius: var(--sibaca-radius-lg, 24px);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 15px 35px -5px rgba(21, 50, 88, 0.12), 0 0 0 1px rgba(2, 132, 199, 0.15);
   background-color: #d8edf8;
   margin-bottom: 2rem;
@@ -26,8 +28,9 @@
 
 @media (max-width: 768px) {
   .game-map-canvas {
+    min-width: 680px;
     min-height: 380px;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -79,8 +82,8 @@
 
 @media (max-width: 768px) {
   .map-location-tag {
-    font-size: 0.65rem;
-    padding: 2px 6px;
+    font-size: 0.68rem;
+    padding: 2px 7px;
   }
 }
 
@@ -104,12 +107,17 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
 }
 
+.map-level-marker:focus-visible {
+  outline: 4px solid #facc15;
+  outline-offset: 3px;
+}
+
 @media (max-width: 768px) {
   .map-level-marker {
-    width: 36px;
-    height: 36px;
-    font-size: 0.8rem;
-    border-width: 2px;
+    width: 42px;
+    height: 42px;
+    font-size: 0.9rem;
+    border-width: 2.5px;
   }
 }
 
@@ -284,6 +292,11 @@
   border-color: #93c5fd;
 }
 
+.level-list-card:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
 .level-list-card.active-selected {
   border-color: #0284c7;
   background-color: #f0f7ff;
@@ -337,7 +350,7 @@
   border: 1.5px solid #fde68a;
   border-radius: 14px;
   padding: 1rem 1.25rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
   position: relative;
   transition: all 0.2s ease;
 }
@@ -347,16 +360,37 @@
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
 }
 
+.clue-locked-card {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .clue-badge {
-  background: #f59e0b;
+  background: #b45309;
   color: #ffffff;
   font-family: 'Poppins', sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  padding: 2px 10px;
+  padding: 3px 11px;
   border-radius: 9999px;
   display: inline-block;
   margin-bottom: 6px;
+}
+
+.mission-goal-banner {
+  background: #eff6ff;
+  border: 1.5px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 0.9rem 1.15rem;
+  color: #1e3a8a;
 }
 
 /* Checklist Items */
@@ -364,24 +398,31 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 0.75rem 1rem;
+  min-height: 50px;
+  padding: 0.85rem 1.05rem;
   background: #ffffff;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid #cbd5e1;
   border-radius: 12px;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.65rem;
   transition: all 0.2s ease;
+  cursor: pointer;
 }
 
 .task-checklist-item:hover {
-  border-color: #93c5fd;
+  border-color: #60a5fa;
   background: #f8fafc;
+}
+
+.task-checklist-item:focus-within {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
 }
 
 .task-checklist-item.checked {
   background: #f0fdf4;
   border-color: #86efac;
   text-decoration: line-through;
-  color: #64748b;
+  color: #475569;
 }
 
 /* Safety Warning Box */
@@ -490,10 +531,11 @@
 .game-tab-btn {
   border: none;
   background: transparent;
-  color: #475569;
+  color: #334155;
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  min-height: 44px;
   padding: 8px 18px;
   border-radius: 9999px;
   transition: all 0.2s ease;

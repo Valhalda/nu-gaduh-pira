@@ -11,7 +11,7 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Custom SIBACA CSS -->
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
   <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
     <div class="container">
       <a class="navbar-brand navbar-brand-sibaca" href="index.html">
-        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+        <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
       </a>
 
       <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
@@ -55,10 +55,10 @@
         </ul>
 
         <div class="d-flex align-items-center gap-3">
-          <div class="user-profile-badge">
-            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+          <a href="dashboard.html" class="user-profile-badge text-decoration-none" title="Buka Dashboard Siswa">
+            <img src="assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
             <span>Halo, Siswa</span>
-          </div>
+          </a>
         </div>
       </div>
     </div>
@@ -73,17 +73,17 @@
         <ol class="breadcrumb breadcrumb-sibaca">
           <li class="breadcrumb-item"><a href="index.html">Beranda</a></li>
           <li class="breadcrumb-item"><a href="e-lkpd.html">E-LKPD</a></li>
-          <li class="breadcrumb-item active" aria-current="page">LKPD 1: Konservasi Air Bersih</li>
+          <li class="breadcrumb-item active" aria-current="page" id="lkpdBreadcrumbTitle">LKPD 1: Konservasi Air Bersih</li>
         </ol>
       </nav>
 
       <div class="sibaca-header-card p-4 mb-4">
         <div>
-          <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 fw-bold mb-2">
+          <span id="lkpdTypeBadge" class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 fw-bold mb-2">
             <i class="bi bi-people-fill me-1"></i> Lembar Kerja Kelompok
           </span>
-          <h1 class="h3 fw-bold text-navy mb-1">LKPD 1: Konservasi Air Bersih di Sekolah</h1>
-          <p class="text-secondary small mb-0">Petunjuk: Bacalah teks dengan cermat, diskusikan dengan rekan kelompokmu, dan lengkapi pertanyaan berikut.</p>
+          <h1 class="h3 fw-bold text-navy mb-1" id="lkpdMainTitle">LKPD 1: Konservasi Air Bersih di Sekolah</h1>
+          <p class="text-secondary small mb-0" id="lkpdSubtitle">Petunjuk: Bacalah teks dengan cermat, diskusikan dengan rekan kelompokmu, dan lengkapi pertanyaan berikut.</p>
         </div>
         <a href="e-lkpd.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
           <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
@@ -91,11 +91,11 @@
       </div>
 
       <!-- Form Submission Container -->
-      <form id="formDetailLkpd" action="#" method="post" data-sibaca-form data-redirect="latihan.html">
+      <form id="formDetailLkpd" action="#" method="post" data-redirect="latihan.html" novalidate>
         <!-- Stable name attributes for future PHP POST integration -->
-        <input type="hidden" name="lkpd_id" value="lkpd-01">
-        <input type="hidden" name="materi_id" value="teks_info_air">
-        <input type="hidden" name="judul_bacaan" value="Konservasi Air Bersih di Lingkungan Sekolah">
+        <input type="hidden" id="hiddenLkpdId" name="lkpd_id" value="lkpd-01">
+        <input type="hidden" id="hiddenMateriId" name="materi_id" value="teks_info_air">
+        <input type="hidden" id="hiddenJudulBacaan" name="judul_bacaan" value="Konservasi Air Bersih di Lingkungan Sekolah">
 
         <div class="row g-4">
           <!-- Left Column: Reading Material -->
@@ -114,19 +114,21 @@
               </div>
 
               <div id="readingLkpdText" class="reading-text-panel bg-light p-3 rounded-4 mb-3" style="max-height: 480px; overflow-y: auto;">
-                <h3 class="h6 fw-bold text-primary mb-2">Konservasi Air Bersih di Sekolah Kita</h3>
-                <p class="small text-secondary">
-                  Sekolah adalah tempat bagi ratusan siswa dan guru beraktivitas setiap hari. Penggunaan air bersih di sekolah sangat besar, mulai dari keperluan sanitasi toilet, mencuci tangan sebelum makan di kantin, menyiram tanaman taman sekolah, hingga membersihkan ruang kelas.
-                </p>
-                <p class="small text-secondary">
-                  Berdasarkan survei lingkungan, seringkali ditemukan keran toilet yang tidak ditutup rapat sehingga menetes terus-menerus sepanjang hari. Satu tetesan keran yang bocor dapat membuang hingga 20 liter air bersih per hari. Jika ada 5 keran bocor di sekolah, maka ratusan liter air terbuang sia-sia setiap minggunya.
-                </p>
-                <p class="small text-secondary mb-0">
-                  Konservasi air dapat dimulai dengan langkah sederhana namun berdampak besar. Setiap siswa dapat menjadi "Duta Air" dengan membiasakan diri mematikan keran setelah cuci tangan, segera melapor kepada petugas jika melihat pipa bocor, dan menampung air hujan untuk menyiram kebun sekolah.
-                </p>
+                <h3 class="h6 fw-bold text-primary mb-2" id="lkpdPassageTitle">Konservasi Air Bersih di Sekolah Kita</h3>
+                <div id="lkpdPassageBody">
+                  <p class="small text-secondary">
+                    Sekolah adalah tempat bagi ratusan siswa dan guru beraktivitas setiap hari. Penggunaan air bersih di sekolah sangat besar, mulai dari keperluan sanitasi toilet, mencuci tangan sebelum makan di kantin, menyiram tanaman taman sekolah, hingga membersihkan ruang kelas.
+                  </p>
+                  <p class="small text-secondary">
+                    Berdasarkan survei lingkungan, seringkali ditemukan keran toilet yang tidak ditutup rapat sehingga menetes terus-menerus sepanjang hari. Satu tetesan keran yang bocor dapat membuang hingga 20 liter air bersih per hari. Jika ada 5 keran bocor di sekolah, maka ratusan liter air terbuang sia-sia setiap minggunya.
+                  </p>
+                  <p class="small text-secondary mb-0">
+                    Konservasi air dapat dimulai dengan langkah sederhana namun berdampak besar. Setiap siswa dapat menjadi "Duta Air" dengan membiasakan diri mematikan keran setelah cuci tangan, segera melapor kepada petugas jika melihat pipa bocor, dan menampung air hujan untuk menyiram kebun sekolah.
+                  </p>
+                </div>
               </div>
 
-              <div class="p-3 bg-warning-subtle rounded-3 border border-warning-subtle small text-warning-emphasis">
+              <div class="p-3 bg-warning-subtle rounded-3 border border-warning-subtle small text-warning-emphasis" id="lkpdPassageTip">
                 <i class="bi bi-lightbulb-fill text-warning me-1"></i>
                 <strong>Tugasmu:</strong> Carilah data angka dan gagasan utama dari tiap paragraf untuk menjawab pertanyaan di samping kanan.
               </div>
@@ -141,14 +143,14 @@
               <!-- Identity section -->
               <div class="row g-2 mb-3 p-3 bg-light rounded-4">
                 <div class="col-md-6">
-                  <label for="nama_kelompok" class="form-label-sibaca small">Nama Kelompok / Siswa:</label>
+                  <label for="nama_kelompok" class="form-label-sibaca small" id="labelNamaSiswaLkpd">Nama Kelompok / Siswa:</label>
                   <input type="text" class="form-control form-control-sibaca form-control-sm" id="nama_kelompok" name="nama_siswa" placeholder="Kelompok Bintang 5" required>
                 </div>
                 <div class="col-md-6">
                   <label for="kelas_siswa" class="form-label-sibaca small">Kelas:</label>
                   <input type="text" class="form-control form-control-sibaca form-control-sm" id="kelas_siswa" name="kelas" placeholder="Kelas V-A" required>
                 </div>
-                <div class="col-12 mt-2">
+                <div class="col-12 mt-2" id="anggotaKelompokWrapper">
                   <label for="anggota_kelompok" class="form-label-sibaca small">Nama Anggota (pisahkan dengan koma):</label>
                   <input type="text" class="form-control form-control-sibaca form-control-sm" id="anggota_kelompok" name="anggota_kelompok" placeholder="Budi, Siti, Edo, Lani">
                 </div>
@@ -156,7 +158,7 @@
 
               <!-- Question 1: Gagasan Utama -->
               <div class="mb-3">
-                <label for="gagasan_utama_lkpd" class="form-label-sibaca">
+                <label for="gagasan_utama_lkpd" class="form-label-sibaca" id="labelLkpdQ1">
                   1. Apa gagasan pokok dari paragraf kedua bacaan?
                 </label>
                 <textarea class="form-control form-control-sibaca" id="gagasan_utama_lkpd" name="gagasan_utama" rows="2" placeholder="Tuliskan gagasan pokok paragraf ke-2..." required></textarea>
@@ -164,15 +166,15 @@
 
               <!-- Question 2: Informasi Penting / Data Fakta -->
               <div class="mb-3">
-                <label for="informasi_penting_lkpd" class="form-label-sibaca">
-                  2. Sebutkan fakta angka (data kuantitatif) yang disebutkan dalam teks!
+                <label for="informasi_penting_lkpd" class="form-label-sibaca" id="labelLkpdQ2">
+                  2. Sebutkan fakta berupa angka (data) yang kamu temukan dalam teks!
                 </label>
                 <textarea class="form-control form-control-sibaca" id="informasi_penting_lkpd" name="informasi_penting" rows="2" placeholder="Contoh: Satu tetesan keran bocor membuang 20 liter air..." required></textarea>
               </div>
 
               <!-- Question 3: Solusi / Jawaban LKPD -->
               <div class="mb-3">
-                <label for="jawaban_lkpd" class="form-label-sibaca">
+                <label for="jawaban_lkpd" class="form-label-sibaca" id="labelLkpdQ3">
                   3. Menurut kelompokmu, apa 3 langkah nyata yang bisa dilakukan siswa di sekolah agar tidak boros air?
                 </label>
                 <textarea class="form-control form-control-sibaca" id="jawaban_lkpd" name="jawaban_lkpd" rows="3" placeholder="1... 2... 3..." required></textarea>
@@ -188,7 +190,7 @@
 
               <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                 <a href="e-lkpd.html" class="btn btn-outline-secondary rounded-pill px-3">Batal</a>
-                <button type="submit" class="btn btn-sibaca-yellow">
+                <button type="submit" id="btnSubmitLkpd" class="btn btn-sibaca-yellow">
                   <span>Kirim Lembar Kerja</span>
                   <i class="bi bi-send-check-fill ms-1"></i>
                 </button>
@@ -205,13 +207,231 @@
   <!-- Shared Footer -->
   <footer class="footer-sibaca" role="contentinfo">
     <div class="container text-center small text-muted">
-      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Baca, Pahami, Temukan!
     </div>
   </footer>
 
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    (function () {
+      const LKPD_CATALOG = {
+        'lkpd-01': {
+          crudId: 1,
+          breadcrumb: 'LKPD 1: Konservasi Air Bersih',
+          isKelompok: true,
+          title: 'LKPD 1: Konservasi Air Bersih di Sekolah',
+          subtitle: 'Petunjuk: Bacalah teks dengan cermat, diskusikan dengan rekan kelompokmu, dan lengkapi pertanyaan berikut.',
+          materiId: 'teks_info_air',
+          judulBacaan: 'Konservasi Air Bersih di Lingkungan Sekolah',
+          passageTitle: 'Konservasi Air Bersih di Sekolah Kita',
+          paragraphs: [
+            'Sekolah adalah tempat bagi ratusan siswa dan guru beraktivitas setiap hari. Penggunaan air bersih di sekolah sangat besar, mulai dari keperluan sanitasi toilet, mencuci tangan sebelum makan di kantin, menyiram tanaman taman sekolah, hingga membersihkan ruang kelas.',
+            'Berdasarkan survei lingkungan, seringkali ditemukan keran toilet yang tidak ditutup rapat sehingga menetes terus-menerus sepanjang hari. Satu tetesan keran yang bocor dapat membuang hingga 20 liter air bersih per hari. Jika ada 5 keran bocor di sekolah, maka ratusan liter air terbuang sia-sia setiap minggunya.',
+            'Konservasi air dapat dimulai dengan langkah sederhana namun berdampak besar. Setiap siswa dapat menjadi "Duta Air" dengan membiasakan diri mematikan keran setelah cuci tangan, segera melapor kepada petugas jika melihat pipa bocor, dan menampung air hujan untuk menyiram kebun sekolah.'
+          ],
+          tip: 'Carilah data angka dan gagasan utama dari tiap paragraf untuk menjawab pertanyaan di samping kanan.',
+          q1Label: '1. Apa gagasan pokok dari paragraf kedua bacaan?',
+          q1Placeholder: 'Tuliskan gagasan pokok paragraf ke-2...',
+          q2Label: '2. Sebutkan fakta berupa angka (data) yang kamu temukan dalam teks!',
+          q2Placeholder: 'Contoh: Satu tetesan keran bocor membuang 20 liter air...',
+          q3Label: '3. Menurut kelompokmu, apa 3 langkah nyata yang bisa dilakukan siswa di sekolah agar tidak boros air?',
+          q3Placeholder: '1... 2... 3...'
+        },
+        'lkpd-02': {
+          crudId: 2,
+          breadcrumb: 'LKPD 2: Pengolahan Sampah Plastik',
+          isKelompok: false,
+          title: 'LKPD 2: Pengolahan Sampah Plastik',
+          subtitle: 'Petunjuk: Bacalah teks eksplanasi berikut secara mandiri, catat data penting, lalu jawab seluruh pertanyaan.',
+          materiId: 'teks_info_sampah',
+          judulBacaan: 'Pengolahan Sampah Plastik dan Daur Ulang',
+          passageTitle: 'Mengelola Sampah Plastik Secara Bijak',
+          paragraphs: [
+            'Plastik banyak digunakan dalam kehidupan sehari-hari karena ringan, tahan air, dan murah. Namun, sampah plastik membutuhkan waktu sangat lama untuk terurai secara alami di tanah, yakni antara 100 hingga 500 tahun.',
+            'Setiap tahun, jutaan ton sampah plastik mencemari sungai dan lautan sehingga membahayakan penyu, ikan, dan burung laut. Salah satu solusi efektif yang dapat diterapkan siswa adalah prinsip 3R: Reduce (mengurangi), Reuse (menggunakan kembali), dan Recycle (mendaur ulang).',
+            'Di rumah, kita dapat memulai langkah 3R dengan membawa botol minum sendiri, memakai tas kain saat berbelanja, serta memilah botol plastik bekas agar mudah didaur ulang menjadi pot tanaman atau kerajinan berguna.'
+          ],
+          tip: 'Perhatikan lama waktu penguraian plastik dan prinsip 3R yang dijelaskan dalam bacaan.',
+          q1Label: '1. Mengapa sampah plastik dapat mencemari lingkungan dalam jangka waktu sangat lama?',
+          q1Placeholder: 'Jelaskan berdasarkan fakta di paragraf 1...',
+          q2Label: '2. Berapa lama perkiraan waktu penguraian plastik yang tertulis dalam teks?',
+          q2Placeholder: 'Tuliskan angka rentang tahun secara tepat...',
+          q3Label: '3. Sebutkan 3 contoh penerapan prinsip 3R yang dapat kamu lakukan di rumah!',
+          q3Placeholder: '1... 2... 3...'
+        },
+        'lkpd-03': {
+          crudId: 3,
+          breadcrumb: 'LKPD 3: Energi Terbarukan',
+          isKelompok: true,
+          title: 'LKPD 3: Mengenal Energi Terbarukan',
+          subtitle: 'Petunjuk: Bandingkan sumber energi surya dan angin pada bacaan, lalu diskusikan jawabannya bersama kelompokmu.',
+          materiId: 'teks_info_energi',
+          judulBacaan: 'Energi Terbarukan: Panel Surya dan Kincir Angin',
+          passageTitle: 'Energi Bersih untuk Masa Depan Indonesia',
+          paragraphs: [
+            'Sebagian besar listrik saat ini masih dihasilkan dari bahan bakar fosil seperti batu bara yang jumlahnya terbatas dan menimbulkan polusi udara. Oleh karena itu, manusia mengembangkan energi terbarukan dari alam yang ramah lingkungan.',
+            'Panel surya menangkap cahaya matahari sepanjang siang hari untuk diubah menjadi energi listrik melalui sel fotovoltaik. Kelebihannya adalah cocok dipasang di atap rumah maupun sekolah di daerah tropis yang kaya sinar matahari.',
+            'Sementara itu, pembangkit listrik tenaga bayu memanfaatkan embusan angin untuk memutar bilah turbin raksasa. Teknologi ini sangat efektif di wilayah pesisir atau perbukitan berangin kencang, meski memerlukan lahan luas dan kecepatan angin yang stabil.'
+          ],
+          tip: 'Catat perbedaan cara kerja dan tantangan antara panel surya dan turbin angin.',
+          q1Label: '1. Mengapa energi terbarukan diperlukan untuk menggantikan bahan bakar fosil?',
+          q1Placeholder: 'Tuliskan gagasan pokok paragraf pertama...',
+          q2Label: '2. Sebutkan kelebihan panel surya dan wilayah yang cocok untuk turbin angin berdasarkan teks!',
+          q2Placeholder: 'Panel surya cocok di..., turbin angin cocok di...',
+          q3Label: '3. Diskusikan: energi terbarukan apa yang paling cocok dikembangkan di daerah tempat tinggalmu dan mengapa?',
+          q3Placeholder: 'Tuliskan pendapat kelompok beserta alasannya...'
+        },
+        'lkpd-04': {
+          crudId: 4,
+          breadcrumb: 'LKPD 4: Kekayaan Hayati Indonesia',
+          isKelompok: false,
+          title: 'LKPD 4: Kekayaan Hayati Indonesia',
+          subtitle: 'Petunjuk: Bacalah teks observasi satwa langka berikut dengan cermat dan temukan ide pokok tiap paragraf.',
+          materiId: 'teks_info_hayati',
+          judulBacaan: 'Pelestarian Satwa Langka Nusantara',
+          passageTitle: 'Menjaga Komodo dan Orangutan Nusantara',
+          paragraphs: [
+            'Indonesia merupakan salah satu negara dengan keanekaragaman hayati terkaya di dunia. Berbagai satwa endemik hanya hidup secara alami di kepulauan Nusantara, seperti komodo di Nusa Tenggara Timur dan orangutan di Kalimantan serta Sumatra.',
+            'Komodo adalah kadal terbesar di dunia yang panjang tubuhnya dapat mencapai 3 meter dengan berat lebih dari 70 kilogram. Sementara itu, orangutan merupakan primata cerdas yang berperan penting menyebarkan biji buah-buahan di hutan hujan tropis.',
+            'Saat ini populasi kedua satwa tersebut terancam akibat kerusakan habitat dan perburuan liar. Pemerintah bersama masyarakat menjaga kelestarian mereka melalui taman nasional, reboisasi hutan, serta edukasi kepada generasi muda.'
+          ],
+          tip: 'Temukan ukuran tubuh komodo, peran orangutan bagi hutan, dan cara pelestariannya.',
+          q1Label: '1. Apa ide pokok yang disampaikan pada paragraf ketiga bacaan?',
+          q1Placeholder: 'Tuliskan ancaman dan upaya pelestarian satwa...',
+          q2Label: '2. Sebutkan data ukuran panjang dan berat komodo yang terdapat dalam teks!',
+          q2Placeholder: 'Tuliskan panjang (meter) dan berat (kilogram)...',
+          q3Label: '3. Mengapa orangutan disebut berperan penting bagi kelestarian hutan hujan tropis?',
+          q3Placeholder: 'Jelaskan manfaat orangutan bagi hutan...'
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const rawId = (params.get('id') || 'lkpd-01').toLowerCase();
+      const lkpdId = LKPD_CATALOG[rawId] ? rawId : 'lkpd-01';
+      const item = LKPD_CATALOG[lkpdId];
+
+      document.getElementById('lkpdBreadcrumbTitle').textContent = item.breadcrumb;
+      document.getElementById('lkpdMainTitle').textContent = item.title;
+      document.getElementById('lkpdSubtitle').textContent = item.subtitle;
+
+      const badgeEl = document.getElementById('lkpdTypeBadge');
+      if (badgeEl) {
+        if (item.isKelompok) {
+          badgeEl.className = 'badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 fw-bold mb-2';
+          badgeEl.innerHTML = '<i class="bi bi-people-fill me-1"></i> Lembar Kerja Kelompok';
+        } else {
+          badgeEl.className = 'badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-bold mb-2';
+          badgeEl.innerHTML = '<i class="bi bi-person-fill me-1"></i> Lembar Kerja Mandiri';
+        }
+      }
+
+      document.getElementById('hiddenLkpdId').value = lkpdId;
+      document.getElementById('hiddenMateriId').value = item.materiId;
+      document.getElementById('hiddenJudulBacaan').value = item.judulBacaan;
+      document.getElementById('lkpdPassageTitle').textContent = item.passageTitle;
+
+      const passageBody = document.getElementById('lkpdPassageBody');
+      if (passageBody) {
+        passageBody.innerHTML = '';
+        item.paragraphs.forEach((pText, idx) => {
+          const p = document.createElement('p');
+          p.className = idx === item.paragraphs.length - 1 ? 'small text-secondary mb-0' : 'small text-secondary';
+          p.textContent = pText;
+          passageBody.appendChild(p);
+        });
+      }
+
+      const tipEl = document.getElementById('lkpdPassageTip');
+      if (tipEl) {
+        tipEl.innerHTML = '<i class="bi bi-lightbulb-fill text-warning me-1"></i> <strong>Tugasmu:</strong> ';
+        tipEl.appendChild(document.createTextNode(item.tip));
+      }
+
+      const anggotaWrap = document.getElementById('anggotaKelompokWrapper');
+      const labelNama = document.getElementById('labelNamaSiswaLkpd');
+      const namaInput = document.getElementById('nama_kelompok');
+      const kelasInput = document.getElementById('kelas_siswa');
+      if (!item.isKelompok && anggotaWrap) {
+        anggotaWrap.classList.add('d-none');
+      }
+      if (labelNama) {
+        labelNama.textContent = item.isKelompok ? 'Nama Kelompok / Siswa:' : 'Nama Lengkap Siswa:';
+      }
+
+      const demoProfile = window.SIBACA?.getDemoProfile?.();
+      if (demoProfile) {
+        if (namaInput && !namaInput.value) {
+          namaInput.value = item.isKelompok ? `Kelompok ${demoProfile.nama}` : demoProfile.nama;
+        }
+        if (kelasInput && !kelasInput.value) {
+          kelasInput.value = demoProfile.kelas || 'Kelas 5 SD';
+        }
+      }
+
+      document.getElementById('labelLkpdQ1').textContent = item.q1Label;
+      document.getElementById('gagasan_utama_lkpd').placeholder = item.q1Placeholder;
+      document.getElementById('labelLkpdQ2').textContent = item.q2Label;
+      document.getElementById('informasi_penting_lkpd').placeholder = item.q2Placeholder;
+      document.getElementById('labelLkpdQ3').textContent = item.q3Label;
+      document.getElementById('jawaban_lkpd').placeholder = item.q3Placeholder;
+
+      const form = document.getElementById('formDetailLkpd');
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.classList.add('was-validated');
+          window.SIBACA?.showSibacaToast('Isi Semua Bagian', 'Mohon lengkapi identitas dan seluruh pertanyaan E-LKPD terlebih dahulu.', 'warning');
+          return;
+        }
+
+        try {
+          const rawSub = localStorage.getItem('sibaca_lkpd_submissions');
+          const submissions = rawSub ? JSON.parse(rawSub) : {};
+          submissions[lkpdId] = {
+            lkpdId: lkpdId,
+            title: item.title,
+            nama_siswa: namaInput?.value.trim() || '',
+            kelas: kelasInput?.value.trim() || '',
+            submittedAt: new Date().toISOString()
+          };
+          localStorage.setItem('sibaca_lkpd_submissions', JSON.stringify(submissions));
+
+          const rawCrud = localStorage.getItem('sibaca_crud_elkpd');
+          if (rawCrud) {
+            const crudList = JSON.parse(rawCrud);
+            if (Array.isArray(crudList)) {
+              const updated = crudList.map(row => {
+                if (Number(row.id) === item.crudId || String(row.judul_lkpd || '').startsWith(`LKPD ${item.crudId}`)) {
+                  return {
+                    ...row,
+                    status_pengerjaan: 'Terkumpul (Menunggu Review)',
+                    tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+                  };
+                }
+                return row;
+              });
+              localStorage.setItem('sibaca_crud_elkpd', JSON.stringify(updated));
+            }
+          }
+        } catch (err) { /* ignore storage errors */ }
+
+        const btnSubmit = document.getElementById('btnSubmitLkpd');
+        if (btnSubmit) {
+          btnSubmit.disabled = true;
+          btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+        }
+
+        window.SIBACA?.playSuccessChime?.();
+        window.SIBACA?.showSibacaToast('E-LKPD Terkumpul!', `Lembar kerja "${item.title}" berhasil disimpan.`, 'success');
+
+        setTimeout(() => {
+          window.location.href = form.getAttribute('data-redirect') || 'latihan.html';
+        }, 1000);
+      });
+    })();
+  </script>
 </body>
 </html>

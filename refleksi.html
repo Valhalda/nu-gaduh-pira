@@ -11,7 +11,7 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Custom SIBACA CSS -->
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
   <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
     <div class="container">
       <a class="navbar-brand navbar-brand-sibaca" href="index.html">
-        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+        <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
       </a>
 
       <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
@@ -55,10 +55,10 @@
         </ul>
 
         <div class="d-flex align-items-center gap-3">
-          <div class="user-profile-badge">
-            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+          <a href="dashboard.html" class="user-profile-badge text-decoration-none" title="Buka Dashboard Siswa">
+            <img src="assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
             <span>Halo, Siswa</span>
-          </div>
+          </a>
         </div>
       </div>
     </div>
@@ -99,17 +99,17 @@
       <!-- Reflection Form -->
       <div class="row justify-content-center">
         <div class="col-lg-9">
-          <form id="formRefleksi" action="#" method="post" data-sibaca-form data-redirect="index.html" class="sibaca-card p-4 p-md-5">
+          <form id="formRefleksi" action="#" method="post" data-redirect="index.html" novalidate class="sibaca-card p-4 p-md-5">
             <!-- Stable name attributes for future PHP POST integration -->
             
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label for="username_refleksi" class="form-label-sibaca">Nama Siswa:</label>
-                <input type="text" class="form-control form-control-sibaca" id="username_refleksi" name="username" value="Ahmad Rizky Pratama" required>
+                <input type="text" class="form-control form-control-sibaca" id="username_refleksi" name="username" data-sibaca-prefill="nama" placeholder="Masukkan nama lengkapmu..." required>
               </div>
               <div class="col-md-6">
                 <label for="kelas_refleksi" class="form-label-sibaca">Kelas:</label>
-                <input type="text" class="form-control form-control-sibaca" id="kelas_refleksi" name="kelas" value="Kelas V-A" required>
+                <input type="text" class="form-control form-control-sibaca" id="kelas_refleksi" name="kelas" data-sibaca-prefill="kelas" placeholder="Contoh: Kelas 5 SD" required>
               </div>
             </div>
 
@@ -184,9 +184,16 @@
               <textarea class="form-control form-control-sibaca" id="pesan_siswa" name="pesan_siswa" rows="3" placeholder="Tuliskan saran atau pesanmu dengan sopan..."></textarea>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+            <div class="mascot-tip-pill mb-4">
+              <img src="assets/images/mascot.jpg" alt="Maskot SIBACA">
+              <div>
+                <strong>Jawabanmu jujur dan hebat!</strong> Guru senang membaca cerita belajarmu hari ini.
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
               <a href="index.html" class="btn btn-outline-secondary rounded-pill px-4">Batal</a>
-              <button type="submit" class="btn btn-sibaca-yellow px-5 py-2">
+              <button type="submit" id="btnSubmitRefleksi" class="btn btn-sibaca-yellow px-5 py-2">
                 <span>Kirim Refleksi Saya</span>
                 <i class="bi bi-send-fill ms-2"></i>
               </button>
@@ -201,13 +208,70 @@
   <!-- Shared Footer -->
   <footer class="footer-sibaca" role="contentinfo">
     <div class="container text-center small text-muted">
-      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Baca, Pahami, Temukan!
     </div>
   </footer>
 
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('formRefleksi');
+      const selectKendala = document.getElementById('kesulitan_belajar');
+
+      const FEELING_MAP = {
+        sangat_paham: { emoji: '😃', label: 'Sangat Paham' },
+        cukup_paham: { emoji: '🙂', label: 'Cukup Paham' },
+        kurang_paham: { emoji: '🤔', label: 'Perlu Bimbingan' }
+      };
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.classList.add('was-validated');
+          window.SIBACA?.showSibacaToast('Lengkapi Refleksi', 'Harap isi nama, kelas, kendala belajar, dan pengalaman belajarmu terlebih dahulu.', 'warning');
+          return;
+        }
+
+        const levelVal = document.querySelector('input[name="tingkat_pemahaman"]:checked')?.value || 'sangat_paham';
+        const feeling = FEELING_MAP[levelVal] || FEELING_MAP.sangat_paham;
+        const kendalaLabel = selectKendala?.selectedOptions?.[0]?.textContent?.trim() || selectKendala?.value || '-';
+        const pengalaman = document.getElementById('pengalaman_belajar')?.value.trim() || '';
+        const pesan = document.getElementById('pesan_siswa')?.value.trim() || 'Terus berlatih membaca teks informasi dengan SQ3R.';
+
+        try {
+          const raw = localStorage.getItem('sibaca_crud_refleksi');
+          const list = raw ? JSON.parse(raw) : [];
+          const arr = Array.isArray(list) ? list : [];
+          arr.unshift({
+            id: Date.now(),
+            topik_refleksi: 'Refleksi Pembelajaran Teks Informasi & SQ3R',
+            emotikon_perasaan: feeling.emoji,
+            tingkat_pemahaman: feeling.label,
+            hal_dipahami: pengalaman,
+            kendala_dihadapi: kendalaLabel,
+            rencana_perbaikan: pesan,
+            tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+          });
+          localStorage.setItem('sibaca_crud_refleksi', JSON.stringify(arr));
+        } catch (err) { /* ignore storage errors */ }
+
+        const btn = document.getElementById('btnSubmitRefleksi');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan Refleksi...';
+        }
+
+        window.SIBACA?.playSuccessChime?.();
+        window.SIBACA?.showSibacaToast('Refleksi Tersimpan!', 'Terima kasih sudah berbagi cerita belajarmu hari ini.', 'success');
+
+        setTimeout(() => {
+          window.location.href = form.getAttribute('data-redirect') || 'index.html';
+        }, 1000);
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -11,7 +11,7 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Custom SIBACA CSS -->
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="d-flex flex-column min-vh-100 justify-content-between">
 
@@ -19,7 +19,7 @@
   <header class="py-3 bg-white border-bottom shadow-sm">
     <div class="container d-flex justify-content-between align-items-center">
       <a href="index.html" class="d-inline-flex align-items-center">
-        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+        <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
       </a>
       <a href="index.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
         <i class="bi bi-house me-1"></i> Ke Beranda
@@ -39,7 +39,7 @@
               <div class="col-md-5 p-4 p-lg-5 text-white d-flex flex-column justify-content-between text-center" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
                 <div>
                   <div class="mb-3">
-                    <img src="/assets/images/mascot.jpg" alt="Mascot Siswa SIBACA" class="rounded-circle border border-3 border-white shadow-sm" width="90" height="90">
+                    <img src="assets/images/mascot.jpg" alt="Mascot Siswa SIBACA" class="rounded-circle border border-3 border-white shadow-sm" width="90" height="90">
                   </div>
                   <h1 class="h4 fw-bold text-white mb-2">Selamat Datang di SIBACA!</h1>
                   <p class="small text-white-50 mb-0">
@@ -49,8 +49,8 @@
 
                 <div class="p-3 bg-white bg-opacity-10 rounded-4 text-start mt-4">
                   <div class="small fw-bold text-warning mb-1"><i class="bi bi-stars me-1"></i> Akun Coba Cepat:</div>
-                  <p class="small text-white mb-2" style="font-size: 0.8rem;">Klik untuk mengisi otomatis data siswa percontohan:</p>
-                  <button type="button" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold text-dark" onclick="fillDemoStudent()">
+                  <p class="small text-white mb-2" style="font-size: 0.8rem;">Klik untuk mengisi otomatis data siswa percontohan (simulasi):</p>
+                  <button type="button" id="btnFillDemoStudent" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold text-dark">
                     Gunakan Akun Siswa Demo
                   </button>
                 </div>
@@ -58,13 +58,19 @@
 
               <!-- Right Form Panel -->
               <div class="col-md-7 p-4 p-lg-5 bg-white">
-                <div class="mb-4">
+                <div class="mb-3">
                   <h2 class="h4 fw-bold text-navy mb-1">Masuk ke Ruang Belajar</h2>
-                  <p class="text-secondary small mb-0">Silakan masukkan NISN atau nama pengguna terdaftar.</p>
+                  <p class="text-secondary small mb-0">Silakan pilih peran dan masukkan NISN atau nama pengguna simulasi.</p>
+                </div>
+
+                <!-- Frontend Simulation Notice -->
+                <div class="alert alert-info border-0 bg-info-subtle text-info-emphasis rounded-4 py-2 px-3 small mb-3" role="status">
+                  <i class="bi bi-info-circle-fill me-1"></i>
+                  <strong>Mode Simulasi Belajar:</strong> Pilih peranmu lalu masuk dengan akun coba. Data belajar hanya disimpan sementara di perangkat ini.
                 </div>
 
                 <!-- Form Login -->
-                <form id="formLogin" action="#" method="post" data-sibaca-form data-redirect="dashboard.html">
+                <form id="formLogin" action="#" method="post" novalidate>
                   
                   <!-- Role Selector (Siswa / Guru) -->
                   <div class="btn-group w-100 mb-3" role="group" aria-label="Pilih Peran Akun">
@@ -94,7 +100,7 @@
                   <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                       <label for="password" class="form-label-sibaca small mb-0">Kata Sandi:</label>
-                      <a href="javascript:void(0)" class="small text-muted" onclick="window.SIBACA?.showSibacaToast('Bantuan Sandi', 'Untuk siswa, kata sandi bawaan dapat ditanyakan langsung kepada bapak/ibu guru kelas.', 'info')">Lupa Sandi?</a>
+                      <button type="button" id="btnForgotPassword" class="btn btn-link p-0 small text-muted text-decoration-none">Lupa Sandi?</button>
                     </div>
                     <div class="input-group">
                       <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
@@ -137,29 +143,132 @@
   <!-- Simple Footer -->
   <footer class="py-3 bg-white border-top text-center small text-muted">
     <div class="container">
-      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Architecture Ready for PHP & MySQL.
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman.
     </div>
   </footer>
 
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
   <script>
-    function fillDemoStudent() {
-      document.getElementById('username').value = '0098472311';
-      document.getElementById('password').value = 'siswa123';
-      document.getElementById('roleSiswa').checked = true;
-      window.SIBACA?.showSibacaToast('Data Terisi', 'Akun demo siswa siap digunakan untuk masuk!', 'info');
-    }
+    (function () {
+      const formLogin = document.getElementById('formLogin');
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+      const btnFillDemo = document.getElementById('btnFillDemoStudent');
+      const btnForgot = document.getElementById('btnForgotPassword');
+      let phpCsrfToken = null;
+      let phpAuthLoginUrl = 'actions/auth_login.php';
 
-    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-    const passwordInput = document.getElementById('password');
-    togglePasswordBtn.addEventListener('click', () => {
-      const isPass = passwordInput.getAttribute('type') === 'password';
-      passwordInput.setAttribute('type', isPass ? 'text' : 'password');
-      togglePasswordBtn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
-    });
+      // Cek apakah aplikasi berjalan di server Apache PHP Native (/SIBACA/)
+      fetch('api/auth_status.php', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (data && data.ok && data.csrf_token) {
+            phpCsrfToken = data.csrf_token;
+            if (data.urls && data.urls.auth_login) {
+              phpAuthLoginUrl = data.urls.auth_login;
+            }
+            if (data.authenticated && data.urls && data.urls.home) {
+              window.location.href = data.urls.home;
+            }
+          }
+        })
+        .catch(() => {
+          // Mode preview statis tanpa PHP
+        });
+
+      function fillDemoStudent() {
+        usernameInput.value = '0098472311';
+        const roleSiswa = document.getElementById('roleSiswa');
+        if (roleSiswa) roleSiswa.checked = true;
+        passwordInput.focus();
+        window.SIBACA?.showSibacaToast('NISN Contoh Terisi', 'Masukkan kata sandi akun siswa demo lokal untuk masuk.', 'info');
+      }
+      window.fillDemoStudent = fillDemoStudent;
+      btnFillDemo?.addEventListener('click', fillDemoStudent);
+
+      btnForgot?.addEventListener('click', () => {
+        window.SIBACA?.showSibacaToast('Bantuan Sandi', 'Hubungi guru wali kelas atau administrator sekolah untuk mengatur ulang kata sandi.', 'info');
+      });
+
+      togglePasswordBtn?.addEventListener('click', () => {
+        const isPass = passwordInput.getAttribute('type') === 'password';
+        passwordInput.setAttribute('type', isPass ? 'text' : 'password');
+        togglePasswordBtn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+
+      formLogin?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+        const roleEl = document.querySelector('input[name="role_user"]:checked');
+        const role = roleEl ? roleEl.value : 'siswa';
+
+        if (!username || !password) {
+          formLogin.classList.add('was-validated');
+          window.SIBACA?.showSibacaToast('Data Belum Lengkap', 'Harap isi NISN/Nama Pengguna dan Kata Sandi terlebih dahulu.', 'warning');
+          return;
+        }
+
+        // Jika berjalan di PHP Native XAMPP, proses autentikasi lewat server PHP + PDO
+        if (phpCsrfToken) {
+          const btnSubmit = document.getElementById('btnSubmitLogin');
+          if (btnSubmit) {
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Memverifikasi Akun...';
+          }
+          try {
+            const body = new URLSearchParams();
+            body.set('csrf_token', phpCsrfToken);
+            body.set('username', username);
+            body.set('password', password);
+            body.set('role_user', role);
+
+            const resp = await fetch(phpAuthLoginUrl, {
+              method: 'POST',
+              headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+              },
+              credentials: 'same-origin',
+              body: body.toString()
+            });
+            const data = await resp.json();
+            if (resp.ok && data.ok) {
+              if (data.user) {
+                window.SIBACA?.setDemoProfile?.({
+                  username: data.user.username,
+                  nama: data.user.nama_lengkap,
+                  role: data.user.role
+                });
+              }
+              window.SIBACA?.playSuccessChime?.();
+              window.SIBACA?.showSibacaToast('Masuk Berhasil', data.message || 'Mengalihkan ke ruang belajar...', 'success');
+              setTimeout(() => {
+                window.location.href = data.redirect_url || 'dashboard.php';
+              }, 600);
+              return;
+            }
+            window.SIBACA?.showSibacaToast('Gagal Masuk', data.message || 'Periksa kembali username dan kata sandi.', 'warning');
+          } catch (err) {
+            window.SIBACA?.showSibacaToast('Gangguan Koneksi', 'Tidak dapat menghubungi server autentikasi PHP.', 'warning');
+          } finally {
+            if (btnSubmit) {
+              btnSubmit.disabled = false;
+              btnSubmit.innerHTML = '<span>Masuk Sekarang</span><i class="bi bi-arrow-right-short fs-4"></i>';
+            }
+          }
+          return;
+        }
+
+        // Fallback pratinjau statis (tanpa server PHP)
+        window.SIBACA?.showSibacaToast('Gunakan Server XAMPP PHP', 'Autentikasi database aktif saat dibuka melalui http://localhost/SIBACA/login.php.', 'info');
+      });
+    })();
   </script>
 </body>
 </html>

@@ -18,6 +18,17 @@
 (function () {
   'use strict';
 
+  function esc(val) {
+    if (window.SIBACA?.escapeHtml) return window.SIBACA.escapeHtml(val);
+    if (val === null || val === undefined) return '';
+    return String(val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   // ==========================================
   // SEED DATA DEFAULT UNTUK CRUD
   // ==========================================
@@ -26,8 +37,8 @@
       id: 1,
       judul: "Apa Itu Teks Informasi?",
       kategori: "Definisi & Konsep",
-      deskripsi: "Mengenal teks yang memuat fakta nyata, tujuan edukatif, dan perbedaan dengan teks fiksi khayalan.",
-      isi_materi: "Teks informasi adalah teks yang ditulis berdasarkan data, fakta empiris, dan peristiwa nyata yang benar-benar terjadi. Tujuannya adalah memberikan wawasan, pengetahuan baru, dan pemahaman ilmiah kepada pembaca tanpa adanya rekayasa fiktif.",
+      deskripsi: "Mengenal teks yang berisi fakta nyata dan membedakannya dengan cerita khayalan.",
+      isi_materi: "Teks informasi adalah teks yang ditulis berdasarkan fakta nyata, data yang benar, dan kejadian sebenarnya. Tujuannya adalah menambah wawasan dan pengetahuan baru bagi pembaca.",
       estimasi_baca: "8 Menit",
       badge_color: "blue"
     },
@@ -35,26 +46,26 @@
       id: 2,
       judul: "Struktur Teks Informasi: Mengapa Kita Harus Menghemat Air?",
       kategori: "Struktur Teks",
-      deskripsi: "Membedah pernyataan umum, deretan penjelas kausalitas (sebab-akibat), dan interpretasi kesimpulan.",
-      isi_materi: "Struktur teks informasi terdiri atas: 1) Pernyataan Umum (Pembuka topik pentingnya air), 2) Deretan Penjelas (Sebab kelangkaan air dan akibat pemborosan), dan 3) Interpretasi/Penutup (Ajakan nyata menghemat air di rumah dan sekolah).",
+      deskripsi: "Mengenal bagian pembuka, penjelasan sebab-akibat, dan kesimpulan teks hemat air.",
+      isi_materi: "Struktur teks informasi terdiri atas: 1) Pembuka (Pernyataan Umum tentang pentingnya air), 2) Bagian Isi (Penjelasan sebab kelangkaan air dan akibat pemborosan), dan 3) Penutup (Kesimpulan dan ajakan hemat air di rumah serta sekolah).",
       estimasi_baca: "10 Menit",
       badge_color: "green"
     },
     {
       id: 3,
-      judul: "Ciri-Ciri Kebahasaan Teks Informasi",
+      judul: "Ciri-Ciri Bahasa Teks Informasi",
       kategori: "Kaidah Bahasa",
-      deskripsi: "Mengidentifikasi kata denotatif, konjungsi kausalitas, istilah teknis sains, dan kalimat deklaratif fakta.",
-      isi_materi: "Ciri bahasa teks informasi mencakup: penggunaan makna lugas (denotasi), kata hubung sebab-akibat (karena, sehingga, oleh sebab itu), istilah sains lingkungan (presipitasi, evaporasi, konservasi), dan verba aksi terukur.",
+      deskripsi: "Mengenali kata arti sebenarnya (denotatif), kata hubung sebab-akibat, istilah ilmu, dan kalimat berita.",
+      isi_materi: "Ciri bahasa teks informasi mencakup: kata dengan arti sebenarnya, kata hubung sebab-akibat (karena, sehingga, oleh karena itu), istilah pengetahuan (konservasi, penguapan, hujan), dan kalimat pemberitahuan yang jelas.",
       estimasi_baca: "12 Menit",
       badge_color: "purple"
     },
     {
       id: 4,
-      judul: "Contoh & Analisis Teks Konservasi Alam",
+      judul: "Contoh & Analisis Teks Pelestarian Alam",
       kategori: "Analisis Kasus",
-      deskripsi: "Membaca teks informasi faktual tentang reboisasi hutan sekolah dan menganalisis gagasan utamanya.",
-      isi_materi: "Studi kasus reboisasi taman sekolah membuktikan bahwa penanaman pohon peneduh mampu menurunkan suhu lingkungan hingga 2 derajat Celsius dan menyerap air hujan secara optimal ke dalam tanah.",
+      deskripsi: "Membaca teks nyata tentang menanam pohon di sekolah dan menemukan ide pokoknya.",
+      isi_materi: "Kegiatan menanam pohon peneduh di taman sekolah membantu udara menjadi lebih sejuk serta membantu tanah menyerap air hujan dengan lebih baik.",
       estimasi_baca: "15 Menit",
       badge_color: "orange"
     }
@@ -98,10 +109,10 @@
     },
     {
       id: 2,
-      judul_lkpd: "LKPD 02: Membedakan Fakta dan Opini di Lingkungan Sekolah",
-      topik: "Literasi Kritis",
-      tujuan: "Siswa dapat membedakan kalimat fakta terverifikasi dan kalimat opini subjektif.",
-      instruksi: "Tentukan 5 pernyataan pada poster kantin dan mading sekolah apakah termasuk fakta atau opini.",
+      judul_lkpd: "LKPD 02: Membedakan Fakta dan Opini di Sekolah",
+      topik: "Membaca Teliti",
+      tujuan: "Siswa dapat membedakan kalimat fakta nyata dan kalimat pendapat pribadi.",
+      instruksi: "Tentukan 5 kalimat pada poster kantin dan mading sekolah apakah termasuk fakta nyata atau pendapat.",
       skor_maks: 100,
       status_pengerjaan: "Terkumpul (Menunggu Review)",
       tanggal: "14 Okt 2026"
@@ -201,51 +212,16 @@
   ];
 
   const INITIAL_GAME = [
-    {
-      id: 1,
-      levelNumber: 1,
-      title: "Benda yang Hilang",
-      location: "Ruang Kelas",
-      difficulty: "Mudah",
-      rewardXP: 100,
-      status: "completed"
-    },
-    {
-      id: 2,
-      levelNumber: 2,
-      title: "Buku Misterius",
-      location: "Perpustakaan",
-      difficulty: "Mudah",
-      rewardXP: 120,
-      status: "completed"
-    },
-    {
-      id: 3,
-      levelNumber: 3,
-      title: "Petunjuk Arah",
-      location: "Koridor Mading",
-      difficulty: "Sedang",
-      rewardXP: 140,
-      status: "completed"
-    },
-    {
-      id: 4,
-      levelNumber: 4,
-      title: "Rahasia Taman",
-      location: "Taman Botani Sekolah",
-      difficulty: "Sedang",
-      rewardXP: 160,
-      status: "available"
-    },
-    {
-      id: 5,
-      levelNumber: 5,
-      title: "Pesan Rahasia Kantin",
-      location: "Kantin Sehat",
-      difficulty: "Sedang",
-      rewardXP: 180,
-      status: "locked"
-    }
+    { id: 1, levelNumber: 1, title: "Benda yang Hilang", location: "Ruang Kelas", difficulty: "Mudah", rewardXP: 100, status: "available" },
+    { id: 2, levelNumber: 2, title: "Buku Misterius", location: "Perpustakaan", difficulty: "Mudah", rewardXP: 120, status: "locked" },
+    { id: 3, levelNumber: 3, title: "Petunjuk Arah", location: "Koridor Mading", difficulty: "Sedang", rewardXP: 140, status: "locked" },
+    { id: 4, levelNumber: 4, title: "Rahasia Taman", location: "Taman Sekolah", difficulty: "Sedang", rewardXP: 160, status: "locked" },
+    { id: 5, levelNumber: 5, title: "Pesan Rahasia Kantin", location: "Kantin Sekolah", difficulty: "Sedang", rewardXP: 180, status: "locked" },
+    { id: 6, levelNumber: 6, title: "Kasus Kotak P3K", location: "Ruang UKS", difficulty: "Menantang", rewardXP: 200, status: "locked" },
+    { id: 7, levelNumber: 7, title: "Jejak di Lapangan", location: "Lapangan Sekolah", difficulty: "Menantang", rewardXP: 220, status: "locked" },
+    { id: 8, levelNumber: 8, title: "Eksperimen Rahasia", location: "Laboratorium IPA", difficulty: "Tinggi", rewardXP: 250, status: "locked" },
+    { id: 9, levelNumber: 9, title: "Arsip yang Terlupakan", location: "Ruang Arsip Sejarah", difficulty: "Tinggi", rewardXP: 280, status: "locked" },
+    { id: 10, levelNumber: 10, title: "Misteri Besar SIBACA", location: "Puncak Literasi Sekolah", difficulty: "Master", rewardXP: 350, status: "locked" }
   ];
 
   const INITIAL_PRESTASI = [
@@ -282,7 +258,7 @@
     {
       id: 4,
       nama_lencana: "Sahabat Alam: Pengamat Teliti",
-      kategori: "Morfologi Botani",
+      kategori: "Pengamatan Tanaman",
       xp_reward: 160,
       icon: "bi-flower1",
       color: "#16a34a",
@@ -326,20 +302,26 @@
   ];
 
   let currentTipIndex = 0;
-  let activeDashboardView = 'overview'; // 'overview', 'materi', 'sq3r', 'elkpd', 'latihan', 'evaluasi', 'refleksi', 'game', 'prestasi', 'pengaturan'
+  let activeDashboardView = 'overview';
+  let activeTestLatihanItem = null;
 
-  // Item deletion tracker
+  // Item deletion / reset tracker
   let pendingDeleteAction = null;
 
+  let serverDashboardInFlight = null;
+
   document.addEventListener('DOMContentLoaded', () => {
-    initLocalStores();
+    if (!window.SIBACA_SERVER_DASHBOARD) {
+      initLocalStores();
+    }
     initViewRouter();
-    initDashboardData();
     initTipRotator();
     initQuickSearch();
     initSettingsModal();
     initNotificationSystem();
     initAllCrudModules();
+    initCrudDelegatedActions();
+    initTestLatihanModal();
   });
 
   // ==========================================
@@ -411,8 +393,17 @@
     const validViews = ['overview', 'materi', 'sq3r', 'elkpd', 'latihan', 'evaluasi', 'refleksi', 'game', 'prestasi', 'pengaturan'];
     if (!validViews.includes(viewName)) viewName = 'overview';
 
+    // Jika berada di dashboard.php (hanya memiliki viewSection_overview), arahkan ke dashboard.html#viewName untuk tab CRUD
+    const targetSection = document.getElementById(`viewSection_${viewName}`);
+    if (!targetSection && viewName !== 'overview') {
+      window.location.href = `dashboard.html#${viewName}`;
+      return;
+    }
+
     activeDashboardView = viewName;
-    window.location.hash = viewName === 'overview' ? '' : viewName;
+    if (viewName !== 'overview' || window.location.hash) {
+      window.location.hash = viewName === 'overview' ? '' : viewName;
+    }
 
     // Sembunyikan semua view section
     document.querySelectorAll('.dashboard-view-section').forEach(sec => {
@@ -420,7 +411,6 @@
     });
 
     // Aktifkan view yang dituju
-    const targetSection = document.getElementById(`viewSection_${viewName}`);
     if (targetSection) {
       targetSection.classList.add('active');
     }
@@ -454,7 +444,7 @@
 
     // Tutup mobile offcanvas jika sedang terbuka
     const offcanvasEl = document.getElementById('sidebarMobileOffcanvas');
-    if (offcanvasEl) {
+    if (offcanvasEl && typeof bootstrap !== 'undefined' && bootstrap.Offcanvas) {
       const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
       if (bsOffcanvas) bsOffcanvas.hide();
     }
@@ -467,6 +457,7 @@
 
   function refreshCurrentViewData(viewName) {
     switch (viewName) {
+      case 'overview': initDashboardData(); break;
       case 'materi': renderMateriList(); break;
       case 'sq3r': renderSq3rList(); break;
       case 'elkpd': renderElkpdList(); break;
@@ -479,44 +470,403 @@
   }
 
   // ==========================================
-  // SINKRONISASI DATA DOKUMEN & DEMO
+  // SINKRONISASI DATA DOKUMEN & DATABASE MYSQL
   // ==========================================
+  function safeHexColor(val, fallback = '#2563eb') {
+    return /^#[0-9a-fA-F]{3,8}$/.test(String(val || '').trim()) ? String(val).trim() : fallback;
+  }
+
+  function safeBiIcon(val, fallback = 'bi-award-fill') {
+    return /^bi-[a-z0-9-]+$/i.test(String(val || '').trim()) ? String(val).trim() : fallback;
+  }
+
+  function safeBgClasses(val, fallback = 'bg-info-subtle text-info-emphasis') {
+    return /^[a-z0-9\s-]+$/i.test(String(val || '').trim()) ? String(val).trim() : fallback;
+  }
+
+  function safeRelativeSibacaUrl(val, fallback = 'materi.html') {
+    const raw = String(val || '').trim();
+    if (/^(detail-materi|materi|sq3r|e-lkpd|latihan|evaluasi|hasil-evaluasi|refleksi|game)\.html(\?[a-z0-9_=&-]+)?$/i.test(raw)) {
+      return raw;
+    }
+    return fallback;
+  }
+
+  function formatQuestStatusLabel(status) {
+    switch (status) {
+      case 'in_progress': return 'Sedang Diselidiki';
+      case 'submitted': return 'Laporan Terkirim';
+      case 'completed': return 'Selesai';
+      case 'locked': return 'Terkunci';
+      default: return 'Tersedia';
+    }
+  }
+
+  function applyServerDashboardData(data) {
+    if (!data || typeof data !== 'object' || !data.user) return;
+
+    const u = data.user;
+    const qs = data.quest_summary || {};
+    const tq = qs.today_quest || null;
+    const cm = data.continue_material || null;
+    const mp = data.module_progress || {};
+    const badgesInfo = data.badges || { unlocked_count: 0, total_count: 0, items: [] };
+    const activities = Array.isArray(data.recent_activities) ? data.recent_activities : [];
+    const notifications = Array.isArray(data.notifications) ? data.notifications : [];
+
+    // 1. Identitas & Role
+    updateStudentNameDisplay(u.nama_lengkap || 'Siswa SIBACA');
+
+    const topbarRoleEl = document.getElementById('topbarStudentRoleLabel');
+    if (topbarRoleEl) {
+      const kelasText = u.kelas_nama ? `${u.kelas_nama} · ` : '';
+      topbarRoleEl.textContent = `${kelasText}${String(u.role || 'siswa').toUpperCase()}`;
+    }
+
+    if (u.preferensi_font && !localStorage.getItem('sibaca_font_pref')) {
+      applyFontSizePreference(u.preferensi_font);
+      const fontRadio = document.querySelector(`input[name="setting_font_size"][value="${u.preferensi_font}"]`);
+      if (fontRadio) fontRadio.checked = true;
+    }
+
+    // 2. Kartu Statistik (Server-Authoritative)
+    const xpTotal = Number(u.xp_total) || 0;
+    const xpWeek = Number(u.xp_this_week) || 0;
+    const streak = Number(u.streak_hari) || 0;
+    const completedQuests = Number(qs.completed_quests) || 0;
+    const totalQuests = Math.max(1, Number(qs.total_quests) || 10);
+    const completionPct = Number(qs.completion_pct) || 0;
+    const rankName = u.rank_name || 'Detektif Pemula';
+    const rankTier = Number(u.rank_tier) || 1;
+
+    const xpEl = document.getElementById('statTotalXP');
+    if (xpEl) xpEl.textContent = `${xpTotal} XP`;
+
+    const xpWeekEl = document.getElementById('statXpWeekNote');
+    if (xpWeekEl) xpWeekEl.innerHTML = `<i class="bi bi-arrow-up-short"></i>+${xpWeek} XP minggu ini`;
+
+    const rankEl = document.getElementById('statLevelDetektif');
+    if (rankEl) rankEl.textContent = rankName;
+
+    const rankNoteEl = document.getElementById('statRankNote');
+    if (rankNoteEl) rankNoteEl.innerHTML = `<i class="bi bi-award"></i>Tingkat ${rankTier} dari 5`;
+
+    const sidebarRank = document.getElementById('sidebarStudentRank');
+    if (sidebarRank) sidebarRank.textContent = rankName;
+
+    const mobileSidebarRank = document.getElementById('mobileSidebarStudentRank');
+    if (mobileSidebarRank) mobileSidebarRank.textContent = rankName;
+
+    const questsEl = document.getElementById('statMisiSelesai');
+    if (questsEl) questsEl.textContent = `${completedQuests} / ${totalQuests} Misi`;
+
+    const misiNoteEl = document.getElementById('statMisiNote');
+    if (misiNoteEl) misiNoteEl.innerHTML = `<i class="bi bi-geo-alt"></i>${completionPct}% Lokasi Sekolah`;
+
+    const streakEl = document.getElementById('statStreakBelajar');
+    if (streakEl) streakEl.textContent = `${streak} Hari`;
+
+    const streakNoteEl = document.getElementById('statStreakNote');
+    if (streakNoteEl) {
+      streakNoteEl.innerHTML = `<i class="bi bi-calendar-check"></i>${streak > 0 ? 'Konsisten membaca' : 'Mulai hari ini'}`;
+    }
+
+    // 3. Terakhir Dipelajari (Continue Material)
+    if (cm) {
+      const matUrl = safeRelativeSibacaUrl(cm.url, 'materi.html');
+      const matPct = Math.max(0, Math.min(100, Number(cm.persen_baca) || 0));
+
+      const catEl = document.getElementById('continueMateriCategory');
+      if (catEl) catEl.textContent = cm.kategori || 'Materi Literasi';
+
+      const titleEl = document.getElementById('continueMateriTitle');
+      if (titleEl) titleEl.textContent = cm.judul || 'Materi Teks Informasi';
+
+      const descEl = document.getElementById('continueMateriDesc');
+      if (descEl) descEl.textContent = cm.deskripsi || '';
+
+      const pctTextEl = document.getElementById('continueMateriPctText');
+      if (pctTextEl) pctTextEl.textContent = `${matPct}% Selesai`;
+
+      const fillEl = document.getElementById('continueMateriProgressFill');
+      if (fillEl) fillEl.style.width = `${matPct}%`;
+
+      const subNoteEl = document.getElementById('continueMateriSubNote');
+      if (subNoteEl) {
+        let noteText = `Topik #${Number(cm.urutan_topik) || 1} siap dipelajari`;
+        if (cm.status === 'selesai') {
+          noteText = 'Topik ini sudah selesai kamu pelajari';
+        } else if (cm.status === 'sedang_dibaca') {
+          noteText = 'Sedang dibaca · Lanjutkan sampai tuntas';
+        }
+        subNoteEl.innerHTML = `<i class="bi bi-journal-check me-1"></i>${esc(noteText)}`;
+      }
+
+      const linkEl = document.getElementById('continueMateriLink');
+      if (linkEl) linkEl.setAttribute('href', matUrl);
+
+      const heroContinueBtn = document.querySelector('#viewSection_overview .btn-hero-primary');
+      if (heroContinueBtn) heroContinueBtn.setAttribute('href', matUrl);
+    }
+
+    // 4. Misi Detektif Hari Ini
+    if (tq) {
+      const lvlNum = Number(tq.level_number) || 1;
+      const qStatusEl = document.getElementById('todayQuestStatusBadge');
+      if (qStatusEl) qStatusEl.textContent = formatQuestStatusLabel(tq.status);
+
+      const qTitleEl = document.getElementById('todayQuestTitle');
+      if (qTitleEl) qTitleEl.textContent = `Level ${lvlNum}: ${tq.title || 'Misi Detektif'}`;
+
+      const qDescEl = document.getElementById('todayQuestDesc');
+      if (qDescEl) qDescEl.textContent = tq.description || '';
+
+      const qLocEl = document.getElementById('todayQuestLocation');
+      if (qLocEl) qLocEl.textContent = tq.location || 'Sekolah';
+
+      const qDiffEl = document.getElementById('todayQuestDifficulty');
+      if (qDiffEl) qDiffEl.textContent = tq.difficulty || 'Mudah';
+
+      const qMinEl = document.getElementById('todayQuestMinutes');
+      if (qMinEl) qMinEl.textContent = `${Number(tq.estimated_minutes) || 10} Menit`;
+
+      const qXpEl = document.getElementById('todayQuestXP');
+      if (qXpEl) qXpEl.textContent = `+${Number(tq.reward_xp) || 100} XP`;
+
+      const qPinNumEl = document.getElementById('todayQuestPinNum');
+      if (qPinNumEl) qPinNumEl.textContent = String(lvlNum);
+
+      const qPinLabelEl = document.getElementById('todayQuestPinLabel');
+      if (qPinLabelEl) qPinLabelEl.textContent = `Pos Investigasi: ${tq.location || 'Sekolah'}`;
+    }
+
+    // 5. Progres Belajar 5 Modul
+    setProgressRow('Materi', mp.materi?.meta || '0 dari 4 topik', mp.materi?.pct || 0);
+    setProgressRow('Sq3r', mp.sq3r?.meta || 'Belum dikerjakan', mp.sq3r?.pct || 0);
+    setProgressRow('Elkpd', mp.elkpd?.meta || '0 dari 4 LKPD terkumpul', mp.elkpd?.pct || 0);
+    setProgressRow('Latihan', mp.latihan?.meta || 'Belum dikerjakan', mp.latihan?.pct || 0);
+    setProgressRow('Evaluasi', mp.evaluasi?.meta || 'Belum dikerjakan', mp.evaluasi?.pct || 0);
+
+    // 6. Prestasi & Lencana (Overview Card & Modal)
+    const badgeItems = Array.isArray(badgesInfo.items) ? badgesInfo.items : [];
+    const unlockedCount = Number(badgesInfo.unlocked_count) || 0;
+    const totalBadges = Number(badgesInfo.total_count) || badgeItems.length;
+
+    const overviewBadgesGrid = document.getElementById('overviewBadgesGrid');
+    if (overviewBadgesGrid && badgeItems.length > 0) {
+      const miniBadges = badgeItems.slice(0, 4);
+      const cardSubtitle = overviewBadgesGrid.closest('.dash-card')?.querySelector('.dash-card-subtitle');
+      if (cardSubtitle) {
+        cardSubtitle.textContent = `${unlockedCount} dari ${totalBadges} lencana terbuka`;
+      }
+
+      overviewBadgesGrid.innerHTML = miniBadges.map(b => {
+        const unlocked = Boolean(b.is_unlocked);
+        const bgColor = unlocked ? safeHexColor(b.warna_hex, '#2563eb') : '#cbd5e1';
+        const iconCls = unlocked ? safeBiIcon(b.icon_class, 'bi-award-fill') : 'bi-lock-fill';
+        return `
+          <div class="col-6">
+            <div class="badge-mini-card ${unlocked ? 'unlocked' : 'locked'}">
+              <div class="badge-mini-icon-disc" style="background-color: ${esc(bgColor)};">
+                <i class="bi ${esc(iconCls)}"></i>
+              </div>
+              <div class="badge-mini-title">${esc(b.nama_lencana)}</div>
+              <div class="badge-mini-desc">${esc(b.kategori)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const modalRankEl = document.getElementById('modalPrestasiRank');
+    const modalXpEl = document.getElementById('modalPrestasiXP');
+    const modalBadgesCountEl = document.getElementById('modalPrestasiBadgesCount');
+    const modalMisiCountEl = document.getElementById('modalPrestasiMisiCount');
+    const modalBadgesListEl = document.getElementById('modalPrestasiBadgesList');
+
+    if (modalRankEl) modalRankEl.textContent = `Pangkat Siswa: ${rankName}`;
+    if (modalXpEl) modalXpEl.textContent = `Total: ${xpTotal} XP`;
+    if (modalBadgesCountEl) modalBadgesCountEl.textContent = `${unlockedCount} Lencana Terverifikasi`;
+    if (modalMisiCountEl) modalMisiCountEl.textContent = `${completedQuests} Misi Selesai`;
+
+    if (modalBadgesListEl) {
+      if (badgeItems.length === 0) {
+        modalBadgesListEl.innerHTML = `<div class="col-12"><div class="p-3 bg-light rounded-3 border text-center small text-muted">Belum ada data lencana tersedia.</div></div>`;
+      } else {
+        modalBadgesListEl.innerHTML = badgeItems.map(item => {
+          const unlocked = Boolean(item.is_unlocked);
+          const bgColor = unlocked ? safeHexColor(item.warna_hex, '#2563eb') : '#94a3b8';
+          const iconCls = unlocked ? safeBiIcon(item.icon_class, 'bi-award-fill') : 'bi-lock-fill';
+          const badgeChip = unlocked
+            ? `<span class="badge bg-success-subtle text-success border border-success mt-1" style="font-size: 0.65rem;">+${Number(item.xp_bonus) || 0} XP Terbuka${item.earned_at ? ` · ${esc(item.earned_at)}` : ''}</span>`
+            : `<span class="badge bg-light text-muted border mt-1" style="font-size: 0.65rem;">Terkunci · +${Number(item.xp_bonus) || 0} XP</span>`;
+          return `
+            <div class="col-md-6">
+              <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3 ${unlocked ? '' : 'opacity-75'}">
+                <div class="stat-icon-disc flex-shrink-0" style="background: ${esc(bgColor)}; color: #fff; width: 44px; height: 44px; font-size: 1.2rem;"><i class="bi ${esc(iconCls)}"></i></div>
+                <div>
+                  <div class="fw-bold text-navy small">${esc(item.nama_lencana)}</div>
+                  <div class="text-muted" style="font-size: 0.75rem;">${esc(item.kategori)}</div>
+                  ${badgeChip}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 7. Aktivitas Terakhir (riwayat nyata dari MySQL)
+    const timelineEl = document.getElementById('overviewTimelineList');
+    if (timelineEl) {
+      const allowedDots = new Set(['success', 'reward', 'purple', 'info', 'primary']);
+      if (activities.length === 0) {
+        timelineEl.innerHTML = `
+          <div class="p-3 bg-light rounded-4 border text-center small text-muted">
+            Belum ada aktivitas belajar tercatat untuk akun ini. Yuk mulai baca Materi atau pecahkan Misi Level 1!
+          </div>
+        `;
+      } else {
+        timelineEl.innerHTML = activities.map(act => {
+          const dotType = allowedDots.has(act.dot_type) ? act.dot_type : '';
+          return `
+            <div class="timeline-item">
+              <div class="timeline-dot ${esc(dotType)}"></div>
+              <div class="timeline-text">${esc(act.text)}</div>
+              <div class="timeline-time">${esc(act.relative_time)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 8. Notifikasi Belajar dari Server
+    const notifBadgeEl = document.getElementById('topbarNotifBadge');
+    if (notifBadgeEl) {
+      notifBadgeEl.classList.toggle('d-none', notifications.length === 0);
+    }
+
+    const notifListEl = document.getElementById('modalNotifList');
+    if (notifListEl) {
+      if (notifications.length === 0) {
+        notifListEl.innerHTML = `<div class="text-center small text-muted py-3">Belum ada pemberitahuan baru saat ini.</div>`;
+      } else {
+        notifListEl.innerHTML = notifications.map(n => {
+          const iconCls = safeBiIcon(n.icon, 'bi-bell-fill');
+          const bgCls = safeBgClasses(n.bg_class, 'bg-info-subtle text-info-emphasis');
+          return `
+            <div class="list-group-item px-0 py-3 border-bottom notif-list-item unread">
+              <div class="d-flex align-items-start gap-3">
+                <div class="p-2 ${esc(bgCls)} rounded-circle fs-5 flex-shrink-0"><i class="bi ${esc(iconCls)}"></i></div>
+                <div>
+                  <div class="fw-bold text-navy small">${esc(n.title)}</div>
+                  <div class="small text-secondary">${esc(n.message)}</div>
+                  <div class="small text-muted mt-1" style="font-size: 0.72rem;">${esc(n.time_label)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  }
+
+  function fetchServerDashboardStats() {
+    if (serverDashboardInFlight) return serverDashboardInFlight;
+
+    serverDashboardInFlight = fetch('api/student_dashboard.php', {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' }
+    })
+      .then(async (res) => {
+        if (res.status === 401) {
+          window.location.href = 'login.php';
+          return null;
+        }
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          throw new Error(`HTTP_${res.status}`);
+        }
+        const payload = await res.json();
+        if (!payload || !payload.ok || !payload.data) {
+          throw new Error('INVALID_DASHBOARD_PAYLOAD');
+        }
+        window.SIBACA_SERVER_DASHBOARD = payload.data;
+        applyServerDashboardData(payload.data);
+        return payload.data;
+      })
+      .catch((err) => {
+        // Fallback hanya untuk mode static preview (tanpa backend PHP/MySQL)
+        if (!window.SIBACA_SERVER_DASHBOARD) {
+          initLocalFallbackDashboardData();
+        } else {
+          console.warn('Gagal menyegarkan statistik dari server:', err);
+        }
+        return null;
+      })
+      .finally(() => {
+        serverDashboardInFlight = null;
+      });
+
+    return serverDashboardInFlight;
+  }
+
   function initDashboardData() {
-    let totalXP = 380;
-    let completedQuests = 4;
-    let rankName = 'Detektif Penyelidik';
+    if (window.SIBACA_SERVER_DASHBOARD && window.SIBACA_SERVER_DASHBOARD.user) {
+      applyServerDashboardData(window.SIBACA_SERVER_DASHBOARD);
+      return;
+    }
+    fetchServerDashboardStats();
+  }
+
+  function initLocalFallbackDashboardData() {
+    let totalXP = 0;
+    let completedQuests = 0;
+    let unlockedBadgeIds = [];
+    let rankName = 'Detektif Pemula';
+    let rankTier = 1;
 
     try {
       const savedState = localStorage.getItem('sibaca_real_life_adventure_v2');
       if (savedState) {
         const parsed = JSON.parse(savedState);
-        if (parsed && typeof parsed.totalXP === 'number' && parsed.totalXP > 0) {
+        if (parsed && typeof parsed.totalXP === 'number' && !isNaN(parsed.totalXP)) {
           totalXP = parsed.totalXP;
         }
-
-        if (parsed && parsed.levels) {
-          let count = 0;
-          for (let i = 1; i <= 10; i++) {
-            if (parsed.levels[i]?.status === 'completed') count++;
-          }
-          if (count > 0) completedQuests = count;
+        if (parsed && Array.isArray(parsed.badges)) {
+          unlockedBadgeIds = parsed.badges;
         }
+        if (parsed && parsed.levels) {
+          for (let i = 1; i <= 10; i++) {
+            if (parsed.levels[i]?.status === 'completed') completedQuests++;
+          }
+        }
+      } else {
+        const gameSeed = getStore('sibaca_crud_game', INITIAL_GAME);
+        completedQuests = gameSeed.filter(g => g.status === 'completed').length;
+        totalXP = gameSeed.filter(g => g.status === 'completed').reduce((sum, g) => sum + (Number(g.rewardXP) || 0), 0);
       }
     } catch (e) {
-      console.warn('Menggunakan data dummy default untuk dashboard:', e);
+      console.warn('Gagal membaca progres game:', e);
     }
 
     if (completedQuests >= 10) {
       rankName = 'Master Detektif SIBACA';
+      rankTier = 5;
     } else if (completedQuests >= 7) {
       rankName = 'Detektif Utama (Ahli)';
+      rankTier = 4;
     } else if (completedQuests >= 4) {
-      rankName = 'Detektif Penyelidik';
+      rankName = 'Detektif Madya';
+      rankTier = 3;
     } else if (completedQuests >= 1) {
-      rankName = 'Detektif Pemula';
+      rankName = 'Detektif Penyelidik';
+      rankTier = 2;
     }
 
-    const savedName = localStorage.getItem('sibaca_student_name') || 'Rafi';
+    const demoProfile = window.SIBACA?.getDemoProfile ? window.SIBACA.getDemoProfile() : null;
+    const savedName = localStorage.getItem('sibaca_student_name') || demoProfile?.nama || 'Rafi Muhamad';
     updateStudentNameDisplay(savedName);
 
     const xpEl = document.getElementById('statTotalXP');
@@ -525,22 +875,152 @@
     const questsEl = document.getElementById('statMisiSelesai');
     if (questsEl) questsEl.textContent = `${completedQuests} / 10 Misi`;
 
+    const misiNoteEl = document.getElementById('statMisiNote');
+    if (misiNoteEl) misiNoteEl.innerHTML = `<i class="bi bi-geo-alt"></i>${Math.round((completedQuests / 10) * 100)}% Lokasi Sekolah`;
+
     const rankEl = document.getElementById('statLevelDetektif');
     if (rankEl) rankEl.textContent = rankName;
 
+    const rankNoteEl = document.getElementById('statRankNote');
+    if (rankNoteEl) rankNoteEl.innerHTML = `<i class="bi bi-award"></i>Tingkat ${rankTier} dari 5`;
+
     const sidebarRank = document.getElementById('sidebarStudentRank');
     if (sidebarRank) sidebarRank.textContent = rankName;
+
+    const mobileSidebarRank = document.getElementById('mobileSidebarStudentRank');
+    if (mobileSidebarRank) mobileSidebarRank.textContent = rankName;
+
+    syncOverviewProgressBars();
+    updatePrestasiModal(totalXP, completedQuests, rankName, unlockedBadgeIds);
+  }
+
+  function syncOverviewProgressBars() {
+    // 1. Materi Bacaan
+    try {
+      const materiProgress = getStore('sibaca_materi_progress', { completedTopics: [] });
+      const totalMateri = Math.max(getStore('sibaca_crud_materi', INITIAL_MATERI).length, 4);
+      const readCount = Array.isArray(materiProgress.completedTopics) ? materiProgress.completedTopics.length : 0;
+      const pct = Math.min(100, Math.round((readCount / totalMateri) * 100));
+      setProgressRow('Materi', `${readCount} dari ${totalMateri} topik`, pct);
+    } catch (e) { /* ignore */ }
+
+    // 2. Metode SQ3R
+    try {
+      const sq3rList = getStore('sibaca_crud_sq3r', INITIAL_SQ3R);
+      const sq3rDraft = getStore('sibaca_sq3r_draft', null);
+      const hasFinished = sq3rList.some(item => String(item.id) === 'sq3r-aktivitas-1');
+      let sq3rPct = hasFinished ? 100 : 0;
+      let sq3rMeta = hasFinished ? `${sq3rList.length} catatan tuntas` : 'Belum dikerjakan';
+      if (!hasFinished && sq3rDraft) {
+        let filled = 0;
+        if (sq3rDraft.jawaban_survey) filled++;
+        if (sq3rDraft.pertanyaan_1) filled++;
+        if (sq3rDraft.kata_kunci) filled++;
+        if (sq3rDraft.gagasan_utama) filled++;
+        if (sq3rDraft.kesimpulan) filled++;
+        sq3rPct = Math.round((filled / 5) * 100);
+        sq3rMeta = filled > 0 ? `${filled} dari 5 langkah draft` : `${sq3rList.length} catatan tersimpan`;
+      }
+      setProgressRow('Sq3r', sq3rMeta, sq3rPct);
+    } catch (e) { /* ignore */ }
+
+    // 3. E-LKPD
+    try {
+      const elkpdList = getStore('sibaca_crud_elkpd', INITIAL_ELKPD);
+      const totalElkpd = Math.max(elkpdList.length, 1);
+      const doneElkpd = elkpdList.filter(item => !String(item.status_pengerjaan || '').toLowerCase().includes('belum')).length;
+      const elkpdPct = Math.round((doneElkpd / totalElkpd) * 100);
+      setProgressRow('Elkpd', `${doneElkpd} dari ${totalElkpd} LKPD terkumpul`, elkpdPct);
+    } catch (e) { /* ignore */ }
+
+    // 4. Latihan Soal
+    try {
+      const latihanHistory = getStore('sibaca_latihan_history', null);
+      if (latihanHistory && typeof latihanHistory.percentage === 'number') {
+        setProgressRow('Latihan', `${latihanHistory.correct} dari ${latihanHistory.total} soal benar`, latihanHistory.percentage);
+      } else {
+        setProgressRow('Latihan', 'Siap dikerjakan', 0);
+      }
+    } catch (e) { /* ignore */ }
+
+    // 5. Evaluasi Akhir
+    try {
+      const lastEval = getStore('sibaca_last_eval', null);
+      if (lastEval && typeof lastEval.score === 'number') {
+        setProgressRow('Evaluasi', `Skor: ${lastEval.score} / 100 (${lastEval.predikat || 'Selesai'})`, lastEval.score);
+      } else {
+        setProgressRow('Evaluasi', 'Belum dikerjakan', 0);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function setProgressRow(key, metaText, pct) {
+    const metaEl = document.getElementById(`prog${key}Meta`);
+    const pctEl = document.getElementById(`prog${key}Pct`);
+    const barEl = document.getElementById(`prog${key}Bar`);
+    const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (metaEl) metaEl.textContent = metaText;
+    if (pctEl) pctEl.textContent = `${safePct}%`;
+    if (barEl) barEl.style.width = `${safePct}%`;
+  }
+
+  function updatePrestasiModal(totalXP, completedQuests, rankName, unlockedBadgeIds) {
+    const rankEl = document.getElementById('modalPrestasiRank');
+    const xpEl = document.getElementById('modalPrestasiXP');
+    const badgesCountEl = document.getElementById('modalPrestasiBadgesCount');
+    const misiCountEl = document.getElementById('modalPrestasiMisiCount');
+    const listContainer = document.getElementById('modalPrestasiBadgesList');
+
+    const prestasiList = getStore('sibaca_crud_prestasi', INITIAL_PRESTASI);
+    const unlockedItems = prestasiList.filter(p => p.status === 'Terbuka');
+    const totalBadgeCount = Math.max(unlockedBadgeIds.length, unlockedItems.length);
+
+    if (rankEl) rankEl.textContent = `Pangkat Siswa: ${rankName}`;
+    if (xpEl) xpEl.textContent = `Total: ${totalXP} XP`;
+    if (badgesCountEl) badgesCountEl.textContent = `${totalBadgeCount} Lencana Terverifikasi`;
+    if (misiCountEl) misiCountEl.textContent = `${completedQuests} Misi Selesai`;
+
+    if (listContainer) {
+      if (unlockedItems.length === 0) {
+        listContainer.innerHTML = `<div class="col-12"><div class="p-3 bg-light rounded-3 border text-center small text-muted">Belum ada lencana terbuka. Selesaikan misi petualangan di menu Game!</div></div>`;
+      } else {
+        listContainer.innerHTML = unlockedItems.map(item => `
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
+              <div class="stat-icon-disc" style="background: ${esc(item.color || '#2563eb')}; color: #fff; width: 44px; height: 44px; font-size: 1.2rem;"><i class="bi ${esc(item.icon || 'bi-award-fill')}"></i></div>
+              <div>
+                <div class="fw-bold text-navy small">${esc(item.nama_lencana)}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">${esc(item.kategori)}</div>
+                <span class="badge bg-success-subtle text-success border border-success mt-1" style="font-size: 0.65rem;">+${esc(item.xp_reward)} XP Terbuka</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
   }
 
   function updateStudentNameDisplay(name) {
+    const cleanName = (name || 'Rafi Muhamad').trim();
+    const firstName = cleanName.split(/\s+/)[0] || cleanName;
+
     const heroNameEl = document.getElementById('heroStudentName');
-    if (heroNameEl) heroNameEl.textContent = name;
+    if (heroNameEl) heroNameEl.textContent = firstName;
 
     const sidebarNameEl = document.getElementById('sidebarStudentName');
-    if (sidebarNameEl) sidebarNameEl.textContent = name;
+    if (sidebarNameEl) sidebarNameEl.textContent = cleanName;
+
+    const mobileSidebarNameEl = document.getElementById('mobileSidebarStudentName');
+    if (mobileSidebarNameEl) mobileSidebarNameEl.textContent = cleanName;
 
     const topbarNameEl = document.getElementById('topbarStudentName');
-    if (topbarNameEl) topbarNameEl.textContent = `Halo, ${name}`;
+    if (topbarNameEl) topbarNameEl.textContent = `Halo, ${firstName}`;
+
+    const nameInput = document.getElementById('settingStudentNameInput');
+    if (nameInput && nameInput.value !== cleanName) nameInput.value = cleanName;
+
+    const viewInput = document.getElementById('settingStudentNameViewInput');
+    if (viewInput && viewInput.value !== cleanName) viewInput.value = cleanName;
   }
 
   // ==========================================
@@ -641,28 +1121,28 @@
       return;
     }
 
-    filtered.forEach(item => {
+      filtered.forEach(item => {
       const col = document.createElement('div');
       col.className = 'col-lg-6 mb-3';
       col.innerHTML = `
         <div class="crud-item-card">
           <div>
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="crud-category-badge ${item.badge_color || 'blue'}">${item.kategori}</span>
-              <span class="small text-muted"><i class="bi bi-clock me-1"></i>${item.estimasi_baca}</span>
+              <span class="crud-category-badge ${esc(item.badge_color || 'blue')}">${esc(item.kategori)}</span>
+              <span class="small text-muted"><i class="bi bi-clock me-1"></i>${esc(item.estimasi_baca)}</span>
             </div>
-            <h4 class="fs-6 fw-bold text-navy mb-2">${item.judul}</h4>
-            <p class="small text-secondary mb-3">${item.deskripsi}</p>
+            <h4 class="fs-6 fw-bold text-navy mb-2">${esc(item.judul)}</h4>
+            <p class="small text-secondary mb-3">${esc(item.deskripsi)}</p>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openMateriDetail(${item.id})">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-crud-action="detail" data-module="materi" data-id="${esc(item.id)}">
               <i class="bi bi-book-half me-1"></i> Baca Materi
             </button>
             <div class="d-flex gap-1">
-              <button type="button" class="btn-action-icon edit" onclick="openMateriForm(${item.id})" title="Edit Materi">
+              <button type="button" class="btn-action-icon edit" data-crud-action="edit" data-module="materi" data-id="${esc(item.id)}" title="Edit Materi">
                 <i class="bi bi-pencil-fill"></i>
               </button>
-              <button type="button" class="btn-action-icon delete" onclick="confirmDeleteItem('materi', ${item.id}, '${item.judul.replace(/'/g, "\\'")}')" title="Hapus Materi">
+              <button type="button" class="btn-action-icon delete" data-crud-action="delete" data-module="materi" data-id="${esc(item.id)}" data-label="${esc(item.judul)}" title="Hapus Materi">
                 <i class="bi bi-trash-fill"></i>
               </button>
             </div>
@@ -675,7 +1155,7 @@
 
   window.openMateriDetail = function (id) {
     const list = getStore('sibaca_crud_materi', INITIAL_MATERI);
-    const item = list.find(m => m.id === id);
+    const item = list.find(m => String(m.id) === String(id));
     if (!item) return;
 
     document.getElementById('materiDetailCategory').textContent = item.kategori;
@@ -691,9 +1171,9 @@
     const form = document.getElementById('formMateriCrud');
     form.reset();
 
-    if (id) {
+    if (id !== null && id !== undefined) {
       const list = getStore('sibaca_crud_materi', INITIAL_MATERI);
-      const item = list.find(m => m.id === id);
+      const item = list.find(m => String(m.id) === String(id));
       if (item) {
         document.getElementById('materi_id').value = item.id;
         document.getElementById('materi_judul').value = item.judul;
@@ -721,9 +1201,9 @@
     const list = getStore('sibaca_crud_sq3r', INITIAL_SQ3R);
     const search = (filter || document.getElementById('sq3rSearchInput')?.value || '').toLowerCase();
 
-    const filtered = list.filter(item => 
-      item.judul_teks.toLowerCase().includes(search) || 
-      item.survey_note.toLowerCase().includes(search)
+    const filtered = list.filter(item =>
+      (item.judul_teks || '').toLowerCase().includes(search) ||
+      (item.survey_note || '').toLowerCase().includes(search)
     );
 
     container.innerHTML = '';
@@ -734,7 +1214,7 @@
             <div class="crud-empty-icon"><i class="bi bi-diagram-3"></i></div>
             <h4 class="h5 fw-bold text-navy">Belum Ada Catatan SQ3R</h4>
             <p class="small text-muted mb-3">Mulai buat lembar catatan langkah membaca SQ3R sekarang.</p>
-            <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="openSq3rForm()">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="openSq3rForm()">
               <i class="bi bi-plus-lg me-1"></i> Buat Catatan SQ3R Baru
             </button>
           </div>
@@ -753,22 +1233,22 @@
               <span class="badge bg-purple-subtle text-primary border rounded-pill" style="background:#ede9fe; color:#6d28d9;">
                 <i class="bi bi-check2-circle me-1"></i>5 Langkah Tuntas
               </span>
-              <span class="small text-muted">${item.tanggal}</span>
+              <span class="small text-muted">${esc(item.tanggal)}</span>
             </div>
-            <h4 class="fs-6 fw-bold text-navy mb-2">${item.judul_teks}</h4>
+            <h4 class="fs-6 fw-bold text-navy mb-2">${esc(item.judul_teks)}</h4>
             <div class="p-2 bg-light rounded-3 small text-secondary mb-3">
-              <strong>Question (Tanya):</strong> "${item.question_note}"
+              <strong>Question (Tanya):</strong> "${esc(item.question_note)}"
             </div>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openSq3rDetail(${item.id})">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-crud-action="detail" data-module="sq3r" data-id="${esc(item.id)}">
               <i class="bi bi-eye me-1"></i> Lihat Rincian 5 Langkah
             </button>
             <div class="d-flex gap-1">
-              <button type="button" class="btn-action-icon edit" onclick="openSq3rForm(${item.id})" title="Edit Catatan SQ3R">
+              <button type="button" class="btn-action-icon edit" data-crud-action="edit" data-module="sq3r" data-id="${esc(item.id)}" title="Edit Catatan SQ3R">
                 <i class="bi bi-pencil-fill"></i>
               </button>
-              <button type="button" class="btn-action-icon delete" onclick="confirmDeleteItem('sq3r', ${item.id}, '${item.judul_teks.replace(/'/g, "\\'")}')" title="Hapus Catatan">
+              <button type="button" class="btn-action-icon delete" data-crud-action="delete" data-module="sq3r" data-id="${esc(item.id)}" data-label="${esc(item.judul_teks)}" title="Hapus Catatan">
                 <i class="bi bi-trash-fill"></i>
               </button>
             </div>
@@ -781,7 +1261,7 @@
 
   window.openSq3rDetail = function (id) {
     const list = getStore('sibaca_crud_sq3r', INITIAL_SQ3R);
-    const item = list.find(s => s.id === id);
+    const item = list.find(s => String(s.id) === String(id));
     if (!item) return;
 
     document.getElementById('sq3rDetailTitle').textContent = item.judul_teks;
@@ -798,9 +1278,9 @@
     const form = document.getElementById('formSq3rCrud');
     form.reset();
 
-    if (id) {
+    if (id !== null && id !== undefined) {
       const list = getStore('sibaca_crud_sq3r', INITIAL_SQ3R);
-      const item = list.find(s => s.id === id);
+      const item = list.find(s => String(s.id) === String(id));
       if (item) {
         document.getElementById('sq3r_id').value = item.id;
         document.getElementById('sq3r_judul_teks').value = item.judul_teks;
@@ -829,9 +1309,9 @@
     const list = getStore('sibaca_crud_elkpd', INITIAL_ELKPD);
     const search = (filter || document.getElementById('elkpdSearchInput')?.value || '').toLowerCase();
 
-    const filtered = list.filter(item => 
-      item.judul_lkpd.toLowerCase().includes(search) || 
-      item.topik.toLowerCase().includes(search)
+    const filtered = list.filter(item =>
+      (item.judul_lkpd || '').toLowerCase().includes(search) ||
+      (item.topik || '').toLowerCase().includes(search)
     );
 
     container.innerHTML = '';
@@ -842,7 +1322,7 @@
             <div class="crud-empty-icon"><i class="bi bi-journal-text"></i></div>
             <h4 class="h5 fw-bold text-navy">Tidak Ada LKPD Ditemukan</h4>
             <p class="small text-muted mb-3">Tambahkan tugas lembar kerja elektronik baru.</p>
-            <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="openElkpdForm()">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="openElkpdForm()">
               <i class="bi bi-plus-lg me-1"></i> Tambah E-LKPD Baru
             </button>
           </div>
@@ -858,21 +1338,21 @@
         <div class="crud-item-card">
           <div>
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="crud-category-badge blue">${item.topik}</span>
-              <span class="badge bg-light text-muted border rounded-pill">${item.status_pengerjaan}</span>
+              <span class="crud-category-badge blue">${esc(item.topik)}</span>
+              <span class="badge bg-light text-muted border rounded-pill">${esc(item.status_pengerjaan)}</span>
             </div>
-            <h4 class="fs-6 fw-bold text-navy mb-2">${item.judul_lkpd}</h4>
-            <p class="small text-secondary mb-3">${item.tujuan}</p>
+            <h4 class="fs-6 fw-bold text-navy mb-2">${esc(item.judul_lkpd)}</h4>
+            <p class="small text-secondary mb-3">${esc(item.tujuan)}</p>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openElkpdDetail(${item.id})">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-crud-action="detail" data-module="elkpd" data-id="${esc(item.id)}">
               <i class="bi bi-pencil-square me-1"></i> Buka LKPD
             </button>
             <div class="d-flex gap-1">
-              <button type="button" class="btn-action-icon edit" onclick="openElkpdForm(${item.id})" title="Edit E-LKPD">
+              <button type="button" class="btn-action-icon edit" data-crud-action="edit" data-module="elkpd" data-id="${esc(item.id)}" title="Edit E-LKPD">
                 <i class="bi bi-pencil-fill"></i>
               </button>
-              <button type="button" class="btn-action-icon delete" onclick="confirmDeleteItem('elkpd', ${item.id}, '${item.judul_lkpd.replace(/'/g, "\\'")}')" title="Hapus LKPD">
+              <button type="button" class="btn-action-icon delete" data-crud-action="delete" data-module="elkpd" data-id="${esc(item.id)}" data-label="${esc(item.judul_lkpd)}" title="Hapus LKPD">
                 <i class="bi bi-trash-fill"></i>
               </button>
             </div>
@@ -885,7 +1365,7 @@
 
   window.openElkpdDetail = function (id) {
     const list = getStore('sibaca_crud_elkpd', INITIAL_ELKPD);
-    const item = list.find(l => l.id === id);
+    const item = list.find(l => String(l.id) === String(id));
     if (!item) return;
 
     document.getElementById('elkpdDetailTitle').textContent = item.judul_lkpd;
@@ -901,9 +1381,9 @@
     const form = document.getElementById('formElkpdCrud');
     form.reset();
 
-    if (id) {
+    if (id !== null && id !== undefined) {
       const list = getStore('sibaca_crud_elkpd', INITIAL_ELKPD);
-      const item = list.find(l => l.id === id);
+      const item = list.find(l => String(l.id) === String(id));
       if (item) {
         document.getElementById('elkpd_id').value = item.id;
         document.getElementById('elkpd_judul').value = item.judul_lkpd;
@@ -931,9 +1411,9 @@
     const list = getStore('sibaca_crud_latihan', INITIAL_LATIHAN);
     const search = (filter || document.getElementById('latihanSearchInput')?.value || '').toLowerCase();
 
-    const filtered = list.filter(item => 
-      item.pertanyaan.toLowerCase().includes(search) || 
-      item.kategori.toLowerCase().includes(search)
+    const filtered = list.filter(item =>
+      (item.pertanyaan || '').toLowerCase().includes(search) ||
+      (item.kategori || '').toLowerCase().includes(search)
     );
 
     container.innerHTML = '';
@@ -944,7 +1424,7 @@
             <div class="crud-empty-icon"><i class="bi bi-patch-question"></i></div>
             <h4 class="h5 fw-bold text-navy">Bank Soal Kosong</h4>
             <p class="small text-muted mb-3">Buat butir soal pilihan ganda baru untuk menguji siswa.</p>
-            <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="openLatihanForm()">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="openLatihanForm()">
               <i class="bi bi-plus-lg me-1"></i> Tambah Soal Baru
             </button>
           </div>
@@ -960,26 +1440,26 @@
         <div class="crud-item-card">
           <div>
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="crud-category-badge green">${item.kategori}</span>
-              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Kunci: Opsi ${item.kunci_jawaban}</span>
+              <span class="crud-category-badge green">${esc(item.kategori)}</span>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Kunci: Opsi ${esc(item.kunci_jawaban)}</span>
             </div>
-            <h4 class="fs-6 fw-bold text-navy mb-3">Soal ${index + 1}: ${item.pertanyaan}</h4>
+            <h4 class="fs-6 fw-bold text-navy mb-3">Soal ${index + 1}: ${esc(item.pertanyaan)}</h4>
             <div class="small text-muted mb-3">
-              <div>A. ${item.opsi_a}</div>
-              <div>B. ${item.opsi_b}</div>
-              <div>C. ${item.opsi_c}</div>
-              <div>D. ${item.opsi_d}</div>
+              <div>A. ${esc(item.opsi_a)}</div>
+              <div>B. ${esc(item.opsi_b)}</div>
+              <div>C. ${esc(item.opsi_c)}</div>
+              <div>D. ${esc(item.opsi_d)}</div>
             </div>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="testLatihanQuestion(${item.id})">
+            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" data-crud-action="test" data-module="latihan" data-id="${esc(item.id)}">
               <i class="bi bi-play-fill me-1"></i> Coba Soal
             </button>
             <div class="d-flex gap-1">
-              <button type="button" class="btn-action-icon edit" onclick="openLatihanForm(${item.id})" title="Edit Soal">
+              <button type="button" class="btn-action-icon edit" data-crud-action="edit" data-module="latihan" data-id="${esc(item.id)}" title="Edit Soal">
                 <i class="bi bi-pencil-fill"></i>
               </button>
-              <button type="button" class="btn-action-icon delete" onclick="confirmDeleteItem('latihan', ${item.id}, 'Soal Nomor ${index + 1}')" title="Hapus Soal">
+              <button type="button" class="btn-action-icon delete" data-crud-action="delete" data-module="latihan" data-id="${esc(item.id)}" data-label="Soal Nomor ${index + 1}" title="Hapus Soal">
                 <i class="bi bi-trash-fill"></i>
               </button>
             </div>
@@ -990,29 +1470,76 @@
     });
   }
 
+  function initTestLatihanModal() {
+    const form = document.getElementById('formTestLatihan');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeTestLatihanItem) return;
+
+      const selected = form.querySelector('input[name="test_latihan_choice"]:checked');
+      const feedbackEl = document.getElementById('testLatihanFeedback');
+      if (!selected) {
+        window.SIBACA?.showSibacaToast('Pilih Jawaban', 'Silakan pilih salah satu opsi A, B, C, atau D terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const isCorrect = selected.value.toUpperCase() === String(activeTestLatihanItem.kunci_jawaban).toUpperCase();
+      if (feedbackEl) {
+        feedbackEl.classList.remove('d-none', 'alert-success', 'alert-warning');
+        if (isCorrect) {
+          feedbackEl.classList.add('alert-success');
+          feedbackEl.innerHTML = `<strong><i class="bi bi-check-circle-fill me-1"></i>Jawaban Benar!</strong> ${esc(activeTestLatihanItem.pembahasan)}`;
+          window.SIBACA?.playSuccessChime?.();
+        } else {
+          feedbackEl.classList.add('alert-warning');
+          feedbackEl.innerHTML = `<strong><i class="bi bi-lightbulb-fill me-1"></i>Jawaban Belum Tepat.</strong> Kunci jawaban: <strong>${esc(activeTestLatihanItem.kunci_jawaban)}</strong>. ${esc(activeTestLatihanItem.pembahasan)}`;
+        }
+      }
+    });
+  }
+
   window.testLatihanQuestion = function (id) {
     const list = getStore('sibaca_crud_latihan', INITIAL_LATIHAN);
-    const item = list.find(q => q.id === id);
+    const item = list.find(q => String(q.id) === String(id));
     if (!item) return;
 
-    const answer = prompt(`LATIHAN INTERAKTIF SIBACA:\n\n${item.pertanyaan}\n\nA. ${item.opsi_a}\nB. ${item.opsi_b}\nC. ${item.opsi_c}\nD. ${item.opsi_d}\n\nKetik jawabanmu (A/B/C/D):`);
-    if (!answer) return;
+    activeTestLatihanItem = item;
+    document.getElementById('testLatihanCategory').textContent = item.kategori || 'Latihan Interaktif';
+    document.getElementById('testLatihanQuestion').textContent = item.pertanyaan;
 
-    if (answer.toUpperCase().trim() === item.kunci_jawaban.toUpperCase().trim()) {
-      window.SIBACA?.playSuccessChime?.();
-      window.SIBACA?.showSibacaToast('Jawaban Benar! 🏆', `Tepat sekali! ${item.pembahasan}`, 'success');
-    } else {
-      window.SIBACA?.showSibacaToast('Jawaban Belum Tepat', `Jawaban yang benar adalah ${item.kunci_jawaban}. Pembahasan: ${item.pembahasan}`, 'warning');
-    }
+    const optionsEl = document.getElementById('testLatihanOptions');
+    const feedbackEl = document.getElementById('testLatihanFeedback');
+    if (feedbackEl) feedbackEl.classList.add('d-none');
+
+    const choices = [
+      { key: 'A', text: item.opsi_a },
+      { key: 'B', text: item.opsi_b },
+      { key: 'C', text: item.opsi_c },
+      { key: 'D', text: item.opsi_d }
+    ];
+
+    optionsEl.innerHTML = choices.map(c => `
+      <label class="choice-card-option mb-0" for="testChoice_${c.key}">
+        <input type="radio" name="test_latihan_choice" id="testChoice_${c.key}" value="${c.key}">
+        <span class="choice-card-body py-2 px-3">
+          <span class="choice-radio-indicator"></span>
+          <span><strong>${c.key}.</strong> ${esc(c.text)}</span>
+        </span>
+      </label>
+    `).join('');
+
+    openDashboardModal('modalTestLatihan');
   };
 
   window.openLatihanForm = function (id = null) {
     const form = document.getElementById('formLatihanCrud');
     form.reset();
 
-    if (id) {
+    if (id !== null && id !== undefined) {
       const list = getStore('sibaca_crud_latihan', INITIAL_LATIHAN);
-      const item = list.find(q => q.id === id);
+      const item = list.find(q => String(q.id) === String(id));
       if (item) {
         document.getElementById('latihan_id').value = item.id;
         document.getElementById('latihan_pertanyaan').value = item.pertanyaan;
@@ -1043,9 +1570,9 @@
     const list = getStore('sibaca_crud_evaluasi', INITIAL_EVALUASI);
     const search = (filter || document.getElementById('evaluasiSearchInput')?.value || '').toLowerCase();
 
-    const filtered = list.filter(item => 
-      item.judul_evaluasi.toLowerCase().includes(search) || 
-      item.tipe.toLowerCase().includes(search)
+    const filtered = list.filter(item =>
+      (item.judul_evaluasi || '').toLowerCase().includes(search) ||
+      (item.tipe || '').toLowerCase().includes(search)
     );
 
     container.innerHTML = '';
@@ -1056,7 +1583,7 @@
             <div class="crud-empty-icon"><i class="bi bi-clipboard2-check"></i></div>
             <h4 class="h5 fw-bold text-navy">Belum Ada Paket Evaluasi</h4>
             <p class="small text-muted mb-3">Buat paket tes evaluasi membaca baru.</p>
-            <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="openEvaluasiForm()">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="openEvaluasiForm()">
               <i class="bi bi-plus-lg me-1"></i> Tambah Paket Evaluasi
             </button>
           </div>
@@ -1072,12 +1599,12 @@
         <div class="crud-item-card">
           <div>
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="crud-category-badge purple">${item.tipe}</span>
-              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Skor: ${item.skor_tertinggi}/100</span>
+              <span class="crud-category-badge purple">${esc(item.tipe)}</span>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Skor: ${esc(item.skor_tertinggi)}/100</span>
             </div>
-            <h4 class="fs-6 fw-bold text-navy mb-2">${item.judul_evaluasi}</h4>
+            <h4 class="fs-6 fw-bold text-navy mb-2">${esc(item.judul_evaluasi)}</h4>
             <div class="small text-muted mb-3">
-              <i class="bi bi-list-check me-1"></i>${item.jumlah_soal} Butir Soal &bull; <i class="bi bi-stopwatch me-1"></i>${item.durasi_menit} Menit &bull; Status: <strong>${item.status_kelulusan}</strong>
+              <i class="bi bi-list-check me-1"></i>${esc(item.jumlah_soal)} Butir Soal &bull; <i class="bi bi-stopwatch me-1"></i>${esc(item.durasi_menit)} Menit &bull; Status: <strong>${esc(item.status_kelulusan)}</strong>
             </div>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top">
@@ -1085,10 +1612,10 @@
               <i class="bi bi-play-circle me-1"></i> Buka Evaluasi
             </a>
             <div class="d-flex gap-1">
-              <button type="button" class="btn-action-icon edit" onclick="openEvaluasiForm(${item.id})" title="Edit Evaluasi">
+              <button type="button" class="btn-action-icon edit" data-crud-action="edit" data-module="evaluasi" data-id="${esc(item.id)}" title="Edit Evaluasi">
                 <i class="bi bi-pencil-fill"></i>
               </button>
-              <button type="button" class="btn-action-icon delete" onclick="confirmDeleteItem('evaluasi', ${item.id}, '${item.judul_evaluasi.replace(/'/g, "\\'")}')" title="Hapus Evaluasi">
+              <button type="button" class="btn-action-icon delete" data-crud-action="delete" data-module="evaluasi" data-id="${esc(item.id)}" data-label="${esc(item.judul_evaluasi)}" title="Hapus Evaluasi">
                 <i class="bi bi-trash-fill"></i>
               </button>
             </div>
@@ -1103,9 +1630,9 @@
     const form = document.getElementById('formEvaluasiCrud');
     form.reset();
 
-    if (id) {
+    if (id !== null && id !== undefined) {
       const list = getStore('sibaca_crud_evaluasi', INITIAL_EVALUASI);
-      const item = list.find(e => e.id === id);
+      const item = list.find(e => String(e.id) === String(id));
       if (item) {
         document.getElementById('evaluasi_id').value = item.id;
         document.getElementById('evaluasi_judul').value = item.judul_evaluasi;
@@ -1134,9 +1661,9 @@
     const list = getStore('sibaca_crud_refleksi', INITIAL_REFLEKSI);
     const search = (filter || document.getElementById('refleksiSearchInput')?.value || '').toLowerCase();
 
-    const filtered = list.filter(item => 
-      item.topik_refleksi.toLowerCase().includes(search) || 
-      item.hal_dipahami.toLowerCase().includes(search)
+    const filtered = list.filter(item =>
+      (item.topik_refleksi || '').toLowerCase().includes(search) ||
+      (item.hal_dipahami || '').toLowerCase().includes(search)
     );
 
     container.innerHTML = '';
@@ -1147,7 +1674,7 @@
             <div class="crud-empty-icon"><i class="bi bi-emoji-smile"></i></div>
             <h4 class="h5 fw-bold text-navy">Jurnal Refleksi Kosong</h4>
             <p class="small text-muted mb-3">Tuliskan pengalaman belajarmu hari ini.</p>
-            <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="openRefleksiForm()">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="openRefleksiForm()">
               <i class="bi bi-plus-lg me-1"></i> Tulis Refleksi Baru
             </button>
           </div>
@@ -1164,27 +1691,27 @@
           <div>
             <div class="d-flex justify-content-between align-items-start mb-2">
               <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">
-                ${item.emotikon_perasaan}
+                ${esc(item.emotikon_perasaan)}
               </span>
-              <span class="small text-muted">${item.tanggal}</span>
+              <span class="small text-muted">${esc(item.tanggal)}</span>
             </div>
-            <h4 class="fs-6 fw-bold text-navy mb-2">${item.topik_refleksi}</h4>
+            <h4 class="fs-6 fw-bold text-navy mb-2">${esc(item.topik_refleksi)}</h4>
             <div class="p-2 bg-light rounded-3 small text-secondary mb-2">
-              <strong>Paham:</strong> "${item.hal_dipahami}"
+              <strong>Paham:</strong> "${esc(item.hal_dipahami)}"
             </div>
             <div class="small text-muted mb-3">
-              <i class="bi bi-star-fill text-warning me-1"></i>${item.tingkat_pemahaman}
+              <i class="bi bi-star-fill text-warning me-1"></i>${esc(item.tingkat_pemahaman)}
             </div>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openRefleksiDetail(${item.id})">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-crud-action="detail" data-module="refleksi" data-id="${esc(item.id)}">
               <i class="bi bi-journal-text me-1"></i> Baca Lengkap
             </button>
             <div class="d-flex gap-1">
-              <button type="button" class="btn-action-icon edit" onclick="openRefleksiForm(${item.id})" title="Edit Refleksi">
+              <button type="button" class="btn-action-icon edit" data-crud-action="edit" data-module="refleksi" data-id="${esc(item.id)}" title="Edit Refleksi">
                 <i class="bi bi-pencil-fill"></i>
               </button>
-              <button type="button" class="btn-action-icon delete" onclick="confirmDeleteItem('refleksi', ${item.id}, '${item.topik_refleksi.replace(/'/g, "\\'")}')" title="Hapus Refleksi">
+              <button type="button" class="btn-action-icon delete" data-crud-action="delete" data-module="refleksi" data-id="${esc(item.id)}" data-label="${esc(item.topik_refleksi)}" title="Hapus Refleksi">
                 <i class="bi bi-trash-fill"></i>
               </button>
             </div>
@@ -1197,7 +1724,7 @@
 
   window.openRefleksiDetail = function (id) {
     const list = getStore('sibaca_crud_refleksi', INITIAL_REFLEKSI);
-    const item = list.find(r => r.id === id);
+    const item = list.find(r => String(r.id) === String(id));
     if (!item) return;
 
     document.getElementById('refleksiDetailTitle').textContent = item.topik_refleksi;
@@ -1214,9 +1741,9 @@
     const form = document.getElementById('formRefleksiCrud');
     form.reset();
 
-    if (id) {
+    if (id !== null && id !== undefined) {
       const list = getStore('sibaca_crud_refleksi', INITIAL_REFLEKSI);
-      const item = list.find(r => r.id === id);
+      const item = list.find(r => String(r.id) === String(id));
       if (item) {
         document.getElementById('refleksi_id').value = item.id;
         document.getElementById('refleksi_topik').value = item.topik_refleksi;
@@ -1243,19 +1770,22 @@
     if (!container) return;
 
     const list = getStore('sibaca_crud_game', INITIAL_GAME);
+    const advState = getStore('sibaca_real_life_adventure_v2', null);
     const search = (filter || document.getElementById('gameSearchInput')?.value || '').toLowerCase();
 
-    const filtered = list.filter(item => 
-      item.title.toLowerCase().includes(search) || 
-      item.location.toLowerCase().includes(search)
+    const filtered = list.filter(item =>
+      (item.title || '').toLowerCase().includes(search) ||
+      (item.location || '').toLowerCase().includes(search)
     );
 
     container.innerHTML = '';
     filtered.forEach(item => {
+      const syncedStatus = advState?.levels?.[item.levelNumber]?.status || item.status;
       let statusBadge = '<span class="badge bg-light text-muted border rounded-pill">Terkunci</span>';
-      if (item.status === 'completed') statusBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Selesai 🏆</span>';
-      else if (item.status === 'available') statusBadge = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">Tersedia</span>';
-      else if (item.status === 'in_progress') statusBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">Investigasi</span>';
+      if (syncedStatus === 'completed') statusBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Selesai 🏆</span>';
+      else if (syncedStatus === 'submitted') statusBadge = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">Terkirim</span>';
+      else if (syncedStatus === 'available') statusBadge = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">Tersedia</span>';
+      else if (syncedStatus === 'in_progress') statusBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">Investigasi</span>';
 
       const col = document.createElement('div');
       col.className = 'col-lg-6 mb-3';
@@ -1263,12 +1793,12 @@
         <div class="crud-item-card">
           <div>
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="badge bg-primary text-white rounded-pill px-3 py-1">Level ${item.levelNumber}</span>
+              <span class="badge bg-primary text-white rounded-pill px-3 py-1">Level ${esc(item.levelNumber)}</span>
               ${statusBadge}
             </div>
-            <h4 class="fs-6 fw-bold text-navy mb-2">${item.title}</h4>
+            <h4 class="fs-6 fw-bold text-navy mb-2">${esc(item.title)}</h4>
             <div class="small text-muted mb-3">
-              <i class="bi bi-geo-alt-fill text-danger me-1"></i>Lokasi: <strong>${item.location}</strong> &bull; Tingkat: ${item.difficulty} &bull; Hadiah: <strong>+${item.rewardXP} XP</strong>
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i>Lokasi: <strong>${esc(item.location)}</strong> &bull; Tingkat: ${esc(item.difficulty)} &bull; Hadiah: <strong>+${esc(item.rewardXP)} XP</strong>
             </div>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top">
@@ -1276,10 +1806,10 @@
               <span>Mainkan di Peta</span> <i class="bi bi-compass ms-1"></i>
             </a>
             <div class="d-flex gap-1">
-              <button type="button" class="btn-action-icon edit" onclick="openGameForm(${item.id})" title="Edit Misi">
+              <button type="button" class="btn-action-icon edit" data-crud-action="edit" data-module="game" data-id="${esc(item.id)}" title="Edit Misi">
                 <i class="bi bi-pencil-fill"></i>
               </button>
-              <button type="button" class="btn-action-icon delete" onclick="confirmDeleteItem('game', ${item.id}, '${item.title.replace(/'/g, "\\'")}')" title="Hapus Misi">
+              <button type="button" class="btn-action-icon delete" data-crud-action="delete" data-module="game" data-id="${esc(item.id)}" data-label="${esc(item.title)}" title="Hapus Misi">
                 <i class="bi bi-trash-fill"></i>
               </button>
             </div>
@@ -1294,9 +1824,9 @@
     const form = document.getElementById('formGameCrud');
     form.reset();
 
-    if (id) {
+    if (id !== null && id !== undefined) {
       const list = getStore('sibaca_crud_game', INITIAL_GAME);
-      const item = list.find(g => g.id === id);
+      const item = list.find(g => String(g.id) === String(id));
       if (item) {
         document.getElementById('game_id').value = item.id;
         document.getElementById('game_level').value = item.levelNumber;
@@ -1332,23 +1862,23 @@
       col.innerHTML = `
         <div class="crud-item-card text-center ${isUnlocked ? '' : 'opacity-75'}">
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge ${isUnlocked ? 'bg-success-subtle text-success' : 'bg-light text-muted'} border rounded-pill small">${item.status}</span>
+            <span class="badge ${isUnlocked ? 'bg-success-subtle text-success' : 'bg-light text-muted'} border rounded-pill small">${esc(item.status)}</span>
             <div class="dropdown">
-              <button class="btn btn-sm btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+              <button class="btn btn-sm btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-label="Menu aksi lencana">
                 <i class="bi bi-three-dots-vertical"></i>
               </button>
               <ul class="dropdown-menu dropdown-menu-end shadow-sm border small">
-                <li><a class="dropdown-item" href="javascript:void(0)" onclick="openPrestasiForm(${item.id})"><i class="bi bi-pencil me-2"></i>Edit</a></li>
-                <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="confirmDeleteItem('prestasi', ${item.id}, '${item.nama_lencana.replace(/'/g, "\\'")}')"><i class="bi bi-trash me-2"></i>Hapus</a></li>
+                <li><button type="button" class="dropdown-item" data-crud-action="edit" data-module="prestasi" data-id="${esc(item.id)}"><i class="bi bi-pencil me-2"></i>Edit</button></li>
+                <li><button type="button" class="dropdown-item text-danger" data-crud-action="delete" data-module="prestasi" data-id="${esc(item.id)}" data-label="${esc(item.nama_lencana)}"><i class="bi bi-trash me-2"></i>Hapus</button></li>
               </ul>
             </div>
           </div>
-          <div class="badge-mini-icon-disc mx-auto mb-2" style="background-color: ${isUnlocked ? item.color : '#cbd5e1'}; width:50px; height:50px; font-size:1.5rem;">
-            <i class="bi ${item.icon}"></i>
+          <div class="badge-mini-icon-disc mx-auto mb-2" style="background-color: ${isUnlocked ? esc(item.color) : '#cbd5e1'}; width:50px; height:50px; font-size:1.5rem;">
+            <i class="bi ${esc(item.icon)}"></i>
           </div>
-          <h4 class="fs-6 fw-bold text-navy mb-1">${item.nama_lencana}</h4>
-          <div class="small text-muted mb-2">${item.kategori}</div>
-          <div class="small fw-bold text-primary mt-auto">+${item.xp_reward} XP</div>
+          <h4 class="fs-6 fw-bold text-navy mb-1">${esc(item.nama_lencana)}</h4>
+          <div class="small text-muted mb-2">${esc(item.kategori)}</div>
+          <div class="small fw-bold text-primary mt-auto">+${esc(item.xp_reward)} XP</div>
         </div>
       `;
       container.appendChild(col);
@@ -1359,9 +1889,9 @@
     const form = document.getElementById('formPrestasiCrud');
     form.reset();
 
-    if (id) {
+    if (id !== null && id !== undefined) {
       const list = getStore('sibaca_crud_prestasi', INITIAL_PRESTASI);
-      const item = list.find(p => p.id === id);
+      const item = list.find(p => String(p.id) === String(id));
       if (item) {
         document.getElementById('prestasi_id').value = item.id;
         document.getElementById('prestasi_nama').value = item.nama_lencana;
@@ -1379,6 +1909,38 @@
     openDashboardModal('modalPrestasiForm');
   };
 
+  function initCrudDelegatedActions() {
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-crud-action]');
+      if (!target) return;
+
+      const action = target.getAttribute('data-crud-action');
+      const moduleKey = target.getAttribute('data-module');
+      const id = target.getAttribute('data-id');
+      const label = target.getAttribute('data-label') || 'Item';
+
+      if (action === 'detail') {
+        if (moduleKey === 'materi') window.openMateriDetail(id);
+        else if (moduleKey === 'sq3r') window.openSq3rDetail(id);
+        else if (moduleKey === 'elkpd') window.openElkpdDetail(id);
+        else if (moduleKey === 'refleksi') window.openRefleksiDetail(id);
+      } else if (action === 'test' && moduleKey === 'latihan') {
+        window.testLatihanQuestion(id);
+      } else if (action === 'edit') {
+        if (moduleKey === 'materi') window.openMateriForm(id);
+        else if (moduleKey === 'sq3r') window.openSq3rForm(id);
+        else if (moduleKey === 'elkpd') window.openElkpdForm(id);
+        else if (moduleKey === 'latihan') window.openLatihanForm(id);
+        else if (moduleKey === 'evaluasi') window.openEvaluasiForm(id);
+        else if (moduleKey === 'refleksi') window.openRefleksiForm(id);
+        else if (moduleKey === 'game') window.openGameForm(id);
+        else if (moduleKey === 'prestasi') window.openPrestasiForm(id);
+      } else if (action === 'delete') {
+        window.confirmDeleteItem(moduleKey, id, label);
+      }
+    });
+  }
+
   // ==========================================
   // GENERAL FORM SUBMIT HANDLERS (SAVE / CREATE / UPDATE)
   // ==========================================
@@ -1395,7 +1957,7 @@
 
       let list = getStore('sibaca_crud_materi', INITIAL_MATERI);
       if (id) {
-        list = list.map(m => m.id === parseInt(id, 10) ? { ...m, judul, kategori, deskripsi, isi_materi, estimasi_baca } : m);
+        list = list.map(m => String(m.id) === String(id) ? { ...m, judul, kategori, deskripsi, isi_materi, estimasi_baca } : m);
         window.SIBACA?.showSibacaToast('Materi Diperbarui', `Materi "${judul}" berhasil diubah.`, 'success');
       } else {
         const newId = Date.now();
@@ -1403,6 +1965,7 @@
         window.SIBACA?.showSibacaToast('Materi Ditambahkan', `Materi "${judul}" berhasil ditambahkan ke daftar.`, 'success');
       }
       setStore('sibaca_crud_materi', list);
+      initDashboardData();
       renderMateriList();
       closeModal('modalMateriForm');
     });
@@ -1420,7 +1983,7 @@
 
       let list = getStore('sibaca_crud_sq3r', INITIAL_SQ3R);
       if (id) {
-        list = list.map(s => s.id === parseInt(id, 10) ? { ...s, judul_teks, survey_note, question_note, read_note, recite_note, review_note } : s);
+        list = list.map(s => String(s.id) === String(id) ? { ...s, judul_teks, survey_note, question_note, read_note, recite_note, review_note } : s);
         window.SIBACA?.showSibacaToast('SQ3R Diperbarui', `Catatan SQ3R "${judul_teks}" berhasil diperbarui.`, 'success');
       } else {
         const newId = Date.now();
@@ -1428,6 +1991,7 @@
         window.SIBACA?.showSibacaToast('SQ3R Ditambahkan', `Catatan SQ3R baru berhasil disimpan.`, 'success');
       }
       setStore('sibaca_crud_sq3r', list);
+      initDashboardData();
       renderSq3rList();
       closeModal('modalSq3rForm');
     });
@@ -1444,7 +2008,7 @@
 
       let list = getStore('sibaca_crud_elkpd', INITIAL_ELKPD);
       if (id) {
-        list = list.map(l => l.id === parseInt(id, 10) ? { ...l, judul_lkpd, topik, tujuan, instruksi, status_pengerjaan } : l);
+        list = list.map(l => String(l.id) === String(id) ? { ...l, judul_lkpd, topik, tujuan, instruksi, status_pengerjaan } : l);
         window.SIBACA?.showSibacaToast('LKPD Diperbarui', `E-LKPD "${judul_lkpd}" berhasil disimpan.`, 'success');
       } else {
         const newId = Date.now();
@@ -1452,6 +2016,7 @@
         window.SIBACA?.showSibacaToast('LKPD Ditambahkan', `E-LKPD baru berhasil dibuat.`, 'success');
       }
       setStore('sibaca_crud_elkpd', list);
+      initDashboardData();
       renderElkpdList();
       closeModal('modalElkpdForm');
     });
@@ -1471,7 +2036,7 @@
 
       let list = getStore('sibaca_crud_latihan', INITIAL_LATIHAN);
       if (id) {
-        list = list.map(q => q.id === parseInt(id, 10) ? { ...q, pertanyaan, kategori, opsi_a, opsi_b, opsi_c, opsi_d, kunci_jawaban, pembahasan } : q);
+        list = list.map(q => String(q.id) === String(id) ? { ...q, pertanyaan, kategori, opsi_a, opsi_b, opsi_c, opsi_d, kunci_jawaban, pembahasan } : q);
         window.SIBACA?.showSibacaToast('Soal Diperbarui', 'Butir soal berhasil diperbarui.', 'success');
       } else {
         const newId = Date.now();
@@ -1479,6 +2044,7 @@
         window.SIBACA?.showSibacaToast('Soal Ditambahkan', 'Butir soal baru berhasil ditambahkan ke bank soal.', 'success');
       }
       setStore('sibaca_crud_latihan', list);
+      initDashboardData();
       renderLatihanList();
       closeModal('modalLatihanForm');
     });
@@ -1496,7 +2062,7 @@
 
       let list = getStore('sibaca_crud_evaluasi', INITIAL_EVALUASI);
       if (id) {
-        list = list.map(ev => ev.id === parseInt(id, 10) ? { ...ev, judul_evaluasi, tipe, jumlah_soal, durasi_menit, skor_tertinggi, status_kelulusan } : ev);
+        list = list.map(ev => String(ev.id) === String(id) ? { ...ev, judul_evaluasi, tipe, jumlah_soal, durasi_menit, skor_tertinggi, status_kelulusan } : ev);
         window.SIBACA?.showSibacaToast('Evaluasi Diperbarui', `Paket evaluasi "${judul_evaluasi}" berhasil diperbarui.`, 'success');
       } else {
         const newId = Date.now();
@@ -1504,6 +2070,7 @@
         window.SIBACA?.showSibacaToast('Evaluasi Ditambahkan', `Paket evaluasi baru berhasil dibuat.`, 'success');
       }
       setStore('sibaca_crud_evaluasi', list);
+      initDashboardData();
       renderEvaluasiList();
       closeModal('modalEvaluasiForm');
     });
@@ -1521,7 +2088,7 @@
 
       let list = getStore('sibaca_crud_refleksi', INITIAL_REFLEKSI);
       if (id) {
-        list = list.map(r => r.id === parseInt(id, 10) ? { ...r, topik_refleksi, emotikon_perasaan, tingkat_pemahaman, hal_dipahami, kendala_dihadapi, rencana_perbaikan } : r);
+        list = list.map(r => String(r.id) === String(id) ? { ...r, topik_refleksi, emotikon_perasaan, tingkat_pemahaman, hal_dipahami, kendala_dihadapi, rencana_perbaikan } : r);
         window.SIBACA?.showSibacaToast('Refleksi Diperbarui', 'Catatan refleksi belajar berhasil disimpan.', 'success');
       } else {
         const newId = Date.now();
@@ -1529,6 +2096,7 @@
         window.SIBACA?.showSibacaToast('Refleksi Disimpan', 'Catatan refleksi harian berhasil ditambahkan.', 'success');
       }
       setStore('sibaca_crud_refleksi', list);
+      initDashboardData();
       renderRefleksiList();
       closeModal('modalRefleksiForm');
     });
@@ -1546,7 +2114,7 @@
 
       let list = getStore('sibaca_crud_game', INITIAL_GAME);
       if (id) {
-        list = list.map(g => g.id === parseInt(id, 10) ? { ...g, levelNumber, title, location, difficulty, rewardXP, status } : g);
+        list = list.map(g => String(g.id) === String(id) ? { ...g, levelNumber, title, location, difficulty, rewardXP, status } : g);
         window.SIBACA?.showSibacaToast('Quest Diperbarui', `Misi Level ${levelNumber} berhasil diperbarui.`, 'success');
       } else {
         const newId = Date.now();
@@ -1554,6 +2122,7 @@
         window.SIBACA?.showSibacaToast('Quest Ditambahkan', `Misi baru "${title}" berhasil ditambahkan.`, 'success');
       }
       setStore('sibaca_crud_game', list);
+      initDashboardData();
       renderGameList();
       closeModal('modalGameForm');
     });
@@ -1570,7 +2139,7 @@
 
       let list = getStore('sibaca_crud_prestasi', INITIAL_PRESTASI);
       if (id) {
-        list = list.map(p => p.id === parseInt(id, 10) ? { ...p, nama_lencana, kategori, xp_reward, icon, status } : p);
+        list = list.map(p => String(p.id) === String(id) ? { ...p, nama_lencana, kategori, xp_reward, icon, status } : p);
         window.SIBACA?.showSibacaToast('Prestasi Diperbarui', `Lencana "${nama_lencana}" berhasil diperbarui.`, 'success');
       } else {
         const newId = Date.now();
@@ -1578,6 +2147,7 @@
         window.SIBACA?.showSibacaToast('Prestasi Ditambahkan', `Lencana baru berhasil dibuat.`, 'success');
       }
       setStore('sibaca_crud_prestasi', list);
+      initDashboardData();
       renderPrestasiList();
       closeModal('modalPrestasiForm');
     });
@@ -1591,17 +2161,42 @@
   }
 
   // ==========================================
-  // DELETE CONFIRMATION HANDLER
+  // DELETE & RESET CONFIRMATION HANDLER
   // ==========================================
   window.confirmDeleteItem = function (moduleKey, id, itemLabel) {
     pendingDeleteAction = { moduleKey, id };
-    document.getElementById('deleteConfirmItemName').textContent = `"${itemLabel}"`;
+    const titleEl = document.getElementById('modalDeleteConfirmTitle');
+    const nameEl = document.getElementById('deleteConfirmItemName');
+    const btnEl = document.getElementById('btnExecuteDeleteConfirm');
+    if (titleEl) titleEl.textContent = 'Hapus Item Ini?';
+    if (nameEl) nameEl.textContent = `"${itemLabel}"`;
+    if (btnEl) btnEl.innerHTML = '<i class="bi bi-trash-fill me-1"></i> Ya, Hapus Data';
     openDashboardModal('modalDeleteConfirm');
   };
 
   document.getElementById('btnExecuteDeleteConfirm')?.addEventListener('click', () => {
     if (!pendingDeleteAction) return;
     const { moduleKey, id } = pendingDeleteAction;
+
+    if (moduleKey === '__RESET_ALL__') {
+      [
+        'sibaca_crud_materi',
+        'sibaca_crud_sq3r',
+        'sibaca_crud_elkpd',
+        'sibaca_crud_latihan',
+        'sibaca_crud_evaluasi',
+        'sibaca_crud_refleksi',
+        'sibaca_crud_game',
+        'sibaca_crud_prestasi'
+      ].forEach(k => localStorage.removeItem(k));
+      initLocalStores();
+      initDashboardData();
+      refreshCurrentViewData(activeDashboardView);
+      window.SIBACA?.showSibacaToast('Data Direset', 'Seluruh data demo berhasil dikembalikan ke standar awal.', 'success');
+      closeModal('modalDeleteConfirm');
+      pendingDeleteAction = null;
+      return;
+    }
 
     const storeKeys = {
       materi: 'sibaca_crud_materi',
@@ -1617,8 +2212,9 @@
     const sKey = storeKeys[moduleKey];
     if (sKey) {
       let list = getStore(sKey, []);
-      list = list.filter(item => item.id !== id);
+      list = list.filter(item => String(item.id) !== String(id));
       setStore(sKey, list);
+      initDashboardData();
       refreshCurrentViewData(moduleKey);
       window.SIBACA?.showSibacaToast('Item Dihapus', 'Data berhasil dihapus dari daftar.', 'info');
     }
@@ -1627,21 +2223,16 @@
     pendingDeleteAction = null;
   });
 
-  // Reset Semua Data Demo ke Default
+  // Reset Semua Data Demo ke Default (via Modal Bootstrap, tanpa confirm())
   window.resetAllDashboardCrudData = function () {
-    if (confirm('Apakah kamu yakin ingin mengembalikan seluruh data Materi, SQ3R, E-LKPD, Latihan, Evaluasi, Refleksi, dan Game ke data bawaan awal SIBACA?')) {
-      localStorage.removeItem('sibaca_crud_materi');
-      localStorage.removeItem('sibaca_crud_sq3r');
-      localStorage.removeItem('sibaca_crud_elkpd');
-      localStorage.removeItem('sibaca_crud_latihan');
-      localStorage.removeItem('sibaca_crud_evaluasi');
-      localStorage.removeItem('sibaca_crud_refleksi');
-      localStorage.removeItem('sibaca_crud_game');
-      localStorage.removeItem('sibaca_crud_prestasi');
-      initLocalStores();
-      refreshCurrentViewData(activeDashboardView);
-      window.SIBACA?.showSibacaToast('Data Direset', 'Seluruh data demo berhasil dikembalikan ke standar awal.', 'success');
-    }
+    pendingDeleteAction = { moduleKey: '__RESET_ALL__', id: null };
+    const titleEl = document.getElementById('modalDeleteConfirmTitle');
+    const nameEl = document.getElementById('deleteConfirmItemName');
+    const btnEl = document.getElementById('btnExecuteDeleteConfirm');
+    if (titleEl) titleEl.textContent = 'Reset Seluruh Data CRUD?';
+    if (nameEl) nameEl.textContent = 'seluruh Materi, SQ3R, E-LKPD, Latihan, Evaluasi, Refleksi, dan Game ke data bawaan SIBACA';
+    if (btnEl) btnEl.innerHTML = '<i class="bi bi-arrow-counterclockwise me-1"></i> Ya, Reset Semua';
+    openDashboardModal('modalDeleteConfirm');
   };
 
   // Export Data JSON Demo
@@ -1668,28 +2259,43 @@
   };
 
   // ==========================================
-  // MODAL PENGATURAN BELAJAR
+  // MODAL & VIEW PENGATURAN BELAJAR
   // ==========================================
   function initSettingsModal() {
     const settingsForm = document.getElementById('formSettingsStudent');
-    if (!settingsForm) return;
-
-    const currentName = localStorage.getItem('sibaca_student_name') || 'Rafi';
+    const settingsViewForm = document.getElementById('formSettingsStudentInView');
     const nameInput = document.getElementById('settingStudentNameInput');
+    const viewNameInput = document.getElementById('settingStudentNameViewInput');
+
+    const demoProfile = window.SIBACA?.getDemoProfile ? window.SIBACA.getDemoProfile() : null;
+    const currentName = localStorage.getItem('sibaca_student_name') || demoProfile?.nama || 'Rafi Muhamad';
     if (nameInput) nameInput.value = currentName;
+    if (viewNameInput) viewNameInput.value = currentName;
+
+    // Two-way sync between settings modal input & settings view input
+    if (nameInput && viewNameInput) {
+      nameInput.addEventListener('input', () => { viewNameInput.value = nameInput.value; });
+      viewNameInput.addEventListener('input', () => { nameInput.value = viewNameInput.value; });
+    }
 
     const currentFontSize = localStorage.getItem('sibaca_font_pref') || 'normal';
     const fontRadio = document.querySelector(`input[name="setting_font_size"][value="${currentFontSize}"]`);
     if (fontRadio) fontRadio.checked = true;
+    applyFontSizePreference(currentFontSize);
 
-    settingsForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      
-      if (nameInput && nameInput.value.trim()) {
-        const newName = nameInput.value.trim();
-        localStorage.setItem('sibaca_student_name', newName);
-        updateStudentNameDisplay(newName);
+    function saveSettingsFromInputs(sourceNameValue, closeSettingsModal) {
+      const newName = (sourceNameValue || '').trim();
+      if (!newName) {
+        window.SIBACA?.showSibacaToast('Nama Kosong', 'Silakan masukkan nama panggilan siswa terlebih dahulu.', 'warning');
+        return;
       }
+
+      if (window.SIBACA?.setDemoProfile) {
+        window.SIBACA.setDemoProfile({ nama: newName });
+      } else {
+        localStorage.setItem('sibaca_student_name', newName);
+      }
+      updateStudentNameDisplay(newName);
 
       const selectedFont = document.querySelector('input[name="setting_font_size"]:checked');
       if (selectedFont) {
@@ -1697,28 +2303,64 @@
         applyFontSizePreference(selectedFont.value);
       }
 
-      closeModal('modalPengaturanBelajar');
+      if (closeSettingsModal) closeModal('modalPengaturanBelajar');
       window.SIBACA?.playSuccessChime?.();
       window.SIBACA?.showSibacaToast('Pengaturan Disimpan', 'Preferensi belajar siswa berhasil diperbarui.', 'success');
+    }
+
+    if (settingsForm) {
+      settingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveSettingsFromInputs(nameInput?.value, true);
+      });
+    }
+
+    if (settingsViewForm) {
+      settingsViewForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveSettingsFromInputs(viewNameInput?.value, false);
+      });
+    }
+
+    document.getElementById('btnViewFontNormal')?.addEventListener('click', () => {
+      localStorage.setItem('sibaca_font_pref', 'normal');
+      applyFontSizePreference('normal');
+      const r = document.getElementById('fontNormal');
+      if (r) r.checked = true;
+      window.SIBACA?.showSibacaToast('Ukuran Font', 'Teks diatur ke ukuran Normal.', 'info');
+    });
+
+    document.getElementById('btnViewFontLarge')?.addEventListener('click', () => {
+      localStorage.setItem('sibaca_font_pref', 'large');
+      applyFontSizePreference('large');
+      const r = document.getElementById('fontLarge');
+      if (r) r.checked = true;
+      window.SIBACA?.showSibacaToast('Ukuran Font', 'Teks diatur ke ukuran Lebih Besar.', 'info');
     });
 
     const btnTestVoice = document.getElementById('btnTestSpeechVoice');
-    if (btnTestVoice) {
-      btnTestVoice.addEventListener('click', () => {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance("Halo Detektif SIBACA! Suara panduan membaca teks informasi siap membantumu belajar.");
-          utterance.lang = 'id-ID';
-          utterance.rate = 0.95;
-          window.speechSynthesis.speak(utterance);
-        } else {
-          window.SIBACA?.showSibacaToast('Peramban Tidak Mendukung', 'Fitur Text-to-Speech tidak didukung pada peramban ini.', 'warning');
-        }
-      });
-    }
+    const btnViewTestVoice = document.getElementById('btnViewTestVoice');
+    const triggerSpeechTest = (e) => {
+      const text = 'Halo Detektif SIBACA! Suara panduan membaca teks informasi siap membantumu belajar.';
+      const btn = e?.currentTarget || null;
+      if (window.SIBACA?.speakText) {
+        window.SIBACA.speakText(text, btn, null);
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID';
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+      } else {
+        window.SIBACA?.showSibacaToast('Peramban Tidak Mendukung', 'Fitur Text-to-Speech tidak didukung pada peramban ini.', 'warning');
+      }
+    };
+    btnTestVoice?.addEventListener('click', triggerSpeechTest);
+    btnViewTestVoice?.addEventListener('click', triggerSpeechTest);
   }
 
   function applyFontSizePreference(size) {
+    document.body.classList.toggle('font-large-body', size === 'large');
     if (size === 'large') {
       document.body.style.fontSize = '1.1rem';
     } else if (size === 'small') {

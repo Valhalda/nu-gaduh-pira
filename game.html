@@ -13,9 +13,9 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- SIBACA Core Stylesheet -->
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
   <!-- Adventure Quest Stylesheet -->
-  <link rel="stylesheet" href="/assets/css/game.css">
+  <link rel="stylesheet" href="assets/css/game.css">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
   <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
     <div class="container">
       <a class="navbar-brand navbar-brand-sibaca" href="index.html">
-        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+        <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
       </a>
 
       <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
@@ -59,10 +59,10 @@
         </ul>
 
         <div class="d-flex align-items-center gap-3">
-          <div class="user-profile-badge">
-            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+          <a href="dashboard.html" class="user-profile-badge text-decoration-none" title="Buka Dashboard Siswa">
+            <img src="assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
             <span>Halo, Detektif Cilik</span>
-          </div>
+          </a>
         </div>
       </div>
     </div>
@@ -108,7 +108,7 @@
             </div>
             <h1 class="h2 fw-bold text-navy mb-1" id="adventureMainHeading">Petualangan Detektif Literasi di Sekolah</h1>
             <p class="text-secondary mb-0" style="max-width: 720px;">
-              Tinggalkan layar sejenak, selidiki benda dan bukti nyata di lingkungan sekolah, hubungkan dengan teks informasi, dan pecahkan 10 misteri literasi bertahap!
+              Ayo jadi detektif cilik! Baca petunjuknya, cari benda atau tulisan nyata di sekolah dengan izin guru, lalu jawab teka-teki dari Level 1 sampai 10!
             </p>
           </div>
         </div>
@@ -205,7 +205,7 @@
           <!-- Left: Interactive School Map with 10 Markers -->
           <div class="col-xl-8 col-lg-7">
             <div class="game-map-wrapper">
-              <div class="game-map-canvas" id="adventureMapCanvas" style="background-image: url('/assets/images/school-adventure-map.jpg');">
+              <div class="game-map-canvas" id="adventureMapCanvas" style="background-image: url('assets/images/school-adventure-map.jpg');">
                 
                 <!-- SVG Trail line connecting markers -->
                 <svg class="map-trail-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none">
@@ -234,7 +234,7 @@
                 <i class="bi bi-info-circle-fill"></i>
               </div>
               <div class="small text-secondary">
-                <strong class="text-navy">Panduan Petualang:</strong> Klik pin bernomor biru/oranye di peta atau kartu di samping untuk membuka misi penyelidikan. Selesaikan setiap misi secara berurutan untuk membuka level berikutnya!
+                <strong class="text-navy">Cara Bermain:</strong> Ketuk pin biru bernomor di peta atau pilih misi di samping. Selesaikan satu misi untuk membuka misi berikutnya!
               </div>
             </div>
           </div>
@@ -280,31 +280,50 @@
               </div>
             </div>
 
-            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="backToMap()">
-              <i class="bi bi-map-fill me-1"></i> Kembali ke Peta
-            </button>
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-light border rounded-pill px-3" id="btnInvTts">
+                <i class="bi bi-volume-up-fill text-primary me-1"></i> Bacakan Petunjuk
+              </button>
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="backToMap()">
+                <i class="bi bi-map-fill me-1"></i> Kembali ke Peta
+              </button>
+            </div>
+          </div>
+
+          <!-- Tujuan Misi Banner -->
+          <div class="mission-goal-banner mb-3">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-bullseye text-primary fs-5 mt-1 flex-shrink-0"></i>
+              <div>
+                <strong class="d-block small text-navy">Tujuan Misi:</strong>
+                <span class="small" id="invMissionObjective">Menemukan ciri benda dari bacaan dan mencocokkannya di sekolah.</span>
+              </div>
+            </div>
           </div>
 
           <!-- Safety Warning Banner -->
           <div class="safety-warning-banner mb-4">
             <i class="bi bi-shield-exclamation fs-3 me-2"></i>
             <div class="small">
-              <strong class="d-block mb-1">Perhatian Keselamatan Penyelidikan di Lingkungan Sekolah:</strong>
-              <span id="invSafetyNotice">Lakukan penyelidikan dengan tertib dan tenang. Dilarang berlari, merusak fasilitas, atau mengambil barang milik orang lain tanpa izin.</span>
+              <strong class="d-block mb-1">Aturan Keselamatan Detektif:</strong>
+              <span id="invSafetyNotice">Berjalanlah pelan dan minta izin guru. Jangan mengambil barang teman tanpa izin atau masuk ke tempat berbahaya.</span>
             </div>
           </div>
 
           <div class="row g-4">
-            <!-- Left: Clues Notebook -->
+            <!-- Left: Clues Notebook (Petunjuk Bertahap) -->
             <div class="col-lg-6">
               <div class="detective-notebook h-100">
-                <div class="d-flex align-items-center gap-2 mb-2 ps-3">
-                  <i class="bi bi-journal-bookmark-fill text-danger fs-5"></i>
-                  <h3 class="fs-6 fw-bold text-navy mb-0">Catatan Petunjuk Detektif</h3>
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 ps-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-journal-bookmark-fill text-danger fs-5"></i>
+                    <h3 class="fs-6 fw-bold text-navy mb-0">Petunjuk Bertahap Detektif</h3>
+                  </div>
+                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill small" id="invClueProgressBadge">1/3 Terbuka</span>
                 </div>
 
                 <div class="ps-3">
-                  <h4 class="small fw-bold text-muted mb-2">Rincian Informasi Teks dari Guru:</h4>
+                  <p class="small text-muted mb-2">Baca petunjuk satu per satu. Buka petunjuk berikutnya bila perlu bantuan!</p>
                   <!-- Clues cards dynamically populated -->
                   <div id="invCluesList"></div>
                 </div>
@@ -317,10 +336,10 @@
                 <div>
                   <div class="d-flex align-items-center gap-2 mb-2">
                     <i class="bi bi-check2-square text-success fs-5"></i>
-                    <h3 class="fs-6 fw-bold text-navy mb-0">Checklist Investigasi Nyata di Sekolah</h3>
+                    <h3 class="fs-6 fw-bold text-navy mb-0">Langkah Penyelidikan di Sekolah</h3>
                   </div>
                   <p class="small text-secondary mb-3">
-                    Tinggalkan layar sejenak, amati objek atau petunjuk nyata di lokasi yang telah diizinkan guru, lalu centang langkah yang telah kamu laksanakan:
+                    Ikuti langkah di bawah ini bersama izin guru, lalu centang kotak setelah selesai:
                   </p>
 
                   <!-- Dynamic Interactive Checklist -->
@@ -330,7 +349,7 @@
                 </div>
 
                 <div class="pt-3 border-top text-center">
-                  <p class="small text-muted mb-2">Sudah mengamati dan menemukan petunjuk nyata di sekolah?</p>
+                  <p class="small text-muted mb-2">Sudah menemukan petunjuk nyata di sekolah?</p>
                   <button type="button" class="btn btn-sibaca-yellow w-100 py-3 fw-bold fs-6 justify-content-center" onclick="goToReportForm()">
                     <i class="bi bi-pencil-square me-2"></i> Saya Menemukan Petunjuk! Isi Laporan ➔
                   </button>
@@ -358,7 +377,7 @@
           </div>
 
           <!-- HTML Form with action="#" and method="post" for future PHP/MySQL POST -->
-          <form id="formLaporanDetektif" action="#" method="post" data-sibaca-form novalidate>
+          <form id="formLaporanDetektif" action="#" method="post" novalidate>
             <!-- Semantic Hidden Fields for Backend Integration -->
             <input type="hidden" name="level_id" id="report_level_id" value="1">
             <input type="hidden" name="quest_id" id="report_quest_id" value="quest_lvl_1">
@@ -438,7 +457,7 @@
                       <i class="bi bi-send-check-fill me-2"></i> Kirim Laporan Detektif ➔
                     </button>
                     <div class="small text-muted text-center mt-2" style="font-size: 0.78rem;">
-                      <i class="bi bi-info-circle me-1"></i> Data laporan ini disiapkan dengan struktur atribut form untuk penyimpanan PHP Native & MySQL.
+                      <i class="bi bi-journal-check me-1 text-primary"></i> Laporanmu akan tersimpan otomatis di Jurnal Bukti Detektif.
                     </div>
                   </div>
                 </div>
@@ -484,9 +503,9 @@
             <!-- Dynamic action buttons -->
           </div>
 
-          <!-- Frontend Demo Disclaimer -->
-          <div class="small text-muted mt-3" style="font-size: 0.75rem;">
-            <i class="bi bi-shield-check me-1"></i> Simulasi frontend: Progres disimpan ke sesi peramban dan siap dihubungkan ke tabel database MySQL.
+          <!-- Friendly Note -->
+          <div class="small text-muted mt-3" style="font-size: 0.8rem;">
+            <i class="bi bi-shield-check text-success me-1"></i> Progres dan lencana detektifmu sudah dicatat di perangkat ini.
           </div>
         </div>
       </section>
@@ -822,36 +841,51 @@
         <!-- Modal Body -->
         <div class="quest-modal-body">
           
-          <!-- Location & Status Meta -->
+          <!-- Location, Status & TTS -->
           <div class="p-3 bg-light rounded-4 border mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div id="modalLevelLocation" class="fw-bold text-navy">
               <i class="bi bi-geo-alt-fill text-danger me-1"></i>Ruang Kelas
             </div>
-            <div id="modalLevelStatusBadge">
-              <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-1 rounded-pill">Status: Tersedia</span>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" id="btnModalQuestTts">
+                <i class="bi bi-volume-up-fill text-primary me-1"></i> Dengarkan Misi
+              </button>
+              <div id="modalLevelStatusBadge">
+                <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-1 rounded-pill">Status: Tersedia</span>
+              </div>
             </div>
           </div>
 
-          <!-- Learning Objective -->
-          <div class="p-3 bg-info-subtle border border-info rounded-4 mb-3">
+          <!-- Tujuan Misi -->
+          <div class="mission-goal-banner mb-3">
             <strong class="text-navy small d-block mb-1">
-              <i class="bi bi-bullseye text-primary me-1"></i>Tujuan Pembelajaran Membaca:
+              <i class="bi bi-bullseye text-primary me-1"></i>Tujuan Misi:
             </strong>
-            <p class="small text-secondary mb-0" id="modalLevelObjective"></p>
+            <p class="small text-navy mb-0 fw-semibold" id="modalLevelObjective"></p>
           </div>
 
           <!-- Short Description -->
           <div class="mb-3">
             <h4 class="fs-6 fw-bold text-navy mb-1">
-              <i class="bi bi-card-text text-primary me-2"></i>Cerita & Deskripsi Kasus:
+              <i class="bi bi-card-text text-primary me-2"></i>Cerita Misi:
             </h4>
-            <p class="small text-secondary mb-0" id="modalLevelDescription" style="line-height: 1.6;"></p>
+            <p class="small text-secondary mb-0" id="modalLevelDescription" style="line-height: 1.65;"></p>
+          </div>
+
+          <!-- 3 Langkah Singkat Bermain -->
+          <div class="p-3 bg-light rounded-4 border mb-3">
+            <strong class="small text-navy d-block mb-2"><i class="bi bi-signpost-2-fill text-success me-1"></i>3 Langkah Misi:</strong>
+            <div class="row g-2 small text-secondary">
+              <div class="col-md-4"><span class="badge bg-primary rounded-pill me-1">1</span> Baca petunjuk</div>
+              <div class="col-md-4"><span class="badge bg-warning text-dark rounded-pill me-1">2</span> Amati dengan izin guru</div>
+              <div class="col-md-4"><span class="badge bg-success rounded-pill me-1">3</span> Isi laporan detektif</div>
+            </div>
           </div>
 
           <!-- Clue Highlight Preview -->
           <div id="modalCluePreviewBox" class="p-3 bg-warning-subtle border border-warning rounded-4 mb-3 d-none">
             <strong class="small text-warning-emphasis d-block mb-1">
-              <i class="bi bi-search me-1"></i>Petunjuk Awal:
+              <i class="bi bi-search me-1"></i>Petunjuk Pertama:
             </strong>
             <p class="small text-navy mb-0 fst-italic fw-bold" id="modalCluePreviewText"></p>
           </div>
@@ -859,13 +893,13 @@
           <!-- Specs & Equipment Info -->
           <div class="small text-muted py-2 px-3 bg-white rounded-3 border mb-3 d-flex justify-content-between flex-wrap gap-2">
             <span id="modalLevelSpecs">Estimasi: 10 Menit | Tingkat: Mudah | Hadiah: +100 XP</span>
-            <span><i class="bi bi-tools me-1 text-primary"></i>Peralatan: <strong id="modalLevelEquipment">Buku catatan</strong></span>
+            <span><i class="bi bi-tools me-1 text-primary"></i>Bawa: <strong id="modalLevelEquipment">Buku catatan</strong></span>
           </div>
 
           <!-- Safety Reminder -->
-          <div class="p-2 px-3 bg-light rounded-3 small text-muted" id="modalLevelSafety">
-            <i class="bi bi-shield-check text-success me-1"></i>
-            <strong>Aturan:</strong> Siswa hanya mengamati objek nyata di lokasi yang telah diizinkan guru. Dilarang mengambil barang tanpa izin.
+          <div class="safety-warning-banner mb-0 py-2 px-3" id="modalLevelSafety">
+            <i class="bi bi-shield-check text-danger fs-5"></i>
+            <span class="small"><strong>Aturan Keselamatan:</strong> Selalu minta izin guru, hanya mengamati tanpa mengambil barang orang lain, dan jauhi tempat berbahaya.</span>
           </div>
 
         </div>
@@ -875,6 +909,25 @@
           <!-- Populated by game.js: Kembali ke Peta & Mulai Misi -->
         </div>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Game & Panel Guru -->
+  <div class="modal fade" id="gameConfirmModal" tabindex="-1" aria-labelledby="gameConfirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h3 class="h5 fw-bold text-navy mb-0" id="gameConfirmTitle">Konfirmasi</h3>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body py-3 text-secondary small" id="gameConfirmBody">
+          Apakah kamu yakin ingin melanjutkan tindakan ini?
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" id="btnGameConfirmProceed">Ya, Lanjutkan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -889,10 +942,10 @@
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
   <!-- Quest Data (10 Level Modular Configuration) -->
-  <script src="/assets/js/quest-data.js"></script>
+  <script src="assets/js/quest-data.js"></script>
   <!-- Quest Engine JS (10-Level Dynamic Engine) -->
-  <script src="/assets/js/game.js"></script>
+  <script src="assets/js/game.js"></script>
 </body>
 </html>

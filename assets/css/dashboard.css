@@ -155,9 +155,9 @@ body.dashboard-body {
 
 .sidebar-section-title {
   font-family: 'Poppins', sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  color: var(--dash-text-light);
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 1px;
   padding: 0.5rem 0.85rem 0.35rem;
@@ -170,19 +170,20 @@ body.dashboard-body {
 }
 
 .sidebar-nav-item {
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .sidebar-nav-link {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 44px;
   padding: 0.65rem 0.95rem;
   border-radius: var(--dash-radius-sm);
   color: var(--dash-text);
   font-family: 'Poppins', sans-serif;
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   text-decoration: none;
   transition: all 0.2s ease;
   position: relative;
@@ -348,16 +349,16 @@ body.dashboard-body {
 }
 
 .topbar-icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--dash-border);
   background-color: var(--dash-white);
-  color: var(--dash-text-muted);
+  color: #475569;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   transition: all 0.2s ease;
   position: relative;
   cursor: pointer;
@@ -384,7 +385,8 @@ body.dashboard-body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 12px 4px 4px;
+  min-height: 44px;
+  padding: 4px 12px 4px 6px;
   background-color: var(--dash-bg);
   border: 1px solid var(--dash-border);
   border-radius: 9999px;
@@ -530,8 +532,9 @@ body.dashboard-body {
   color: #ffffff;
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
-  font-size: 0.92rem;
-  padding: 0.65rem 1.4rem;
+  font-size: 0.95rem;
+  min-height: 46px;
+  padding: 0.7rem 1.45rem;
   border-radius: 9999px;
   border: none;
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
@@ -554,8 +557,9 @@ body.dashboard-body {
   color: #0f2d59;
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
-  font-size: 0.92rem;
-  padding: 0.65rem 1.3rem;
+  font-size: 0.95rem;
+  min-height: 46px;
+  padding: 0.7rem 1.35rem;
   border-radius: 9999px;
   border: 1.5px solid #fed7aa;
   display: inline-flex;
@@ -1072,7 +1076,12 @@ body.dashboard-body {
 /* Responsive Utilities */
 @media (max-width: 575.98px) {
   .topbar-search-box {
-    display: none;
+    max-width: 170px;
+  }
+  .topbar-search-box input {
+    font-size: 0.8rem;
+    padding-left: 2rem;
+    padding-right: 0.75rem;
   }
 }
 
@@ -1142,7 +1151,8 @@ body.dashboard-body {
   color: #ffffff;
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  min-height: 44px;
   padding: 0.55rem 1.25rem;
   border-radius: 9999px;
   border: none;
@@ -1161,16 +1171,16 @@ body.dashboard-body {
 
 /* CRUD Action Buttons */
 .btn-action-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   border: 1px solid var(--dash-border);
   background-color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
-  color: var(--dash-text-muted);
+  font-size: 0.95rem;
+  color: #475569;
   transition: all 0.15s ease;
   cursor: pointer;
 }

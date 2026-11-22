@@ -11,7 +11,7 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Custom SIBACA CSS -->
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
   <nav class="navbar navbar-expand-lg navbar-sibaca" aria-label="Navigasi Utama SIBACA">
     <div class="container">
       <a class="navbar-brand navbar-brand-sibaca" href="index.html">
-        <img src="/assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
+        <img src="assets/images/logo-sibaca.svg" alt="SIBACA Logo" width="140" height="42">
       </a>
 
       <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSibacaNav" aria-controls="navbarSibacaNav" aria-expanded="false" aria-label="Buka menu navigasi">
@@ -55,10 +55,10 @@
         </ul>
 
         <div class="d-flex align-items-center gap-3">
-          <div class="user-profile-badge">
-            <img src="/assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
+          <a href="dashboard.html" class="user-profile-badge text-decoration-none" title="Buka Dashboard Siswa">
+            <img src="assets/images/mascot.jpg" alt="Foto Profil Siswa" width="32" height="32">
             <span>Halo, Siswa</span>
-          </div>
+          </a>
         </div>
       </div>
     </div>
@@ -77,38 +77,62 @@
         </ol>
       </nav>
 
+      <!-- Empty State if no evaluation submitted yet -->
+      <div id="evalEmptyState" class="sibaca-card p-5 text-center mb-4 d-none">
+        <div class="mb-3">
+          <img src="assets/images/mascot.jpg" alt="Mascot SIBACA" class="rounded-circle border shadow-sm" width="96" height="96">
+        </div>
+        <h1 class="h3 fw-bold text-navy mb-2">Belum Ada Hasil Evaluasi</h1>
+        <p class="text-secondary small mx-auto mb-4" style="max-width: 520px;">
+          Kamu belum mengerjakan Evaluasi Akhir Literasi pada sesi ini. Yuk, kerjakan soal evaluasi terlebih dahulu untuk melihat skor dan analisis kompetensimu!
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <a href="evaluasi.html" class="btn btn-sibaca-yellow px-4 py-2">
+            <i class="bi bi-pencil-square me-1"></i> Mulai Evaluasi Sekarang
+          </a>
+          <a href="dashboard.html" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+            Ke Dashboard Siswa
+          </a>
+        </div>
+      </div>
+
       <!-- Main Result Card -->
-      <div class="sibaca-card p-4 p-md-5 mb-4 position-relative overflow-hidden">
+      <div id="evalResultCard" class="sibaca-card p-4 p-md-5 mb-4 position-relative overflow-hidden">
         
         <div class="row g-4 align-items-center">
           <!-- Left Trophy & Final Score -->
           <div class="col-lg-5 text-center border-end-lg">
             <div class="mb-3">
-              <img src="/assets/images/trophy.jpg" alt="Piala Capaian Siswa" class="img-fluid" style="width: 150px; height: 150px; object-fit: contain;">
+              <img src="assets/images/trophy.jpg" alt="Piala Capaian Siswa" class="img-fluid" style="width: 150px; height: 150px; object-fit: contain;">
             </div>
-            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold fs-6 mb-2">
-              <i class="bi bi-patch-check-fill me-1"></i> Tuntas (Sangat Baik)
+            <span id="evalStatusBadge" class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-bold fs-6 mb-2">
+              <i class="bi bi-hourglass-split me-1"></i> Memuat Hasil...
             </span>
             <div class="display-3 fw-bold text-navy my-1 font-heading" id="displayScore">
-              95<span class="fs-4 text-muted">/100</span>
+              --<span class="fs-4 text-muted">/100</span>
             </div>
-            <p class="text-secondary small mb-3">Nilai Akhir Evaluasi Literasi Teks Informasi</p>
-            <div class="d-inline-flex gap-2">
-              <span class="badge bg-primary text-white rounded-pill px-3 py-1">Kategori: A</span>
-              <span class="badge bg-warning text-dark rounded-pill px-3 py-1">Predikat: Mahir</span>
+            <p class="text-secondary small mb-3" id="evalScoreSubtitle">Skor Pilihan Ganda (4 Soal Otomatis)</p>
+            <div class="d-inline-flex gap-2 flex-wrap justify-content-center">
+              <span id="evalCategoryBadge" class="badge bg-primary text-white rounded-pill px-3 py-1">Kategori: -</span>
+              <span id="evalPredicateBadge" class="badge bg-warning text-dark rounded-pill px-3 py-1">Predikat: -</span>
             </div>
           </div>
 
           <!-- Right Student Info & Breakdown -->
           <div class="col-lg-7 ps-lg-4">
-            <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
               <div>
-                <h1 class="h3 fw-bold text-navy mb-1" id="studentDisplayName">Ahmad Rizky Pratama</h1>
-                <p class="small text-muted mb-0">NISN: <span id="studentDisplayNisn">0098472311</span> | Selesai pada: <span id="evalTime">Hari ini, 10:15 WIB</span></p>
+                <h1 class="h3 fw-bold text-navy mb-1" id="studentDisplayName">Peserta Didik SIBACA</h1>
+                <p class="small text-muted mb-0">NISN: <span id="studentDisplayNisn">-</span> | Selesai pada: <span id="evalTime">-</span></p>
               </div>
-              <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="window.print()">
-                <i class="bi bi-printer me-1"></i> Cetak Rapor
-              </button>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="btnReadEvalResult" class="btn btn-sm btn-light border rounded-pill px-3">
+                  <i class="bi bi-volume-up-fill me-1 text-primary"></i> Bacakan Hasil &amp; Saran
+                </button>
+                <button type="button" id="btnPrintEval" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                  <i class="bi bi-printer me-1"></i> Cetak Rapor
+                </button>
+              </div>
             </div>
 
             <hr class="my-3">
@@ -118,44 +142,44 @@
             <!-- Bar 1 -->
             <div class="mb-3">
               <div class="d-flex justify-content-between small fw-semibold mb-1">
-                <span>1. Menemukan Gagasan Pokok & Ide Utama</span>
-                <span class="text-success">100%</span>
+                <span>1. Menemukan Gagasan Pokok & Ide Utama (Soal 1)</span>
+                <span id="compLabel1" class="text-muted">0%</span>
               </div>
               <div class="progress rounded-pill" style="height: 10px;">
-                <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: 100%"></div>
+                <div id="compBar1" class="progress-bar bg-success rounded-pill" role="progressbar" style="width: 0%"></div>
               </div>
             </div>
 
             <!-- Bar 2 -->
             <div class="mb-3">
               <div class="d-flex justify-content-between small fw-semibold mb-1">
-                <span>2. Mengidentifikasi Fakta & Data Kuantitatif</span>
-                <span class="text-primary">100%</span>
+                <span>2. Mengidentifikasi Fakta & Data Kuantitatif (Soal 2 &amp; 3)</span>
+                <span id="compLabel2" class="text-muted">0%</span>
               </div>
               <div class="progress rounded-pill" style="height: 10px;">
-                <div class="progress-bar bg-primary rounded-pill" role="progressbar" style="width: 100%"></div>
+                <div id="compBar2" class="progress-bar bg-primary rounded-pill" role="progressbar" style="width: 0%"></div>
               </div>
             </div>
 
             <!-- Bar 3 -->
             <div class="mb-3">
               <div class="d-flex justify-content-between small fw-semibold mb-1">
-                <span>3. Memahami Hubungan Kausalitas (Sebab-Akibat)</span>
-                <span class="text-info">100%</span>
+                <span>3. Memahami Hubungan Sebab-Akibat (Soal 4)</span>
+                <span id="compLabel3" class="text-muted">0%</span>
               </div>
               <div class="progress rounded-pill" style="height: 10px;">
-                <div class="progress-bar bg-info rounded-pill" role="progressbar" style="width: 100%"></div>
+                <div id="compBar3" class="progress-bar bg-info rounded-pill" role="progressbar" style="width: 0%"></div>
               </div>
             </div>
 
             <!-- Bar 4 -->
             <div class="mb-3">
               <div class="d-flex justify-content-between small fw-semibold mb-1">
-                <span>4. Menyintesis & Menyimpulkan Bacaan Mandiri</span>
-                <span class="text-warning">90%</span>
+                <span>4. Menyimpulkan Bacaan Sendiri (Soal 5 Uraian)</span>
+                <span id="compLabel4" class="text-warning-emphasis">Menunggu Penilaian Guru</span>
               </div>
-              <div class="progress rounded-pill" style="height: 10px;">
-                <div class="progress-bar bg-warning rounded-pill" role="progressbar" style="width: 90%"></div>
+              <div class="p-2 bg-light rounded-3 border small text-secondary" id="evalUraianPreview">
+                Belum ada jawaban uraian.
               </div>
             </div>
 
@@ -163,10 +187,10 @@
             <div class="p-3 bg-light rounded-4 border mt-4">
               <div class="d-flex align-items-center gap-2 mb-1">
                 <i class="bi bi-chat-heart-fill text-danger"></i>
-                <strong class="small text-navy">Catatan Umpan Balik Guru:</strong>
+                <strong class="small text-navy">Catatan Umpan Balik Otomatis:</strong>
               </div>
-              <p class="small text-secondary mb-0">
-                "Selamat! Kamu telah menerapkan seluruh 5 tahapan SQ3R secara disiplin. Analisis gagasan utama dan penarikan kesimpulanmu terstruktur dengan sangat baik. Pertahankan prestasimu!"
+              <p class="small text-secondary mb-0" id="evalTeacherFeedback">
+                Kerjakan evaluasi terlebih dahulu untuk melihat rekomendasi belajar.
               </p>
             </div>
 
@@ -181,7 +205,7 @@
           <i class="bi bi-house-door me-1"></i> Kembali ke Beranda
         </a>
         <div class="d-flex gap-2">
-          <a href="evaluasi.html" class="btn btn-outline-primary rounded-pill px-3">
+          <a href="evaluasi.html" id="btnRetryEval" class="btn btn-outline-primary rounded-pill px-3">
             <i class="bi bi-arrow-repeat me-1"></i> Coba Evaluasi Lagi
           </a>
           <a href="refleksi.html" class="btn btn-sibaca-yellow px-4">
@@ -197,25 +221,125 @@
   <!-- Shared Footer -->
   <footer class="footer-sibaca" role="contentinfo">
     <div class="container text-center small text-muted">
-      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Frontend Only.
+      &copy; 2026 SIBACA. Sistem Informasi Baca dan Pemahaman. Baca, Pahami, Temukan!
     </div>
   </footer>
 
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- SIBACA Core JS -->
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
   <script>
-    // Read saved eval data if present
-    try {
-      const saved = localStorage.getItem('sibaca_last_eval');
-      if (saved) {
-        const data = JSON.parse(saved);
-        if (data.name) document.getElementById('studentDisplayName').textContent = data.name;
-        if (data.nisn) document.getElementById('studentDisplayNisn').textContent = data.nisn;
-        if (data.submittedAt) document.getElementById('evalTime').textContent = `Hari ini, ${data.submittedAt}`;
+    (function () {
+      const emptyState = document.getElementById('evalEmptyState');
+      const resultCard = document.getElementById('evalResultCard');
+      const btnPrint = document.getElementById('btnPrintEval');
+      const btnRetry = document.getElementById('btnRetryEval');
+
+      btnPrint?.addEventListener('click', () => window.print());
+      btnRetry?.addEventListener('click', () => {
+        try {
+          sessionStorage.removeItem('sibaca_eval_deadline');
+        } catch (e) { /* ignore */ }
+      });
+
+      let data = null;
+      try {
+        const saved = localStorage.getItem('sibaca_last_eval');
+        if (saved) data = JSON.parse(saved);
+      } catch (e) {
+        data = null;
       }
-    } catch(e) {}
+
+      if (!data || typeof data.score !== 'number') {
+        resultCard?.classList.add('d-none');
+        emptyState?.classList.remove('d-none');
+        return;
+      }
+
+      const demoProfile = window.SIBACA?.getDemoProfile?.();
+      document.getElementById('studentDisplayName').textContent = data.name || demoProfile?.nama || 'Siswa SIBACA';
+      document.getElementById('studentDisplayNisn').textContent = data.nisn || demoProfile?.username || '-';
+      document.getElementById('evalTime').textContent = (data.submittedAt || 'Baru saja') + (data.timedOut ? ' (Waktu Habis)' : '');
+
+      const safeScore = Math.max(0, Math.min(100, Math.round(Number(data.score) || 0)));
+      const safePredikat = String(data.predikat || '-');
+
+      const displayScoreEl = document.getElementById('displayScore');
+      if (displayScoreEl) {
+        displayScoreEl.textContent = '';
+        displayScoreEl.appendChild(document.createTextNode(String(safeScore)));
+        const unitSpan = document.createElement('span');
+        unitSpan.className = 'fs-4 text-muted';
+        unitSpan.textContent = '/100';
+        displayScoreEl.appendChild(unitSpan);
+      }
+
+      const statusBadge = document.getElementById('evalStatusBadge');
+      if (statusBadge) {
+        statusBadge.textContent = '';
+        const iconEl = document.createElement('i');
+        if (data.statusTuntas) {
+          statusBadge.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold fs-6 mb-2';
+          iconEl.className = 'bi bi-patch-check-fill me-1';
+          statusBadge.appendChild(iconEl);
+          statusBadge.appendChild(document.createTextNode(` Tuntas (${safePredikat})`));
+        } else {
+          statusBadge.className = 'badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 fw-bold fs-6 mb-2';
+          iconEl.className = 'bi bi-exclamation-triangle-fill me-1';
+          statusBadge.appendChild(iconEl);
+          statusBadge.appendChild(document.createTextNode(` Perlu Penguatan (${safePredikat})`));
+        }
+      }
+
+      document.getElementById('evalCategoryBadge').textContent = `Kategori: ${data.kategori || '-'}`;
+      document.getElementById('evalPredicateBadge').textContent = `Predikat: ${data.predikat || '-'}`;
+      document.getElementById('evalScoreSubtitle').textContent = `Benar ${data.correctCount ?? 0} dari ${data.totalPg ?? 4} soal Pilihan Ganda (+1 Uraian)`;
+
+      const comp = data.competencies || {};
+      const setCompBar = (num, val) => {
+        const pct = Math.max(0, Math.min(100, Number(val) || 0));
+        const label = document.getElementById(`compLabel${num}`);
+        const bar = document.getElementById(`compBar${num}`);
+        if (label) {
+          label.textContent = `${pct}%`;
+          label.className = pct >= 70 ? 'text-success' : pct >= 50 ? 'text-warning-emphasis' : 'text-danger';
+        }
+        if (bar) bar.style.width = `${pct}%`;
+      };
+
+      setCompBar(1, comp.gagasanPokok);
+      setCompBar(2, comp.faktaData);
+      setCompBar(3, comp.kausalitas);
+
+      const label4 = document.getElementById('compLabel4');
+      const uraianPreview = document.getElementById('evalUraianPreview');
+      if (label4) {
+        label4.textContent = data.uraian ? 'Terkirim (Menunggu Nilai Guru)' : 'Kosong (Tidak Diisi)';
+      }
+      if (uraianPreview) {
+        uraianPreview.textContent = data.uraian ? `"${data.uraian}"` : 'Siswa belum menuliskan kesimpulan uraian pada soal nomor 5.';
+      }
+
+      const feedbackEl = document.getElementById('evalTeacherFeedback');
+      if (feedbackEl) {
+        if (data.score >= 85) {
+          feedbackEl.textContent = 'Luar biasa! Kamu mampu menemukan gagasan pokok, data angka, dan hubungan sebab-akibat dengan sangat akurat. Jawaban uraianmu juga tersimpan untuk dinilai guru.';
+        } else if (data.score >= 70) {
+          feedbackEl.textContent = 'Bagus! Sebagian besar pemahaman teksmu sudah tepat. Periksa kembali bagian yang belum sempurna sebelum melanjutkan ke lembar refleksi.';
+        } else {
+          feedbackEl.textContent = 'Tetap semangat! Coba baca ulang teks siklus air dengan langkah SQ3R (Survey, Question, Read, Recite, Review), lalu ulangi evaluasi ini.';
+        }
+      }
+
+      const btnReadEval = document.getElementById('btnReadEvalResult');
+      btnReadEval?.addEventListener('click', () => {
+        const studentName = data.name || demoProfile?.nama || 'Siswa SIBACA';
+        const adviceText = feedbackEl?.textContent || '';
+        const speechSummary = `Halo ${studentName}. Skor evaluasi pilihan gandamu adalah ${data.score} dari 100, dengan predikat ${data.predikat || 'Selesai'}. ${adviceText}`;
+        window.SIBACA?.speakText?.(speechSummary, btnReadEval, resultCard);
+      });
+    })();
   </script>
 </body>
 </html>
