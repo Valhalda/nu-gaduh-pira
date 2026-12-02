@@ -112,6 +112,8 @@
 
       if (res.ok && data && data.ok) {
         setAutosaveLabel(`Jawaban tersimpan otomatis (${data.saved_at_label || 'baru saja'})`);
+      } else {
+        setAutosaveLabel((data && data.message) ? data.message : 'Gagal menyimpan sementara — cek koneksi', true);
       }
     } catch (err) {
       setAutosaveLabel('Menunggu koneksi untuk menyimpan jawaban...', true);
@@ -240,9 +242,18 @@
     const { answered, total } = countAnswered();
     if (!examForm.checkValidity()) {
       examForm.classList.add('was-validated');
+      examForm.querySelectorAll('.eval-question-card').forEach((card) => {
+        const tipe = card.getAttribute('data-question-type');
+        const qid = card.getAttribute('data-question-id');
+        const filled = tipe === 'pilihan_ganda'
+          ? Boolean(card.querySelector(`input[name="answers[${qid}]"]:checked`))
+          : Boolean(card.querySelector(`textarea[name="essays[${qid}]"]`)?.value.trim());
+        card.style.borderColor = filled ? '' : '#f59e0b';
+      });
       const firstInvalid = examForm.querySelector(':invalid');
       if (firstInvalid) {
         firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.focus({ preventScroll: true });
       }
       window.SIBACA?.showSibacaToast?.(
         'Lengkapi Jawaban Evaluasi',
@@ -251,6 +262,9 @@
       );
       return;
     }
+    examForm.querySelectorAll('.eval-question-card').forEach((card) => {
+      card.style.borderColor = '';
+    });
 
     if (confirmSummaryEl) {
       confirmSummaryEl.textContent = `Kamu telah menjawab ${answered} dari ${total} soal. Setelah dikumpulkan, jawaban tidak dapat diubah lagi.`;

@@ -37,20 +37,38 @@ function require_login(): array
         redirect('login.php');
     }
 
-    $user = current_user();
+    $user = sibaca_refresh_session_user();
     if ($user === null) {
+        if (wants_json()) {
+            json_response([
+                'ok'      => false,
+                'error'   => 'unauthorized',
+                'message' => 'Sesi akun sudah tidak aktif atau berakhir. Silakan masuk kembali.',
+            ], 401);
+        }
         redirect('login.php');
     }
     return $user;
 }
 
 /**
- * Halaman khusus tamu (jika sudah login, langsung arahkan ke dashboard perannya).
+ * Halaman khusus tamu (jika sudah login dan aktif di DB, langsung arahkan ke dashboard perannya).
  */
 function require_guest(): void
 {
-    if (is_logged_in()) {
-        $home = role_home_url(current_user_role());
+    if (!is_logged_in()) {
+        return;
+    }
+
+    try {
+        $user = sibaca_refresh_session_user();
+    } catch (Throwable $e) {
+        error_log('[SIBACA Middleware Guest Check] ' . $e->getMessage());
+        $user = null;
+    }
+
+    if ($user !== null) {
+        $home = role_home_url($user['role']);
         header('Location: ' . $home, true, 302);
         exit;
     }

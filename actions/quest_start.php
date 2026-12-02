@@ -64,6 +64,10 @@ try {
 
     $pdo->beginTransaction();
 
+    $stmtUserLock = $pdo->prepare('SELECT id FROM users WHERE id = :uid LIMIT 1 FOR UPDATE');
+    $stmtUserLock->execute([':uid' => $userId]);
+    $stmtUserLock->fetchColumn();
+
     $stmtLock = $pdo->prepare(
         'SELECT id, status, revealed_clues_count, started_at
          FROM student_quest_progress

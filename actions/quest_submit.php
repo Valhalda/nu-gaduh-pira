@@ -141,6 +141,10 @@ try {
 
     $pdo->beginTransaction();
 
+    $stmtUserLock = $pdo->prepare('SELECT id FROM users WHERE id = :uid LIMIT 1 FOR UPDATE');
+    $stmtUserLock->execute([':uid' => $userId]);
+    $stmtUserLock->fetchColumn();
+
     $stmtLock = $pdo->prepare(
         'SELECT id, status, attempts_count, xp_awarded
          FROM student_quest_progress
@@ -365,6 +369,7 @@ try {
     }
 
     $pdo->commit();
+    sibaca_sync_session_xp($pdo, $userId);
 
     $payload = sibaca_get_game_payload($pdo, $userId, $isTeacherOrAdmin);
 

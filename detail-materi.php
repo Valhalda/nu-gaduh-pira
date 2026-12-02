@@ -193,7 +193,7 @@ $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\n+/', $r
       <div class="row g-4">
         <!-- Sidebar Navigation for Topics -->
         <div class="col-lg-3">
-          <div class="sibaca-card p-3 sticky-top" style="top: 85px; z-index: 10;">
+          <div class="sibaca-card p-3 sticky-lg-top" style="top: 85px; z-index: 10;">
             <h2 class="fs-6 fw-bold text-navy mb-3 px-2">Daftar Modul Belajar</h2>
             <div class="list-group list-group-flush gap-1">
               <?php foreach ($allMaterials as $sideItem): ?>
@@ -265,7 +265,7 @@ $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\n+/', $r
           <!-- Dynamic Topic Card -->
           <div class="sibaca-card p-4 p-md-5 animate-fade-in" id="topicDetailContainer">
             <article class="topic-section">
-              <div class="d-flex align-items-center gap-3 mb-4">
+              <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
                 <div class="<?= e($circleStyle['class']) ?> rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0" style="<?= e($circleStyle['style']) ?>">
                   <?= (int) $material['urutan_topik'] ?>
                 </div>
@@ -298,9 +298,9 @@ $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\n+/', $r
               <?php if ($hasMiniQuiz): ?>
                 <!-- Quick Mini Quiz Form (Evaluated Server-Side) -->
                 <div class="p-4 bg-light rounded-4 border">
-                  <h3 class="fs-6 fw-bold text-navy mb-2">
+                  <h2 class="fs-6 fw-bold text-navy mb-2">
                     <i class="bi bi-question-circle-fill text-primary me-2"></i>Cek Pemahaman Kilat:
-                  </h3>
+                  </h2>
                   <p class="small text-muted mb-3"><?= e($material['cek_pertanyaan']) ?></p>
 
                   <?php if ($isCompleted): ?>
@@ -351,9 +351,9 @@ $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\n+/', $r
                 <div class="p-4 bg-light rounded-4 border">
                   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                     <div>
-                      <h3 class="fs-6 fw-bold text-navy mb-1">
+                      <h2 class="fs-6 fw-bold text-navy mb-1">
                         <i class="bi bi-bookmark-check-fill text-success me-2"></i>Konfirmasi Penyelesaian Materi
-                      </h3>
+                      </h2>
                       <p class="small text-muted mb-0">
                         Tandai materi ini selesai setelah kamu selesai membaca seluruh penjelasan di atas.
                       </p>
@@ -515,6 +515,9 @@ $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\n+/', $r
               feedbackBox.className = 'mt-3 alert alert-warning border-0 rounded-4 py-2 px-3 small';
               feedbackBox.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i> Silakan pilih salah satu jawaban terlebih dahulu ya!';
             }
+            const firstOpt = formQuiz.querySelector('input[name="jawaban_pemahaman"]');
+            firstOpt?.focus();
+            feedbackBox?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             return;
           }
           submitMaterialForm(formQuiz, btnQuiz, originalQuizHtml);

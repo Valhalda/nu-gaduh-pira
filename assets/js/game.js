@@ -35,7 +35,10 @@
     return /^bi-[a-z0-9-]+$/i.test(raw) ? raw : (fallback || 'bi-award-fill');
   }
 
+  const isServerMode = Boolean(window.SIBACA_GAME_BOOTSTRAP || window.SIBACA_GAME_CONFIG);
   const gameConfig = window.SIBACA_GAME_CONFIG || {};
+  const canAccessTeacherPanel = isServerMode ? Boolean(gameConfig.isTeacherOrAdmin) : true;
+  const LOCAL_STORAGE_KEY = 'sibaca_real_life_adventure_v2';
   const endpoints = gameConfig.endpoints || {
     quests: 'api/quests.php',
     start: 'actions/quest_start.php',
@@ -53,6 +56,171 @@
   let pendingChecklistQuest = null;
   let isSubmittingReport = false;
   let isSavingTeacher = false;
+
+  function loadLocalAdventureStore() {
+    let store = null;
+    try {
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (raw) store = JSON.parse(raw);
+    } catch (e) {
+      store = null;
+    }
+    if (!store || typeof store !== 'object') {
+      store = {};
+    }
+    if (typeof store.totalXP !== 'number' || Number.isNaN(store.totalXP)) store.totalXP = 0;
+    if (!Array.isArray(store.badges)) store.badges = [];
+    if (!store.levels || typeof store.levels !== 'object') store.levels = {};
+    if (!Array.isArray(store.evidenceLog)) store.evidenceLog = [];
+    if (!store.teacherOverrides || typeof store.teacherOverrides !== 'object') store.teacherOverrides = {};
+
+    const baseQuests = Array.isArray(window.QUEST_LEVELS_DATA) ? window.QUEST_LEVELS_DATA : [];
+    baseQuests.forEach((q, idx) => {
+      const lvl = q.levelNumber || (idx + 1);
+      if (!store.levels[lvl] || typeof store.levels[lvl] !== 'object') {
+        store.levels[lvl] = {
+          status: idx === 0 ? 'available' : 'locked',
+          revealedCluesCount: 1,
+          completedTasks: [],
+          attempts: 0,
+          lastHint: '',
+          submission: null
+        };
+      } else {
+        if (!store.levels[lvl].status) {
+          store.levels[lvl].status = idx === 0 ? 'available' : 'locked';
+        }
+        if (typeof store.levels[lvl].revealedCluesCount !== 'number' || store.levels[lvl].revealedCluesCount < 1) {
+          store.levels[lvl].revealedCluesCount = 1;
+        }
+        if (!Array.isArray(store.levels[lvl].completedTasks)) {
+          store.levels[lvl].completedTasks = [];
+        }
+      }
+    });
+    return store;
+  }
+
+  function saveLocalAdventureStore(store) {
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(store));
+    } catch (e) {
+      console.warn('Gagal menyimpan progres game ke localStorage:', e);
+    }
+  }
+
+  function getEffectiveLocalQuestConfig(baseQ, store) {
+    const lvl = baseQ.levelNumber || baseQ.id;
+    const ov = store.teacherOverrides?.[lvl] || store.teacherOverrides?.[baseQ.id] || {};
+    return {
+      ...baseQ,
+      ...ov,
+      questions: ov.questions ? { ...baseQ.questions, ...ov.questions } : baseQ.questions,
+      badge: ov.badge ? { ...baseQ.badge, ...ov.badge } : baseQ.badge
+    };
+  }
+
+  function buildLocalGameState() {
+    const store = loadLocalAdventureStore();
+    const baseQuests = Array.isArray(window.QUEST_LEVELS_DATA) ? window.QUEST_LEVELS_DATA : [];
+
+    let completedCount = 0;
+    const quests = baseQuests.map((rawQ, idx) => {
+      const q = getEffectiveLocalQuestConfig(rawQ, store);
+      const lvl = q.levelNumber || (idx + 1);
+      const lvlState = store.levels[lvl];
+      if (lvlState.status === 'completed') completedCount++;
+
+      const allClues = Array.isArray(q.clues) ? q.clues : [];
+      const revealedCount = Math.min(allClues.length, Math.max(1, parseInt(lvlState.revealedCluesCount, 10) || 1));
+      const completedTasks = Array.isArray(lvlState.completedTasks) ? lvlState.completedTasks : [];
+      const rawTasks = Array.isArray(q.tasks) ? q.tasks : [];
+
+      return {
+        id: q.id,
+        levelNumber: lvl,
+        questCode: `quest_lvl_${lvl}`,
+        title: q.title,
+        location: q.location,
+        description: q.description,
+        learningObjective: q.learningObjective,
+        difficulty: q.difficulty,
+        estimatedMinutes: q.estimatedMinutes,
+        equipment: Array.isArray(q.equipment) ? q.equipment : [],
+        clues: allClues.slice(0, revealedCount),
+        totalClues: allClues.length,
+        revealedCluesCount: revealedCount,
+        tasks: rawTasks.map((tText, tIdx) => ({
+          urutan: tIdx + 1,
+          text: tText,
+          completed: completedTasks.includes(tIdx + 1)
+        })),
+        questions: {
+          prompt: q.questions?.prompt || '',
+          options: (q.questions?.options || []).map((o, oIdx) => ({
+            id: oIdx + 1,
+            value: o.value,
+            text: o.text
+          })),
+          comprehensionPrompt: q.questions?.comprehensionPrompt || ''
+        },
+        rewardXP: q.rewardXP || 100,
+        badge: q.badge,
+        passCriteria: q.passCriteria || '',
+        safetyNotes: q.safetyNotes || '',
+        mapCoordinates: q.mapCoordinates || { x: 50, y: 50 },
+        lastHint: lvlState.lastHint || '',
+        statusPublikasi: q.statusPublikasi || 'dipublikasikan',
+        teacher: {
+          correctOption: q.questions?.correctOption || 'A',
+          hints: Array.isArray(q.hints) ? q.hints : [],
+          allClues
+        },
+        progress: {
+          status: lvlState.status,
+          attempts: lvlState.attempts || 0,
+          revealed_clues_count: revealedCount,
+          submission: lvlState.submission || null
+        }
+      };
+    });
+
+    const badges = baseQuests.map((rawQ, idx) => {
+      const q = getEffectiveLocalQuestConfig(rawQ, store);
+      const lvl = q.levelNumber || (idx + 1);
+      const isUnlocked = store.badges.includes(q.badge?.id) || store.levels[lvl]?.status === 'completed';
+      return {
+        id: q.badge?.id || `badge_${lvl}`,
+        levelNumber: lvl,
+        name: q.badge?.name || `Lencana Level ${lvl}`,
+        icon: q.badge?.icon || 'bi-award-fill',
+        color: q.badge?.color || '#0284c7',
+        description: q.badge?.description || '',
+        reward_xp: q.rewardXP || 100,
+        unlocked: isUnlocked
+      };
+    });
+
+    const unlockedBadgesCount = badges.filter(b => b.unlocked).length;
+    const totalLevels = quests.length || 10;
+
+    return {
+      summary: {
+        total_xp: store.totalXP,
+        completed_count: completedCount,
+        total_levels: totalLevels,
+        progress_pct: totalLevels > 0 ? Math.round((completedCount / totalLevels) * 100) : 0,
+        unlocked_badges: unlockedBadgesCount,
+        total_badges: badges.length || 10,
+        evidence_count: store.evidenceLog.length,
+        rank_name: 'Detektif Pemula',
+        rank_tier: 1
+      },
+      quests,
+      badges,
+      evidenceLog: store.evidenceLog
+    };
+  }
 
   function normalizeServerPayload(raw) {
     const summary = raw && raw.summary ? raw.summary : {
@@ -175,12 +343,18 @@
   });
 
   async function initAdventureApp() {
-    if (!gameState.quests.length) {
+    if (!isServerMode && Array.isArray(window.QUEST_LEVELS_DATA) && window.QUEST_LEVELS_DATA.length > 0) {
+      gameState = buildLocalGameState();
+    } else if (!gameState.quests.length) {
       try {
         const fresh = await apiGetJson(endpoints.quests);
         gameState = normalizeServerPayload(fresh);
       } catch (err) {
-        window.SIBACA?.showSibacaToast?.('Gagal Memuat Misi', err.message, 'warning');
+        if (Array.isArray(window.QUEST_LEVELS_DATA) && window.QUEST_LEVELS_DATA.length > 0) {
+          gameState = buildLocalGameState();
+        } else {
+          window.SIBACA?.showSibacaToast?.('Gagal Memuat Misi', err.message, 'warning');
+        }
       }
     }
 
@@ -188,7 +362,7 @@
     setupTabNavigation();
     setupFormValidation();
 
-    if (gameConfig.isTeacherOrAdmin && document.getElementById('formKelolaMisiGuru')) {
+    if (canAccessTeacherPanel && document.getElementById('formKelolaMisiGuru')) {
       setupTeacherForm();
     }
 
@@ -233,7 +407,7 @@
   }
 
   window.switchGameTab = function (tabName) {
-    if (tabName === 'teacher' && !gameConfig.isTeacherOrAdmin) {
+    if (tabName === 'teacher' && !canAccessTeacherPanel) {
       window.SIBACA?.showSibacaToast?.('Akses Terbatas', 'Panel Kelola Misi hanya untuk Guru dan Administrator.', 'warning');
       return;
     }
@@ -278,7 +452,7 @@
       }
       if (breadcrumb) breadcrumb.textContent = 'Jurnal Bukti Detektif';
       renderEvidenceJournal();
-    } else if (tabName === 'teacher' && gameConfig.isTeacherOrAdmin) {
+    } else if (tabName === 'teacher' && canAccessTeacherPanel) {
       const teachSec = document.getElementById('teacherPanelSection');
       if (teachSec) {
         teachSec.classList.remove('d-none');
@@ -671,6 +845,33 @@
     }
 
     try {
+      if (!isServerMode) {
+        const quest = findQuestById(questId);
+        if (!quest) throw new Error('Misi tidak ditemukan.');
+        const store = loadLocalAdventureStore();
+        const lvl = quest.levelNumber;
+        if (store.levels[lvl].status === 'available' || store.levels[lvl].status === 'locked') {
+          store.levels[lvl].status = 'in_progress';
+          saveLocalAdventureStore(store);
+        }
+        gameState = buildLocalGameState();
+        if (modalEl) {
+          bootstrap.Modal.getInstance(modalEl)?.hide();
+        }
+        renderAll();
+        const updatedQuest = findQuestById(questId);
+        window.SIBACA?.playSuccessChime?.();
+        window.SIBACA?.showSibacaToast?.(
+          `Misi Level ${updatedQuest?.levelNumber || ''} Dimulai!`,
+          'Status kini Sedang Diselidiki. Periksa petunjuk di Mode Investigasi!',
+          'info'
+        );
+        if (updatedQuest) {
+          showInvestigationView(updatedQuest);
+        }
+        return;
+      }
+
       const payload = await apiPostForm(endpoints.start, { quest_id: String(questId) });
       if (payload.quest) {
         replaceQuestInState(payload.quest);
@@ -796,6 +997,31 @@
     }
 
     try {
+      if (!isServerMode) {
+        const quest = findQuestById(questId);
+        if (!quest) throw new Error('Misi tidak ditemukan.');
+        const store = loadLocalAdventureStore();
+        const lvl = quest.levelNumber;
+        const allClues = Array.isArray(quest.teacher?.allClues) ? quest.teacher.allClues : quest.clues;
+        const total = allClues.length || 1;
+        const nextCount = actionName === 'reveal_all_clues'
+          ? total
+          : Math.min(total, (parseInt(store.levels[lvl].revealedCluesCount, 10) || 1) + 1);
+        store.levels[lvl].revealedCluesCount = nextCount;
+        if (store.levels[lvl].status === 'available') {
+          store.levels[lvl].status = 'in_progress';
+        }
+        saveLocalAdventureStore(store);
+        gameState = buildLocalGameState();
+        const refreshed = findQuestById(questId);
+        if (refreshed) {
+          currentActiveQuest = refreshed;
+          renderProgressiveClues(refreshed);
+        }
+        window.SIBACA?.playSuccessChime?.();
+        return;
+      }
+
       const payload = await apiPostForm(endpoints.hint, {
         quest_id: String(questId),
         action: actionName
@@ -914,6 +1140,15 @@
       });
     }
 
+    if (!isServerMode) {
+      const store = loadLocalAdventureStore();
+      if (store.levels[quest.levelNumber]) {
+        store.levels[quest.levelNumber].completedTasks = checkedOrders;
+        saveLocalAdventureStore(store);
+      }
+      return;
+    }
+
     if (isSavingChecklist) {
       pendingChecklistQuest = quest;
       return;
@@ -992,10 +1227,14 @@
     form.reset();
     form.classList.remove('was-validated');
 
-    document.getElementById('report_quest_db_id').value = String(quest.id);
-    document.getElementById('report_level_id').value = String(quest.levelNumber);
-    document.getElementById('report_quest_id').value = quest.questCode || `quest_lvl_${quest.levelNumber}`;
-    document.getElementById('report_tahap_quest').value = 'laporan_temuan';
+    const reportDbIdEl = document.getElementById('report_quest_db_id');
+    if (reportDbIdEl) reportDbIdEl.value = String(quest.id);
+    const reportLvlIdEl = document.getElementById('report_level_id');
+    if (reportLvlIdEl) reportLvlIdEl.value = String(quest.levelNumber);
+    const reportQuestIdEl = document.getElementById('report_quest_id');
+    if (reportQuestIdEl) reportQuestIdEl.value = quest.questCode || `quest_lvl_${quest.levelNumber}`;
+    const reportTahapEl = document.getElementById('report_tahap_quest');
+    if (reportTahapEl) reportTahapEl.value = 'laporan_temuan';
 
     const qData = quest.questions || { prompt: '', options: [], comprehensionPrompt: '' };
     document.getElementById('reportQuestionPrompt').textContent = `2. ${qData.prompt}`;
@@ -1102,6 +1341,11 @@
 
       if (!form.checkValidity() || !isRadioValid) {
         form.classList.add('was-validated');
+        const firstInvalid = form.querySelector(':invalid') || (!isRadioValid ? form.querySelector('#radioJawabanQuestGroup input[name="jawaban_quest"]') : null);
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstInvalid.focus({ preventScroll: true });
+        }
         window.SIBACA?.showSibacaToast?.(
           'Form Belum Lengkap',
           'Silakan isi seluruh kolom pengamatan dan pilih salah satu jawaban benda!',
@@ -1119,6 +1363,97 @@
       }
 
       try {
+        if (!isServerMode) {
+          const store = loadLocalAdventureStore();
+          const lvl = quest.levelNumber;
+          const lvlState = store.levels[lvl];
+          const selectedAns = selectedRadio.value;
+          const selectedOpt = (quest.questions?.options || []).find(o => o.value === selectedAns);
+          const selectedText = selectedOpt ? selectedOpt.text : selectedAns;
+          const correctOpt = quest.teacher?.correctOption || 'A';
+          const isCorrect = selectedAns === correctOpt;
+
+          const observation = document.getElementById('hasil_pengamatan')?.value.trim() || '';
+          const comprehension = document.getElementById('jawaban_pemahaman')?.value.trim() || '';
+          const conclusion = document.getElementById('kesimpulan_siswa')?.value.trim() || '';
+          const notes = document.getElementById('catatan_siswa')?.value.trim() || '';
+
+          const nextAttempt = (parseInt(lvlState.attempts, 10) || 0) + 1;
+          lvlState.attempts = nextAttempt;
+          lvlState.submission = { observation, answer: selectedAns, comprehension, conclusion, notes };
+
+          const dateString = new Date().toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          let xpAwarded = 0;
+          let unlockedNextLevel = null;
+          let hintText = '';
+
+          if (isCorrect) {
+            const wasAlreadyCompleted = lvlState.status === 'completed';
+            lvlState.status = 'completed';
+            lvlState.lastHint = '';
+            if (!wasAlreadyCompleted) {
+              xpAwarded = parseInt(quest.rewardXP, 10) || 100;
+              store.totalXP = (Number(store.totalXP) || 0) + xpAwarded;
+            }
+            if (quest.badge?.id && !store.badges.includes(quest.badge.id)) {
+              store.badges.push(quest.badge.id);
+            }
+            const nextLvlNum = lvl + 1;
+            if (store.levels[nextLvlNum] && store.levels[nextLvlNum].status === 'locked') {
+              store.levels[nextLvlNum].status = 'available';
+            }
+            const nextQuestObj = findQuestByLevel(nextLvlNum);
+            if (nextQuestObj) {
+              unlockedNextLevel = { id: nextQuestObj.id, levelNumber: nextQuestObj.levelNumber, title: nextQuestObj.title };
+            }
+          } else {
+            lvlState.status = 'submitted';
+            const hints = Array.isArray(quest.teacher?.hints) ? quest.teacher.hints : [];
+            hintText = hints[Math.min(Math.max(0, hints.length - 1), nextAttempt - 1)] || 'Baca kembali teks petunjuk pelan-pelan ya.';
+            lvlState.lastHint = hintText;
+          }
+
+          store.evidenceLog.unshift({
+            levelNumber: lvl,
+            title: quest.title,
+            location: quest.location,
+            dateString,
+            isCorrect,
+            xpEarned: xpAwarded,
+            attemptNumber: nextAttempt,
+            observation,
+            answer: selectedAns,
+            answerText: selectedText,
+            comprehension,
+            conclusion,
+            badge: isCorrect ? quest.badge : null
+          });
+
+          saveLocalAdventureStore(store);
+          gameState = buildLocalGameState();
+          const refreshed = findQuestById(quest.id);
+          if (refreshed) currentActiveQuest = refreshed;
+
+          const localPayload = {
+            ok: true,
+            is_correct: isCorrect,
+            selected_answer: selectedAns,
+            selected_text: selectedText,
+            pass_criteria: quest.passCriteria,
+            badge: quest.badge,
+            reward_xp: quest.rewardXP,
+            xp_awarded: xpAwarded,
+            unlocked_next_level: unlockedNextLevel,
+            attempt_number: nextAttempt,
+            hint: hintText,
+            message: isCorrect ? `Level ${lvl} selesai!` : 'Hampir tepat! Periksa petunjuk tambahan.'
+          };
+
+          renderAll();
+          renderResultSection(currentActiveQuest || quest, localPayload);
+          return;
+        }
+
         const formData = new FormData(form);
         const optId = selectedRadio.getAttribute('data-option-id') || '';
         if (optId) {
@@ -1337,7 +1672,7 @@
           <div class="badge-icon-disc" style="background: ${isUnlocked ? safeColor : '#cbd5e1'};">
             <i class="bi ${safeIcon}"></i>
           </div>
-          <h4 class="fs-6 fw-bold text-navy mb-1 mt-1">${esc(badge.name)}</h4>
+          <h3 class="fs-6 fw-bold text-navy mb-1 mt-1">${esc(badge.name)}</h3>
           <span class="badge ${isUnlocked ? 'bg-success-subtle text-success border border-success' : 'bg-light text-muted border'} rounded-pill small mb-2">
             ${isUnlocked ? '<i class="bi bi-check-circle-fill me-1"></i>Terbuka' : '<i class="bi bi-lock-fill me-1"></i>Terkunci (Level ' + safeLvlNum + ')'}
           </span>
@@ -1381,7 +1716,7 @@
             <span class="badge bg-primary text-white rounded-pill px-3 py-1 small fw-bold mb-1">
               Level ${parseInt(log.levelNumber, 10)}
             </span>
-            <h4 class="h5 fw-bold text-navy mb-0">${esc(log.title)}</h4>
+            <h3 class="h5 fw-bold text-navy mb-0">${esc(log.title)}</h3>
             <div class="small text-muted">
               <i class="bi bi-geo-alt-fill text-danger me-1"></i>Lokasi: <strong>${esc(log.location)}</strong> &bull; Waktu: ${esc(log.dateString || '-')}
             </div>
@@ -1438,6 +1773,11 @@
 
       if (!teacherForm.checkValidity()) {
         teacherForm.classList.add('was-validated');
+        const firstInvalid = teacherForm.querySelector(':invalid');
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstInvalid.focus({ preventScroll: true });
+        }
         window.SIBACA?.showSibacaToast?.('Form Guru Belum Lengkap', 'Silakan lengkapi seluruh kolom wajib sebelum menyimpan misi.', 'warning');
         return;
       }
@@ -1451,6 +1791,76 @@
       }
 
       try {
+        if (!isServerMode) {
+          const targetId = parseInt(document.getElementById('teacher_quest_id')?.value || document.getElementById('teacher_level_id')?.value || document.getElementById('teacherLevelSelect')?.value, 10) || 1;
+          const store = loadLocalAdventureStore();
+
+          const rawClues = (document.getElementById('teacher_teks_petunjuk')?.value || '')
+            .split('\n')
+            .map(l => l.trim())
+            .filter(Boolean)
+            .map((line, i) => {
+              const m = line.match(/^\[([^\]]+)\]:\s*(.+)$/);
+              return m ? { label: m[1].trim(), text: m[2].trim() } : { label: `Petunjuk ${i + 1}`, text: line };
+            });
+
+          const rawTasks = (document.getElementById('teacher_daftar_tugas')?.value || '')
+            .split('\n')
+            .map(l => l.trim())
+            .filter(Boolean);
+
+          const equipArr = (document.getElementById('teacher_peralatan_dibutuhkan')?.value || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
+
+          const currentQuest = findQuestById(targetId) || gameState.quests[0];
+          store.teacherOverrides[targetId] = {
+            title: document.getElementById('teacher_judul_quest')?.value.trim() || currentQuest?.title,
+            location: document.getElementById('teacher_lokasi_quest')?.value.trim() || currentQuest?.location,
+            difficulty: document.getElementById('teacher_tingkat_kesulitan')?.value || currentQuest?.difficulty,
+            estimatedMinutes: parseInt(document.getElementById('teacher_estimasi_menit')?.value, 10) || 15,
+            rewardXP: parseInt(document.getElementById('teacher_reward_xp')?.value, 10) || 100,
+            learningObjective: document.getElementById('teacher_tujuan_pembelajaran')?.value.trim() || currentQuest?.learningObjective,
+            equipment: equipArr,
+            safetyNotes: document.getElementById('teacher_catatan_keselamatan')?.value.trim() || currentQuest?.safetyNotes,
+            clues: rawClues.length ? rawClues : currentQuest?.teacher?.allClues,
+            tasks: rawTasks.length ? rawTasks : (currentQuest?.tasks || []).map(t => t.text),
+            hints: [
+              document.getElementById('teacher_hint_1')?.value.trim() || '',
+              document.getElementById('teacher_hint_2')?.value.trim() || ''
+            ].filter(Boolean),
+            statusPublikasi: document.getElementById('teacher_status_publikasi')?.value || 'dipublikasikan',
+            questions: {
+              prompt: document.getElementById('teacher_pertanyaan_quest')?.value.trim() || '',
+              options: [
+                { value: 'A', text: document.getElementById('teacher_opsi_a')?.value.trim() || '' },
+                { value: 'B', text: document.getElementById('teacher_opsi_b')?.value.trim() || '' },
+                { value: 'C', text: document.getElementById('teacher_opsi_c')?.value.trim() || '' },
+                { value: 'D', text: document.getElementById('teacher_opsi_d')?.value.trim() || '' }
+              ],
+              correctOption: document.getElementById('teacher_kunci_jawaban_acuan')?.value || 'A',
+              comprehensionPrompt: document.getElementById('teacher_pertanyaan_pemahaman_esai')?.value.trim() || ''
+            },
+            badge: {
+              name: document.getElementById('teacher_nama_lencana')?.value.trim() || currentQuest?.badge?.name || ''
+            }
+          };
+
+          saveLocalAdventureStore(store);
+          gameState = buildLocalGameState();
+          renderAll();
+          populateTeacherFormWithLevel(targetId);
+
+          window.SIBACA?.playSuccessChime?.();
+          window.SIBACA?.showSibacaToast?.(
+            'Konfigurasi Misi Disimpan!',
+            'Perubahan misi berhasil disimpan untuk sesi belajar ini.',
+            'success'
+          );
+          return;
+        }
+
         const formData = new FormData(teacherForm);
         const payload = await apiPostForm(endpoints.manage, formData);
 
@@ -1459,7 +1869,7 @@
         }
 
         renderAll();
-        const savedQid = parseInt(document.getElementById('teacher_quest_id')?.value, 10);
+        const savedQid = parseInt(document.getElementById('teacher_quest_id')?.value || document.getElementById('teacher_level_id')?.value, 10);
         populateTeacherFormWithLevel(savedQid);
 
         window.SIBACA?.playSuccessChime?.();
@@ -1489,7 +1899,10 @@
       levelSelector.value = String(quest.id);
     }
 
-    document.getElementById('teacher_quest_id').value = String(quest.id);
+    const tQuestIdEl = document.getElementById('teacher_quest_id');
+    if (tQuestIdEl) tQuestIdEl.value = String(quest.id);
+    const tLevelIdEl = document.getElementById('teacher_level_id');
+    if (tLevelIdEl) tLevelIdEl.value = String(quest.levelNumber);
     document.getElementById('teacher_judul_quest').value = quest.title || '';
     document.getElementById('teacher_lokasi_quest').value = quest.location || '';
     document.getElementById('teacher_tujuan_pembelajaran').value = quest.learningObjective || '';
@@ -1500,8 +1913,9 @@
       : (quest.equipment || '');
     document.getElementById('teacher_catatan_keselamatan').value = quest.safetyNotes || '';
 
-    const clueText = Array.isArray(quest.clues) && quest.clues.length > 0
-      ? quest.clues.map(c => `[${c.label}]: ${c.text}`).join('\n')
+    const allClues = Array.isArray(quest.teacher?.allClues) ? quest.teacher.allClues : quest.clues;
+    const clueText = Array.isArray(allClues) && allClues.length > 0
+      ? allClues.map(c => `[${c.label}]: ${c.text}`).join('\n')
       : '';
     document.getElementById('teacher_teks_petunjuk').value = clueText;
 
@@ -1531,13 +1945,25 @@
     document.getElementById('teacher_status_publikasi').value = quest.statusPublikasi || 'dipublikasikan';
   }
 
+  window.resetTeacherFormToDefault = function () {
+    if (isServerMode) return;
+    const store = loadLocalAdventureStore();
+    store.teacherOverrides = {};
+    saveLocalAdventureStore(store);
+    gameState = buildLocalGameState();
+    renderAll();
+    const qId = parseInt(document.getElementById('teacherLevelSelect')?.value, 10) || 1;
+    populateTeacherFormWithLevel(qId);
+    window.SIBACA?.showSibacaToast?.('Misi Direset', 'Seluruh konfigurasi misi dikembalikan ke standar awal SIBACA.', 'info');
+  };
+
   window.reloadTeacherFormFromServer = async function () {
     if (!gameConfig.isTeacherOrAdmin) return;
     try {
       const fresh = await apiGetJson(`${endpoints.quests}?include_teacher=1`);
       gameState = normalizeServerPayload(fresh);
       renderAll();
-      const qId = parseInt(document.getElementById('teacher_quest_id')?.value, 10) || (gameState.quests[0]?.id || 1);
+      const qId = parseInt(document.getElementById('teacher_quest_id')?.value || document.getElementById('teacher_level_id')?.value, 10) || (gameState.quests[0]?.id || 1);
       populateTeacherFormWithLevel(qId);
       window.SIBACA?.showSibacaToast?.('Data Dimuat Ulang', 'Konfigurasi misi terbaru berhasil dimuat dari database.', 'info');
     } catch (err) {
@@ -1546,7 +1972,7 @@
   };
 
   window.previewQuestFromTeacher = function () {
-    const qId = parseInt(document.getElementById('teacher_quest_id')?.value, 10);
+    const qId = parseInt(document.getElementById('teacher_quest_id')?.value || document.getElementById('teacher_level_id')?.value || document.getElementById('teacherLevelSelect')?.value, 10);
     const quest = findQuestById(qId);
     if (quest) {
       switchGameTab('map');

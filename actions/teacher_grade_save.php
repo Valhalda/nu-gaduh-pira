@@ -81,6 +81,26 @@ try {
 
         $pdo->beginTransaction();
         try {
+            $stmtLockSes = $pdo->prepare(
+                "SELECT es.*, e.kkm, e.judul_evaluasi
+                 FROM evaluation_sessions es
+                 INNER JOIN evaluations e ON e.id = es.evaluation_id
+                 WHERE es.id = :sid
+                 LIMIT 1
+                 FOR UPDATE"
+            );
+            $stmtLockSes->execute([':sid' => $sessionId]);
+            $sesRow = $stmtLockSes->fetch();
+
+            if ($sesRow === false || (int) $sesRow['user_id'] !== $ownerUserId) {
+                $pdo->rollBack();
+                $failAction(404, 'Sesi Tidak Ditemukan', 'Sesi evaluasi yang akan dinilai tidak ditemukan.', (int) $student['id']);
+            }
+            if (!in_array((string) $sesRow['status_sesi'], ['selesai', 'waktu_habis'], true)) {
+                $pdo->rollBack();
+                $failAction(409, 'Evaluasi Masih Berlangsung', 'Penilaian uraian hanya dapat diberikan setelah siswa menyelesaikan evaluasi.', (int) $student['id']);
+            }
+
             $stmtQWeights = $pdo->prepare(
                 'SELECT id, tipe_soal, bobot_skor
                  FROM evaluation_questions
@@ -218,6 +238,31 @@ try {
 
     $pdo->beginTransaction();
     try {
+        $stmtLockSub = $pdo->prepare(
+            "SELECT ls.*, l.judul_lkpd, l.skor_maks
+             FROM lkpd_submissions ls
+             INNER JOIN lkpd l ON l.id = ls.lkpd_id
+             WHERE ls.id = :sub_id
+             LIMIT 1
+             FOR UPDATE"
+        );
+        $stmtLockSub->execute([':sub_id' => $submissionId]);
+        $subRow = $stmtLockSub->fetch();
+
+        if ($subRow === false || (int) $subRow['user_id'] !== $ownerUserId) {
+            $pdo->rollBack();
+            $failAction(404, 'Pengumpulan Tidak Ditemukan', 'Pengumpulan E-LKPD yang akan dinilai tidak ditemukan.', (int) $student['id']);
+        }
+        $maxScore = max(1, min(100, (int) $subRow['skor_maks']));
+        if ($skorInt < 0 || $skorInt > $maxScore) {
+            $pdo->rollBack();
+            $failAction(422, 'Rentang Nilai Salah', 'Skor E-LKPD harus berada di antara 0 sampai ' . $maxScore . '.', (int) $student['id']);
+        }
+        if (!in_array((string) $subRow['status_pengerjaan'], ['terkumpul', 'dinilai'], true)) {
+            $pdo->rollBack();
+            $failAction(409, 'Belum Dikumpulkan', 'Siswa belum mengumpulkan E-LKPD ini secara final.', (int) $student['id']);
+        }
+
         $stmtUpd = $pdo->prepare(
             "UPDATE lkpd_submissions
              SET skor = :skor,

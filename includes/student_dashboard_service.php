@@ -222,15 +222,25 @@ function get_student_dashboard_stats(PDO $pdo, int $userId): array
     $stmtSq3r->execute([':uid' => $userId]);
     $sq3rRow = $stmtSq3r->fetch();
 
+    $stmtTotalSq3r = $pdo->query(
+        "SELECT COUNT(*) FROM sq3r_activities WHERE status_publikasi = 'dipublikasikan'"
+    );
+    $totalSq3r = max(1, (int) $stmtTotalSq3r->fetchColumn());
+
     $stmtSq3rCount = $pdo->prepare(
-        "SELECT COUNT(*) FROM sq3r_submissions WHERE user_id = :uid AND status = 'selesai'"
+        "SELECT COUNT(DISTINCT ss.sq3r_activity_id)
+         FROM sq3r_submissions ss
+         INNER JOIN sq3r_activities sa ON sa.id = ss.sq3r_activity_id AND sa.status_publikasi = 'dipublikasikan'
+         WHERE ss.user_id = :uid AND ss.status = 'selesai'"
     );
     $stmtSq3rCount->execute([':uid' => $userId]);
     $sq3rCompletedCount = (int) $stmtSq3rCount->fetchColumn();
 
     if ($sq3rCompletedCount > 0) {
-        $sq3rPct = 100;
-        $sq3rMeta = $sq3rCompletedCount . ' aktivitas SQ3R tuntas';
+        $sq3rPct = (int) min(100, round(($sq3rCompletedCount / $totalSq3r) * 100));
+        $sq3rMeta = $totalSq3r > 1
+            ? ($sq3rCompletedCount . ' dari ' . $totalSq3r . ' aktivitas SQ3R tuntas')
+            : ($sq3rCompletedCount . ' aktivitas SQ3R tuntas');
     } elseif ($sq3rRow !== false) {
         $filledSteps = 0;
         if (!empty($sq3rRow['jawaban_survey'])) $filledSteps++;
@@ -241,6 +251,9 @@ function get_student_dashboard_stats(PDO $pdo, int $userId): array
         $stepsDone = max((int) $sq3rRow['tahap_terakhir'], $filledSteps);
         $stepsDone = min(5, max(0, $stepsDone));
         $sq3rPct = (int) round(($stepsDone / 5) * 100);
+        if ($totalSq3r > 1) {
+            $sq3rPct = (int) min(95, round($sq3rPct / $totalSq3r));
+        }
         $sq3rMeta = $stepsDone . ' dari 5 langkah draft';
     } else {
         $sq3rPct = 0;
@@ -363,6 +376,7 @@ function get_student_dashboard_stats(PDO $pdo, int $userId): array
             FROM lkpd_submissions ls
             INNER JOIN lkpd l ON l.id = ls.lkpd_id
             WHERE ls.user_id = :uid3
+              AND ls.status_pengerjaan IN ('terkumpul', 'dinilai')
 
             UNION ALL
 

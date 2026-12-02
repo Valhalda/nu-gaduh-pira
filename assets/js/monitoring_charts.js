@@ -108,7 +108,7 @@
         x: padLeft - 6,
         y: y + 4,
         'text-anchor': 'end',
-        fill: '#64748b',
+        fill: '#475569',
         'font-size': 10,
       }, String(tickVal)));
     }
@@ -224,7 +224,7 @@
         x: padLeft - 6,
         y: y + 4,
         'text-anchor': 'end',
-        fill: '#64748b',
+        fill: '#475569',
         'font-size': 10,
       }, String(tickVal)));
     }
@@ -416,7 +416,7 @@
       x: cx,
       y: cy + 18,
       'text-anchor': 'middle',
-      fill: '#64748b',
+      fill: '#475569',
       'font-size': 10,
     }, config?.centerLabel || 'Siswa'));
 

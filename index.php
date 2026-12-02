@@ -91,7 +91,7 @@ $user = current_user();
 
       <!-- 6 Feature Cards Grid -->
       <section aria-labelledby="fiturHeading" class="mb-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <h2 id="fiturHeading" class="fs-4 fw-bold text-navy mb-0">Menu Pembelajaran</h2>
           <span class="badge bg-white text-secondary border px-3 py-2 rounded-pill fw-semibold">
             <i class="bi bi-mortarboard-fill text-primary me-1"></i> Literasi Teks Informasi
@@ -204,7 +204,7 @@ $user = current_user();
             <i class="bi bi-stars"></i>
           </div>
           <div>
-            <h4 class="fs-6 fw-bold text-navy mb-0">Tahukah Kamu?</h4>
+            <h2 class="fs-6 fw-bold text-navy mb-0">Tahukah Kamu?</h2>
             <p class="small text-muted mb-0">Membaca 15 menit setiap hari membantu daya ingat dan kosakata meningkat hingga 50%!</p>
           </div>
         </div>

@@ -9,6 +9,13 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
 $user = current_user();
+if ($user !== null) {
+    try {
+        $user = sibaca_refresh_session_user();
+    } catch (Throwable $e) {
+        error_log('[SIBACA API Auth Status] ' . $e->getMessage());
+    }
+}
 
 json_response([
     'ok'            => true,

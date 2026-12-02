@@ -39,6 +39,11 @@
   --dash-shadow-hover: 0 12px 28px -4px rgba(15, 23, 42, 0.1), 0 4px 8px -2px rgba(15, 23, 42, 0.05);
 }
 
+html,
+body.dashboard-body {
+  overflow-x: clip;
+}
+
 body.dashboard-body {
   background-color: var(--dash-bg);
   color: var(--dash-text);
@@ -251,6 +256,7 @@ body.dashboard-body {
 
 .sidebar-footer-btn {
   width: 100%;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -863,6 +869,7 @@ body.dashboard-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 0.65rem 0;
   border-bottom: 1px solid var(--dash-border-light);
 }
@@ -877,6 +884,7 @@ body.dashboard-body {
   gap: 10px;
   font-size: 0.85rem;
   font-weight: 600;
+  min-width: 0;
 }
 
 .progress-module-icon {
@@ -887,10 +895,18 @@ body.dashboard-body {
   align-items: center;
   justify-content: center;
   font-size: 0.95rem;
+  flex-shrink: 0;
 }
 
 .progress-module-bar-wrap {
   width: 130px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 420px) {
+  .progress-module-bar-wrap {
+    width: 96px;
+  }
 }
 
 .progress-tiny-bar {
@@ -925,7 +941,8 @@ body.dashboard-body {
 }
 
 .badge-mini-card.locked {
-  opacity: 0.6;
+  opacity: 0.85;
+  background-color: #f1f5f9;
 }
 
 .badge-mini-icon-disc {
@@ -1075,13 +1092,23 @@ body.dashboard-body {
 
 /* Responsive Utilities */
 @media (max-width: 575.98px) {
+  .dashboard-topbar {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+    gap: 0.65rem;
+  }
   .topbar-search-box {
-    max-width: 170px;
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
   }
   .topbar-search-box input {
-    font-size: 0.8rem;
-    padding-left: 2rem;
-    padding-right: 0.75rem;
+    font-size: 0.85rem;
+    padding-left: 2.2rem;
+    padding-right: 0.85rem;
+  }
+  .dash-card {
+    padding: 1.15rem;
   }
 }
 
@@ -1171,8 +1198,8 @@ body.dashboard-body {
 
 /* CRUD Action Buttons */
 .btn-action-icon {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   border: 1px solid var(--dash-border);
   background-color: #ffffff;

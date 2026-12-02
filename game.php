@@ -118,7 +118,7 @@ $configJson = json_encode([
 
       <!-- Header Card SIBACA Real-Life Adventure -->
       <section class="sibaca-header-card position-relative overflow-hidden mb-3" aria-labelledby="adventureMainHeading">
-        <div class="d-flex align-items-center gap-4">
+        <div class="d-flex align-items-start align-items-sm-center flex-column flex-sm-row gap-3 gap-sm-4">
           <div class="sibaca-header-card-icon" style="background: #e0f2fe; color: #0284c7;">
             <i class="bi bi-compass-fill"></i>
           </div>
@@ -228,6 +228,9 @@ $configJson = json_encode([
         <div class="row g-4">
           <!-- Left: Interactive School Map with 10 Markers -->
           <div class="col-xl-8 col-lg-7">
+            <div class="d-md-none small text-primary fw-semibold mb-2">
+              <i class="bi bi-arrows-expand-horizontal me-1"></i> Geser peta ke kiri atau kanan untuk melihat seluruh <?= $totalLevels ?> pos lokasi sekolah.
+            </div>
             <div class="game-map-wrapper">
               <div class="game-map-canvas" id="adventureMapCanvas" style="background-image: url('<?= e(asset_url('assets/images/school-adventure-map.jpg')) ?>');">
 
@@ -578,7 +581,7 @@ $configJson = json_encode([
             <div class="p-3 bg-light rounded-circle d-inline-flex mb-3">
               <i class="bi bi-folder2-open fs-1 text-muted"></i>
             </div>
-            <h4 class="h5 fw-bold text-navy mb-1">Belum Ada Bukti yang Dikumpulkan</h4>
+            <h3 class="h5 fw-bold text-navy mb-1">Belum Ada Bukti yang Dikumpulkan</h3>
             <p class="small text-secondary mb-3" style="max-width: 480px; margin: 0 auto;">
               Mulailah dari Level 1, lakukan investigasi di sekolah, dan kirim laporan untuk mengisi lembar jurnal buktimu!
             </p>
@@ -655,9 +658,9 @@ $configJson = json_encode([
                 <!-- Kolom Kiri: Metadata Quest & Lokasi -->
                 <div class="col-lg-6">
                   <div class="p-4 bg-white rounded-4 border mb-3">
-                    <h4 class="fs-6 fw-bold text-navy mb-3">
+                    <h3 class="fs-6 fw-bold text-navy mb-3">
                       <i class="bi bi-geo-alt-fill text-danger me-2"></i>Informasi &amp; Lokasi Lapangan
-                    </h4>
+                    </h3>
 
                     <div class="mb-3">
                       <label for="teacher_judul_quest" class="form-label-sibaca fw-bold">Judul Quest:</label>
@@ -710,9 +713,9 @@ $configJson = json_encode([
 
                   <!-- Petunjuk & Checklist Lapangan -->
                   <div class="p-4 bg-white rounded-4 border">
-                    <h4 class="fs-6 fw-bold text-navy mb-3">
+                    <h3 class="fs-6 fw-bold text-navy mb-3">
                       <i class="bi bi-card-checklist text-success me-2"></i>Petunjuk Teks &amp; Checklist Tugas Lapangan
-                    </h4>
+                    </h3>
 
                     <div class="mb-3">
                       <label for="teacher_teks_petunjuk" class="form-label-sibaca fw-bold">Teks Petunjuk Deskriptif untuk Siswa:</label>
@@ -729,9 +732,9 @@ $configJson = json_encode([
                 <!-- Kolom Kanan: Soal Pemahaman, Kunci Jawaban, & Publikasi -->
                 <div class="col-lg-6">
                   <div class="p-4 bg-white rounded-4 border mb-3">
-                    <h4 class="fs-6 fw-bold text-navy mb-3">
+                    <h3 class="fs-6 fw-bold text-navy mb-3">
                       <i class="bi bi-patch-question-fill text-primary me-2"></i>Soal Pemahaman Teks Informasi
-                    </h4>
+                    </h3>
 
                     <div class="mb-3">
                       <label for="teacher_pertanyaan_quest" class="form-label-sibaca fw-bold">Pertanyaan Identifikasi Quest:</label>
@@ -740,22 +743,22 @@ $configJson = json_encode([
 
                     <!-- 4 Opsi Jawaban -->
                     <div class="mb-3">
-                      <label class="form-label-sibaca fw-bold mb-2">Opsi Pilihan Jawaban (A, B, C, D):</label>
+                      <div class="form-label-sibaca fw-bold mb-2">Opsi Pilihan Jawaban (A, B, C, D):</div>
                       <div class="input-group mb-2">
                         <span class="input-group-text fw-bold">A</span>
-                        <input type="text" class="form-control" id="teacher_opsi_a" name="opsi_a" required>
+                        <input type="text" class="form-control" id="teacher_opsi_a" name="opsi_a" aria-label="Opsi A" required>
                       </div>
                       <div class="input-group mb-2">
                         <span class="input-group-text fw-bold">B</span>
-                        <input type="text" class="form-control" id="teacher_opsi_b" name="opsi_b" required>
+                        <input type="text" class="form-control" id="teacher_opsi_b" name="opsi_b" aria-label="Opsi B" required>
                       </div>
                       <div class="input-group mb-2">
                         <span class="input-group-text fw-bold">C</span>
-                        <input type="text" class="form-control" id="teacher_opsi_c" name="opsi_c" required>
+                        <input type="text" class="form-control" id="teacher_opsi_c" name="opsi_c" aria-label="Opsi C" required>
                       </div>
                       <div class="input-group mb-2">
                         <span class="input-group-text fw-bold">D</span>
-                        <input type="text" class="form-control" id="teacher_opsi_d" name="opsi_d" required>
+                        <input type="text" class="form-control" id="teacher_opsi_d" name="opsi_d" aria-label="Opsi D" required>
                       </div>
                     </div>
 
@@ -780,9 +783,9 @@ $configJson = json_encode([
 
                   <!-- Hints & Status Publikasi -->
                   <div class="p-4 bg-white rounded-4 border">
-                    <h4 class="fs-6 fw-bold text-navy mb-3">
+                    <h3 class="fs-6 fw-bold text-navy mb-3">
                       <i class="bi bi-lightbulb-fill text-warning me-2"></i>Petunjuk Bertahap (Hints) &amp; Status
-                    </h4>
+                    </h3>
 
                     <div class="mb-2">
                       <label for="teacher_hint_1" class="form-label-sibaca small fw-bold">Hint Percobaan 1 (Bila Salah):</label>
@@ -808,7 +811,7 @@ $configJson = json_encode([
                       </div>
                     </div>
 
-                    <div class="d-flex gap-2 pt-3 border-top">
+                    <div class="d-flex gap-2 pt-3 border-top flex-wrap">
                       <button type="submit" id="btnSaveTeacherQuest" class="btn btn-sibaca-yellow flex-grow-1 py-2 fw-bold">
                         <i class="bi bi-save me-1"></i> Simpan Konfigurasi Misi
                       </button>
@@ -831,7 +834,7 @@ $configJson = json_encode([
        MODAL DETAIL LEVEL
        ============================================================== -->
   <div class="modal fade" id="levelDetailModal" tabindex="-1" aria-labelledby="modalLevelTitle" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow-lg">
 
         <!-- Modal Header -->
@@ -920,7 +923,7 @@ $configJson = json_encode([
 
   <!-- Modal Konfirmasi Game -->
   <div class="modal fade" id="gameConfirmModal" tabindex="-1" aria-labelledby="gameConfirmTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow-lg">
         <div class="modal-header border-bottom-0 pb-0">
           <h3 class="h5 fw-bold text-navy mb-0" id="gameConfirmTitle">Konfirmasi</h3>

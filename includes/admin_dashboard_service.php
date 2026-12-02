@@ -72,15 +72,22 @@ function sibaca_get_admin_dashboard_data(PDO $pdo, array $actor, array $filters 
 
     $totalLearningActivities = $actMateriDone + $actSq3rDone + $actLkpdSub + $actPractice + $actEvalDone + $actQuestSub + $actReflections;
 
-    // 3. Statistik Penggunaan Fitur Game Global
-    $stmtGameStats = $pdo->query(
+    // 3. Statistik Penggunaan Fitur Game Global (selaras dengan filter rentang tanggal)
+    $gameDate = sibaca_build_date_clause('COALESCE(completed_at, started_at)', $df, $dt);
+    $stmtGameStats = $pdo->prepare(
         "SELECT
             COUNT(DISTINCT IF(status IN ('in_progress', 'submitted', 'completed'), user_id, NULL)) AS active_players,
             SUM(IF(status = 'completed', 1, 0)) AS completed_quests_total
-         FROM student_quest_progress"
+         FROM student_quest_progress
+         WHERE 1=1{$gameDate['sql']}"
     );
+    $stmtGameStats->execute($gameDate['params']);
     $gameRow = $stmtGameStats->fetch() ?: [];
-    $totalBadgesEarned = (int) $pdo->query('SELECT COUNT(*) FROM user_badges')->fetchColumn();
+
+    $badgeDate = sibaca_build_date_clause('earned_at', $df, $dt);
+    $stmtBadgeTotal = $pdo->prepare("SELECT COUNT(*) FROM user_badges WHERE 1=1{$badgeDate['sql']}");
+    $stmtBadgeTotal->execute($badgeDate['params']);
+    $totalBadgesEarned = (int) $stmtBadgeTotal->fetchColumn();
 
     // 4. Data Monitoring Siswa Lintas Kelas (memakai service terpusat yang sudah terfilter)
     $teacherStyleData = sibaca_get_teacher_dashboard_data($pdo, $actor, $parsedFilters);

@@ -19,11 +19,11 @@ function sibaca_evaluate_grade_meta(float $score, int $kkm = 70): array
     $rounded = (int) round($score);
     $effectiveKkm = max(1, min(100, $kkm));
 
-    if ($rounded >= 85) {
+    if ($rounded >= max(85, $effectiveKkm)) {
         return [
             'kategori'      => 'A',
             'predikat'      => 'Mahir',
-            'status_tuntas' => $rounded >= $effectiveKkm ? 1 : 0,
+            'status_tuntas' => 1,
         ];
     }
     if ($rounded >= $effectiveKkm) {
@@ -395,6 +395,17 @@ function sibaca_finalize_evaluation_session(
             }
         }
 
+        if (!$isTimedOut && $answeredCount === 0) {
+            if ($startedTx && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            return [
+                'ok'      => false,
+                'status'  => 422,
+                'message' => 'Belum ada satu pun soal evaluasi yang dijawab. Jawab soal terlebih dahulu sebelum mengumpulkan.',
+            ];
+        }
+
         if ($totalPgBobot > 0.0) {
             $skorPg = round(($earnedPgBobot / $totalPgBobot) * 100, 2);
         } elseif ($totalPgCount > 0) {
@@ -439,9 +450,9 @@ function sibaca_finalize_evaluation_session(
             ':uid'        => $userId,
         ]);
 
-        // Berikan XP idempoten 1x per (user_id, 'evaluasi', evaluation_id)
+        // Berikan XP idempoten 1x per (user_id, 'evaluasi', evaluation_id) hanya bila ada soal yang dijawab
         $xpAwarded = 0;
-        if (!$serverExpired || $answeredCount > 0) {
+        if ($answeredCount > 0) {
             $given = sibaca_award_xp(
                 $pdo,
                 $userId,
@@ -457,6 +468,7 @@ function sibaca_finalize_evaluation_session(
 
         if ($startedTx) {
             $pdo->commit();
+            sibaca_sync_session_xp($pdo, $userId);
         }
 
         return [

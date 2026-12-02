@@ -59,7 +59,7 @@ $chartsJson = json_encode($data['charts'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HE
 <body class="d-flex flex-column min-vh-100">
 
   <nav class="navbar navbar-expand-lg navbar-sibaca d-print-none" aria-label="Navigasi Panel Guru">
-    <div class="container">
+    <div class="container flex-wrap gap-2">
       <a class="navbar-brand navbar-brand-sibaca" href="<?= e(base_url('guru/index.php')) ?>">
         <img src="<?= e(asset_url('assets/images/logo-sibaca.svg')) ?>" alt="SIBACA Logo" width="140" height="42">
       </a>
@@ -324,7 +324,7 @@ $chartsJson = json_encode($data['charts'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HE
       <div class="row g-4 mb-4">
         <div class="col-lg-6">
           <div class="sibaca-card p-4 h-100 mb-0">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <h2 class="h6 fw-bold text-navy mb-0">
                 <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Siswa Perlu Perhatian
               </h2>
@@ -362,7 +362,7 @@ $chartsJson = json_encode($data['charts'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HE
 
         <div class="col-lg-6">
           <div class="sibaca-card p-4 h-100 mb-0">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <h2 class="h6 fw-bold text-navy mb-0">
                 <i class="bi bi-clipboard2-check text-primary me-2"></i>Antrean Penilaian Guru (LKPD &amp; Uraian Evaluasi)
               </h2>

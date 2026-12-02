@@ -212,12 +212,12 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
           </button>
 
           <div class="dropdown">
-            <div class="topbar-user-pill" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+            <button type="button" class="topbar-user-pill" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu Akun Siswa">
               <img src="<?= e(asset_url('assets/images/mascot.jpg')) ?>" alt="Foto Siswa" class="topbar-avatar" width="32" height="32">
               <span class="small fw-bold text-navy d-none d-md-inline" id="topbarStudentName">Halo, <?= e($firstName) ?></span>
               <i class="bi bi-chevron-down small text-muted"></i>
-            </div>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-4 p-2" style="width: 240px;">
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-4 p-2" style="width: 240px; max-width: calc(100vw - 2rem);">
               <li>
                 <span class="dropdown-item-text small text-muted" id="topbarStudentRoleLabel">
                   <?= e($u['kelas_nama']) ?> &middot; <?= e(strtoupper($u['role'])) ?>
@@ -650,7 +650,7 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
 
   <!-- Modal Prestasi Saya -->
   <div class="modal fade" id="modalPrestasiSaya" tabindex="-1" aria-labelledby="modalPrestasiTitle" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow">
         <div class="modal-header border-bottom-0 pb-0">
           <div>
@@ -682,7 +682,7 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
 
   <!-- Modal Notifikasi Belajar -->
   <div class="modal fade" id="modalNotifikasiBelajar" tabindex="-1" aria-labelledby="modalNotifTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow">
         <div class="modal-header border-bottom-0 pb-0">
           <div>
@@ -724,6 +724,7 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
   <script>
     window.SIBACA_SERVER_DASHBOARD = <?= $serverPayloadJson ?>;
     window.SIBACA_AUTH_USER = <?= json_encode($u, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+    window.SIBACA_CSRF_TOKEN = <?= json_encode(csrf_token(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="<?= e(asset_url('assets/js/main.js')) ?>"></script>

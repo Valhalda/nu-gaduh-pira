@@ -157,7 +157,7 @@ $reflectionConfigJson = json_encode([
 
       <!-- Header Card -->
       <div class="sibaca-header-card position-relative overflow-hidden mb-4">
-        <div class="d-flex align-items-center gap-4">
+        <div class="d-flex align-items-start align-items-sm-center flex-column flex-sm-row gap-3 gap-sm-4">
           <div class="sibaca-header-card-icon" style="background: #e0f2fe; color: #0284c7;">
             <i class="bi bi-chat-heart-fill"></i>
           </div>
@@ -203,13 +203,14 @@ $reflectionConfigJson = json_encode([
             <div class="mb-4">
               <label for="topik_refleksi" class="form-label-sibaca">Topik Pembelajaran:</label>
               <input type="text" class="form-control form-control-sibaca" id="topik_refleksi" name="topik_refleksi" maxlength="180" value="<?= e($selectedTopik) ?>" required>
+              <div class="invalid-feedback">Topik pembelajaran wajib diisi.</div>
             </div>
 
             <!-- Question 1: Tingkat Pemahaman -->
-            <div class="mb-4">
-              <label class="form-label-sibaca mb-2 d-block">
+            <fieldset class="mb-4">
+              <legend class="form-label-sibaca mb-2 d-block">
                 1. Bagaimana tingkat pemahamanmu terhadap materi teks informasi setelah menggunakan SIBACA?
-              </label>
+              </legend>
 
               <div class="row g-2">
                 <div class="col-md-4">
@@ -243,7 +244,7 @@ $reflectionConfigJson = json_encode([
                   </label>
                 </div>
               </div>
-            </div>
+            </fieldset>
 
             <!-- Question 2: Kesulitan Belajar -->
             <div class="mb-4">
@@ -258,6 +259,7 @@ $reflectionConfigJson = json_encode([
                   </option>
                 <?php endforeach; ?>
               </select>
+              <div class="invalid-feedback">Pilih salah satu kendala belajar yang kamu temui.</div>
             </div>
 
             <!-- Optional Detail Kendala -->
@@ -274,6 +276,7 @@ $reflectionConfigJson = json_encode([
                 3. Tahap mana dari metode SQ3R (Survey, Question, Read, Recite, Review) yang paling membantumu? Mengapa?
               </label>
               <textarea class="form-control form-control-sibaca" id="pengalaman_belajar" name="pengalaman_belajar" rows="3" minlength="5" placeholder="Contoh: Tahap Question sangat membantu saya karena membuat saya penasaran mencari jawaban saat mulai membaca..." required><?= e($selectedPengalaman) ?></textarea>
+              <div class="invalid-feedback">Ceritakan pengalaman belajarmu minimal 5 karakter.</div>
             </div>
 
             <!-- Question 4: Pesan & Saran Siswa -->
@@ -293,7 +296,7 @@ $reflectionConfigJson = json_encode([
 
             <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
               <a href="<?= e(base_url($editReflection !== null ? 'refleksi.php' : 'index.php')) ?>" class="btn btn-outline-secondary rounded-pill px-4">Batal</a>
-              <button type="submit" id="btnSubmitRefleksi" class="btn btn-sibaca-yellow px-5 py-2">
+              <button type="submit" id="btnSubmitRefleksi" class="btn btn-sibaca-yellow px-4 px-sm-5 py-2 w-100 w-sm-auto">
                 <span><?= $editReflection !== null ? 'Simpan Perubahan Refleksi' : 'Kirim Refleksi Saya' ?></span>
                 <i class="bi bi-send-fill ms-2"></i>
               </button>

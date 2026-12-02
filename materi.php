@@ -138,7 +138,7 @@ $getTopicStyle = static function (array $mat): array {
 
       <!-- Materi Header Card -->
       <div class="sibaca-header-card position-relative overflow-hidden mb-4">
-        <div class="d-flex align-items-center gap-4">
+        <div class="d-flex align-items-start align-items-sm-center flex-column flex-sm-row gap-3 gap-sm-4">
           <div class="sibaca-header-card-icon">
             <i class="bi bi-journal-bookmark-fill"></i>
           </div>
@@ -264,7 +264,7 @@ $getTopicStyle = static function (array $mat): array {
       <!-- Empty State Search Result -->
       <div id="materiEmptyState" class="sibaca-card text-center py-5 d-none mb-4">
         <i class="bi bi-search text-muted display-4 mb-3 d-block"></i>
-        <h3 class="h5 fw-bold text-navy">Materi Tidak Ditemukan</h3>
+        <h2 class="h5 fw-bold text-navy">Materi Tidak Ditemukan</h2>
         <p class="text-secondary small">Coba cari dengan kata kunci lain seperti "struktur", "pengertian", atau "ciri bahasa".</p>
         <button type="button" id="btnResetSearchMateri" class="btn btn-sm btn-outline-primary rounded-pill px-3">
           Tampilkan Semua Topik

@@ -119,6 +119,7 @@
       const firstInvalid = form.querySelector(':invalid');
       if (firstInvalid) {
         firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.focus({ preventScroll: true });
       }
       window.SIBACA?.showSibacaToast?.(
         'Lengkapi Refleksi',

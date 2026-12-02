@@ -32,6 +32,44 @@ function current_user(): ?array
     return $_SESSION['auth_user'];
 }
 
+/**
+ * Segarkan dan verifikasi data pengguna di session terhadap database (status aktif & role terkini).
+ * Jika akun dinonaktifkan atau tidak ditemukan lagi, session langsung dihancurkan.
+ */
+function sibaca_refresh_session_user(?PDO $pdo = null): ?array
+{
+    if (!is_logged_in()) {
+        return null;
+    }
+
+    $userId = (int) $_SESSION['auth_user']['id'];
+    $conn = $pdo ?? sibaca_db();
+    $dbUser = find_user_by_id($conn, $userId);
+
+    if ($dbUser === null || (int) $dbUser['is_active'] !== 1) {
+        sibaca_session_destroy_all();
+        sibaca_session_start();
+        set_flash(
+            'warning',
+            'Sesi Tidak Berlaku',
+            'Akunmu sedang tidak aktif atau tidak ditemukan. Silakan hubungi guru atau administrator sekolah.'
+        );
+        return null;
+    }
+
+    $_SESSION['auth_user'] = [
+        'id'              => (int) $dbUser['id'],
+        'username'        => (string) $dbUser['username'],
+        'nama_lengkap'    => (string) $dbUser['nama_lengkap'],
+        'role'            => (string) $dbUser['role'],
+        'preferensi_font' => (string) $dbUser['preferensi_font'],
+        'xp_total'        => (int) $dbUser['xp_total'],
+        'streak_hari'     => (int) $dbUser['streak_hari'],
+    ];
+
+    return $_SESSION['auth_user'];
+}
+
 function current_user_id(): int
 {
     return is_logged_in() ? (int) $_SESSION['auth_user']['id'] : 0;

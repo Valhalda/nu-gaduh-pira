@@ -61,6 +61,10 @@ try {
 
     $pdo->beginTransaction();
     try {
+        $stmtUserLock = $pdo->prepare('SELECT id FROM users WHERE id = :uid LIMIT 1 FOR UPDATE');
+        $stmtUserLock->execute([':uid' => $userId]);
+        $stmtUserLock->fetchColumn();
+
         $stmtExist = $pdo->prepare(
             'SELECT id, status, persen_baca, mini_quiz_passed, completed_at
              FROM material_progress
@@ -167,8 +171,19 @@ try {
                     ]);
                 }
             }
+        } elseif ($hasQuiz) {
+            $pdo->rollBack();
+            $quizRequiredMsg = 'Topik ini memiliki cek pemahaman kilat. Jawab cek pemahaman dengan benar untuk menuntaskan materi.';
+            if (wants_json()) {
+                json_response([
+                    'ok'      => false,
+                    'message' => $quizRequiredMsg,
+                ], 422);
+            }
+            set_flash('warning', 'Cek Pemahaman Diperlukan', $quizRequiredMsg);
+            redirect('detail-materi.php?id=' . $materialId);
         } else {
-            // Materi tanpa mini-quiz atau tombol "Tandai Selesai Membaca"
+            // Materi tanpa mini-quiz ("Tandai Selesai Membaca")
             $isCorrect = true;
             if ($existing !== false) {
                 $stmtUpd = $pdo->prepare(
@@ -207,6 +222,7 @@ try {
         }
 
         $pdo->commit();
+        sibaca_sync_session_xp($pdo, $userId);
     } catch (Throwable $inner) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();

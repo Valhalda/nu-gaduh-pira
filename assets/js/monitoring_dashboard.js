@@ -17,7 +17,12 @@
 
   // 2. Anti double-submit pada form penilaian guru di detail siswa
   document.querySelectorAll('.js-teacher-grade-form').forEach((form) => {
-    form.addEventListener('submit', () => {
+    form.addEventListener('submit', (e) => {
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        form.reportValidity();
+        return;
+      }
       const btn = form.querySelector('button[type="submit"]');
       if (btn && !btn.disabled) {
         btn.disabled = true;

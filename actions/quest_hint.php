@@ -75,6 +75,10 @@ try {
 
         $pdo->beginTransaction();
 
+        $stmtUserLock = $pdo->prepare('SELECT id FROM users WHERE id = :uid LIMIT 1 FOR UPDATE');
+        $stmtUserLock->execute([':uid' => $userId]);
+        $stmtUserLock->fetchColumn();
+
         $stmtLock = $pdo->prepare(
             'SELECT id, status, revealed_clues_count
              FROM student_quest_progress
@@ -172,6 +176,10 @@ try {
         $jsonChecklist = json_encode($cleanOrders);
 
         $pdo->beginTransaction();
+
+        $stmtUserLock = $pdo->prepare('SELECT id FROM users WHERE id = :uid LIMIT 1 FOR UPDATE');
+        $stmtUserLock->execute([':uid' => $userId]);
+        $stmtUserLock->fetchColumn();
 
         $stmtLock = $pdo->prepare(
             'SELECT id FROM student_quest_progress WHERE user_id = :uid AND quest_id = :qid LIMIT 1 FOR UPDATE'

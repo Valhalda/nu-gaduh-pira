@@ -106,7 +106,7 @@ $progressPct = $totalLkpd > 0 ? (int) min(100, round(($submittedCount / $totalLk
 
       <!-- Header Card -->
       <div class="sibaca-header-card position-relative overflow-hidden mb-4">
-        <div class="d-flex align-items-center gap-4">
+        <div class="d-flex align-items-start align-items-sm-center flex-column flex-sm-row gap-3 gap-sm-4">
           <div class="sibaca-header-card-icon" style="background: #ffe4e6; color: #f43f5e;">
             <i class="bi bi-journal-check"></i>
           </div>
@@ -277,7 +277,7 @@ $progressPct = $totalLkpd > 0 ? (int) min(100, round(($submittedCount / $totalLk
       <!-- Empty State Search/Filter Result -->
       <div id="lkpdEmptyState" class="sibaca-card text-center py-5 d-none mt-4">
         <i class="bi bi-search text-muted display-4 mb-3 d-block"></i>
-        <h3 class="h5 fw-bold text-navy">E-LKPD Tidak Ditemukan</h3>
+        <h2 class="h5 fw-bold text-navy">E-LKPD Tidak Ditemukan</h2>
         <p class="text-secondary small">Coba ubah kata kunci pencarian atau pilih filter "Semua".</p>
         <button type="button" id="btnResetSearchLkpd" class="btn btn-sm btn-outline-primary rounded-pill px-3">
           Tampilkan Semua E-LKPD

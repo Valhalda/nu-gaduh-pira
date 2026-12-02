@@ -65,7 +65,7 @@ $navItems = [
               <i class="bi bi-bell"></i>
               <span class="notification-badge" aria-hidden="true"></span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-3" aria-labelledby="notifDropdown" style="width: 280px;">
+            <ul class="dropdown-menu dropdown-menu-lg-end shadow-sm border-0 rounded-4 p-3" aria-labelledby="notifDropdown" style="width: 280px; max-width: calc(100vw - 2rem);">
               <li class="fw-bold text-navy small mb-2">Pemberitahuan Belajar</li>
               <li class="small text-muted py-1 border-bottom">
                 <i class="bi bi-check2-circle text-success me-1"></i> Selamat datang di SIBACA! Ayo mulai membaca teks informasi.
@@ -82,7 +82,7 @@ $navItems = [
               <img src="<?= e(asset_url('assets/images/mascot.jpg')) ?>" alt="Foto Profil Pengguna" width="32" height="32">
               <span><?= $navUser !== null ? 'Halo, ' . e($navFirstName) : 'Masuk Akun' ?></span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-2" aria-labelledby="userMenuButton" style="min-width: 230px;">
+            <ul class="dropdown-menu dropdown-menu-lg-end shadow-sm border-0 rounded-4 p-2" aria-labelledby="userMenuButton" style="min-width: 230px; max-width: calc(100vw - 2rem);">
               <?php if ($navUser !== null): ?>
                 <li>
                   <span class="dropdown-item-text small text-muted">

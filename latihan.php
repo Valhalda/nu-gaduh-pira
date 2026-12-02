@@ -310,7 +310,7 @@ $practiceClientConfig = json_encode([
 
         <!-- Header Card -->
         <div class="sibaca-header-card position-relative overflow-hidden mb-4">
-          <div class="d-flex align-items-center gap-4">
+          <div class="d-flex align-items-start align-items-sm-center flex-column flex-sm-row gap-3 gap-sm-4">
             <div class="sibaca-header-card-icon" style="background: #dcfce7; color: #059669;">
               <i class="bi bi-check2-square"></i>
             </div>
@@ -482,7 +482,7 @@ $practiceClientConfig = json_encode([
 
             <!-- Submit Button -->
             <div id="submitLatihanWrap" class="text-center pb-4<?= $isReviewMode ? ' d-none' : '' ?>">
-              <button type="submit" id="btnSubmitLatihan" class="btn btn-sibaca-yellow px-5 py-3 fs-6">
+              <button type="submit" id="btnSubmitLatihan" class="btn btn-sibaca-yellow px-4 px-sm-5 py-3 fs-6 w-100 w-sm-auto">
                 <i class="bi bi-check2-circle me-2"></i> Periksa Jawaban &amp; Lihat Skor
               </button>
             </div>
@@ -706,6 +706,7 @@ $practiceClientConfig = json_encode([
 
         if (firstUnanswered) {
           firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstUnanswered.querySelector('input[type="radio"]')?.focus({ preventScroll: true });
           window.SIBACA?.showSibacaToast?.(
             'Lengkapi Semua Soal',
             `Masih ada soal yang belum dijawab. Silakan pilih jawaban untuk semua ${config.totalSoal} soal.`,

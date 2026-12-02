@@ -78,7 +78,7 @@ if ($user !== null) {
 
       <!-- SQ3R Header Card -->
       <div class="sibaca-header-card position-relative overflow-hidden mb-4">
-        <div class="d-flex align-items-center gap-4">
+        <div class="d-flex align-items-start align-items-sm-center flex-column flex-sm-row gap-3 gap-sm-4">
           <div class="sibaca-header-card-icon" style="background: #e0f2fe; color: #0284c7;">
             <i class="bi bi-journal-text"></i>
           </div>

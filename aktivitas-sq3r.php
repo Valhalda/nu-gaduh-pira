@@ -230,7 +230,7 @@ $sq3rStateJson = json_encode([
                 </div>
                 <div class="flex-shrink-0">
                   <?php if ($isSelected): ?>
-                    <span class="btn btn-sm btn-primary rounded-pill px-3 disabled">Sedang Dibuka</span>
+                    <span class="badge bg-primary rounded-pill px-3 py-2 fw-semibold" aria-current="true">Sedang Dibuka</span>
                   <?php else: ?>
                     <a href="<?= e(base_url('aktivitas-sq3r.php?id=' . $itemId)) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
                       Buka
@@ -269,7 +269,7 @@ $sq3rStateJson = json_encode([
         <a href="<?= e(base_url('sq3r.php')) ?>" class="text-secondary fw-semibold small text-decoration-none">
           <i class="bi bi-arrow-left me-1"></i> Kembali ke panduan SQ3R
         </a>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
           <span id="sq3rSaveStatus" class="badge <?= $isSubmitted ? 'bg-success-subtle text-success' : ($submission !== null ? 'bg-info-subtle text-info-emphasis' : 'bg-white text-secondary') ?> border px-3 py-2 rounded-pill small fw-semibold">
             <?php if ($isSubmitted): ?>
               <i class="bi bi-lock-fill me-1"></i> Terkumpul (Hanya Baca)
@@ -348,9 +348,9 @@ $sq3rStateJson = json_encode([
             <!-- Right Question Options -->
             <div class="col-lg-6">
               <div class="p-4 bg-white rounded-4 border shadow-none">
-                <h3 class="h6 fw-bold text-primary mb-3">
+                <h2 class="h6 fw-bold text-primary mb-3">
                   <i class="bi bi-patch-question-fill me-1"></i> Pilih jawaban yang paling sesuai!
-                </h3>
+                </h2>
 
                 <?php
                   $savedSurvey = (string) ($submission['jawaban_survey'] ?? '');
@@ -480,7 +480,7 @@ $sq3rStateJson = json_encode([
             <!-- Helpful Question Guide -->
             <div class="col-lg-4">
               <div class="sibaca-card p-4 border bg-white h-100">
-                <h3 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Kata Tanya Bantuan (5W+1H):</h3>
+                <h2 class="fs-6 fw-bold text-navy mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Kata Tanya Bantuan (5W+1H):</h2>
                 <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-0">
                   <li class="p-2 bg-light rounded-3"><strong>Apa:</strong> Menanyakan fakta atau hal yang dibahas.</li>
                   <li class="p-2 bg-light rounded-3"><strong>Mengapa:</strong> Menanyakan alasan dan sebab-akibat penting.</li>

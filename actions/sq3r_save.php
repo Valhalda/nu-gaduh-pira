@@ -135,6 +135,10 @@ try {
 
     $pdo->beginTransaction();
     try {
+        $stmtUserLock = $pdo->prepare('SELECT id FROM users WHERE id = :uid LIMIT 1 FOR UPDATE');
+        $stmtUserLock->execute([':uid' => $userId]);
+        $stmtUserLock->fetchColumn();
+
         $stmtExisting = $pdo->prepare(
             'SELECT id, status
              FROM sq3r_submissions
@@ -256,6 +260,9 @@ try {
         }
 
         $pdo->commit();
+        if ($mode === 'submit') {
+            sibaca_sync_session_xp($pdo, $userId);
+        }
     } catch (Throwable $inner) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();

@@ -34,6 +34,10 @@
 }
 
 /* Global Reset & Base */
+html, body {
+  overflow-x: clip;
+}
+
 body {
   font-family: 'Nunito', sans-serif;
   font-size: 1rem;
@@ -742,33 +746,49 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 @media (max-width: 576px) {
   .hero-banner-container {
-    padding: 1.75rem 1.25rem 1.5rem;
+    padding: 1.5rem 1.15rem 1.35rem;
   }
   .hero-title {
-    font-size: 2rem;
+    font-size: 1.85rem;
+  }
+  .speech-bubble {
+    font-size: 0.78rem;
+    padding: 6px 12px;
+    top: 8px;
+    right: 8px;
+    max-width: calc(100% - 16px);
   }
   .sibaca-card {
-    padding: 1.25rem;
+    padding: 1.15rem;
   }
   .sibaca-header-card {
-    padding: 1.25rem;
+    padding: 1.15rem;
+    gap: 1rem;
+  }
+  .sibaca-header-card-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 1.5rem;
+  }
+  .reading-text-panel {
+    padding: 1.15rem;
   }
   .step-wizard-bar {
-    padding: 0 0.25rem;
-    gap: 4px;
+    padding: 0 0.15rem;
+    gap: 2px;
   }
   .step-wizard-bar::before {
-    top: 18px;
-    left: 1.25rem;
-    right: 1.25rem;
+    top: 17px;
+    left: 1rem;
+    right: 1rem;
   }
   .step-node-bubble {
-    width: 38px;
-    height: 38px;
-    font-size: 0.85rem;
+    width: 34px;
+    height: 34px;
+    font-size: 0.82rem;
   }
   .step-node-label {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
   }
 }
 
@@ -951,7 +971,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   color: #64748b;
 }
 
-.footer-sibaca h6 {
+.footer-sibaca h6,
+.footer-sibaca h2.footer-heading {
   font-size: 1rem;
   font-weight: 700;
   color: var(--sibaca-navy);
@@ -1009,9 +1030,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .speech-bubble,
+  .animate-fade-in {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Print Friendly */
 @media print {
-  .navbar-sibaca, .footer-sibaca, .btn-sibaca-yellow, .btn-sibaca-primary {
+  .navbar-sibaca, .footer-sibaca, .breadcrumb-sibaca, .btn-sibaca-yellow, .btn-sibaca-primary, .d-print-none {
     display: none !important;
   }
   body {

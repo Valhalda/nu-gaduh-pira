@@ -265,7 +265,7 @@ $evalConfigJson = json_encode([
 
       <!-- Header Card with Timer -->
       <div class="sibaca-header-card position-relative overflow-hidden mb-4">
-        <div class="d-flex align-items-center gap-4">
+        <div class="d-flex align-items-start align-items-sm-center flex-column flex-sm-row gap-3 gap-sm-4">
           <div class="sibaca-header-card-icon" style="background: #ffedd5; color: #ea580c;">
             <i class="bi bi-award-fill"></i>
           </div>
@@ -429,7 +429,7 @@ $evalConfigJson = json_encode([
           <div class="row g-4">
             <!-- Left Column: Reading Stimulus -->
             <div class="col-lg-5">
-              <div class="sibaca-card p-4 sticky-top" style="top: 85px; z-index: 10;">
+              <div class="sibaca-card p-4 sticky-lg-top" style="top: 85px; z-index: 10;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <span class="badge bg-warning-subtle text-warning-emphasis border rounded-pill px-3 py-1 fw-bold">
                     <i class="bi bi-file-text-fill me-1"></i> Teks Bacaan Soal
@@ -539,13 +539,14 @@ $evalConfigJson = json_encode([
                                 rows="4"
                                 placeholder="Tuliskan kesimpulan bacaan di sini..."
                                 required><?= e((string) ($saved['jawaban_uraian'] ?? '')) ?></textarea>
+                      <div class="invalid-feedback">Tuliskan jawaban uraianmu terlebih dahulu.</div>
                     <?php endif; ?>
                   </div>
                 <?php endforeach; ?>
 
                 <!-- Submit Button -->
                 <div class="text-end pt-3">
-                  <button type="submit" id="btnSubmitEvaluasi" class="btn btn-sibaca-yellow px-5 py-3 fs-6">
+                  <button type="submit" id="btnSubmitEvaluasi" class="btn btn-sibaca-yellow px-4 px-sm-5 py-3 fs-6 w-100 w-sm-auto">
                     <i class="bi bi-send-check-fill me-2"></i> Kumpulkan &amp; Selesaikan Evaluasi
                   </button>
                 </div>
@@ -557,7 +558,7 @@ $evalConfigJson = json_encode([
 
         <!-- Modal Konfirmasi Pengumpulan Evaluasi -->
         <div class="modal fade" id="evalConfirmModal" tabindex="-1" aria-labelledby="evalConfirmModalLabel" aria-hidden="true">
-          <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content border-0 rounded-4 shadow-lg">
               <div class="modal-header border-0 pb-0">
                 <h2 class="modal-title h5 fw-bold text-navy" id="evalConfirmModalLabel">

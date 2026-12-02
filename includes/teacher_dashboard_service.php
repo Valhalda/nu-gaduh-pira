@@ -266,7 +266,7 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
         $studentParams[] = $like;
     }
 
-    $studentSql .= ' ORDER BY c.nama_kelas ASC, s.nama_lengkap ASC';
+    $studentSql .= ' ORDER BY s.id ASC, ce.is_primary DESC, c.nama_kelas ASC, s.nama_lengkap ASC';
     $stmtStudents = $pdo->prepare($studentSql);
     $stmtStudents->execute($studentParams);
     $rawStudents = $stmtStudents->fetchAll();
@@ -275,7 +275,7 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
         return $emptyPayload;
     }
 
-    // Deduplikasi jika seorang siswa punya enrollment ganda, prioritaskan urutan query
+    // Deduplikasi jika seorang siswa punya enrollment ganda, prioritaskan kelas utama (is_primary DESC)
     $studentsMap = [];
     foreach ($rawStudents as $rs) {
         $sid = (int) $rs['id'];
@@ -283,6 +283,13 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
             $studentsMap[$sid] = $rs;
         }
     }
+    uasort($studentsMap, static function (array $a, array $b): int {
+        $clsCmp = strcasecmp((string) $a['nama_kelas'], (string) $b['nama_kelas']);
+        if ($clsCmp !== 0) {
+            return $clsCmp;
+        }
+        return strcasecmp((string) $a['nama_lengkap'], (string) $b['nama_lengkap']);
+    });
 
     $studentIds = array_keys($studentsMap);
     $stuPlaceholders = implode(',', array_fill(0, count($studentIds), '?'));
@@ -311,11 +318,12 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
     $sqDate = sibaca_build_date_clause('COALESCE(ss.submitted_at, ss.updated_at)', $df, $dt);
     $stmtSq = $pdo->prepare(
         "SELECT ss.user_id,
-                SUM(IF(ss.status = 'selesai', 1, 0)) AS done_count,
+                COUNT(DISTINCT IF(ss.status = 'selesai', ss.sq3r_activity_id, NULL)) AS done_count,
                 SUM(IF(ss.status = 'draft', 1, 0)) AS draft_count,
                 MAX(ss.tahap_terakhir) AS max_tahap,
                 MAX(COALESCE(ss.submitted_at, ss.updated_at)) AS last_at
          FROM sq3r_submissions ss
+         INNER JOIN sq3r_activities sa ON sa.id = ss.sq3r_activity_id AND sa.status_publikasi = 'dipublikasikan'
          WHERE ss.user_id IN ({$stuPlaceholders}){$sqDate['sql']}
          GROUP BY ss.user_id"
     );
@@ -368,7 +376,8 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
     $stmtEv = $pdo->prepare(
         "SELECT es.id, es.user_id, es.evaluation_id, es.status_sesi, es.submitted_at,
                 es.skor_pg, es.skor_uraian, es.skor_akhir, es.kategori_nilai, es.predikat,
-                es.status_tuntas, e.judul_evaluasi
+                es.status_tuntas, e.judul_evaluasi,
+                (SELECT COUNT(*) FROM evaluation_questions eq WHERE eq.evaluation_id = es.evaluation_id AND eq.tipe_soal = 'uraian') AS has_uraian_count
          FROM evaluation_sessions es
          INNER JOIN evaluations e ON e.id = es.evaluation_id
          WHERE es.user_id IN ({$stuPlaceholders})
@@ -395,7 +404,7 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
         if ($skor > $evByUid[$uid]['best_skor']) {
             $evByUid[$uid]['best_skor'] = $skor;
         }
-        if ($er['skor_uraian'] === null) {
+        if ($er['skor_uraian'] === null && (int) $er['has_uraian_count'] > 0) {
             $evByUid[$uid]['pending_essay_cnt']++;
         }
     }
@@ -465,7 +474,14 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
         $sqDone = $sq !== null ? (int) $sq['done_count'] : 0;
         $sqDraft = $sq !== null ? (int) $sq['draft_count'] : 0;
         $sqMaxTahap = $sq !== null ? (int) $sq['max_tahap'] : 0;
-        $sqPct = $sqDone > 0 ? 100 : ($sqDraft > 0 ? (int) min(95, round(($sqMaxTahap / 5) * 100)) : 0);
+        if ($sqDone > 0) {
+            $sqPct = $totalSq3rPub > 0 ? (int) min(100, round(($sqDone / $totalSq3rPub) * 100)) : 100;
+        } elseif ($sqDraft > 0) {
+            $draftPct = (int) min(95, round(($sqMaxTahap / 5) * 100));
+            $sqPct = $totalSq3rPub > 1 ? (int) min(95, round($draftPct / $totalSq3rPub)) : $draftPct;
+        } else {
+            $sqPct = 0;
+        }
 
         $lkSub = $lk !== null ? (int) $lk['submitted_count'] : 0;
         $lkGraded = $lk !== null ? (int) $lk['graded_count'] : 0;
@@ -667,9 +683,20 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
     $filteredStudentIds = array_map(static fn(array $s): int => (int) $s['id'], $monitoredStudents);
     $pendingLkpdList = [];
     $pendingEvalList = [];
+    $pendingLkpdTotal = 0;
+    $pendingEvalTotal = 0;
 
     if (!empty($filteredStudentIds)) {
         $fPlace = implode(',', array_fill(0, count($filteredStudentIds), '?'));
+
+        $stmtPendingLkpdCnt = $pdo->prepare(
+            "SELECT COUNT(*)
+             FROM lkpd_submissions ls
+             WHERE ls.user_id IN ({$fPlace})
+               AND ls.status_pengerjaan = 'terkumpul'"
+        );
+        $stmtPendingLkpdCnt->execute($filteredStudentIds);
+        $pendingLkpdTotal = (int) $stmtPendingLkpdCnt->fetchColumn();
 
         $stmtPendingLkpd = $pdo->prepare(
             "SELECT ls.id AS submission_id, ls.user_id, ls.submitted_at, ls.nama_pengirim,
@@ -685,6 +712,22 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
         );
         $stmtPendingLkpd->execute($filteredStudentIds);
         $pendingLkpdList = $stmtPendingLkpd->fetchAll();
+
+        $stmtPendingEvalCnt = $pdo->prepare(
+            "SELECT COUNT(*)
+             FROM evaluation_sessions es
+             WHERE es.user_id IN ({$fPlace})
+               AND es.status_sesi IN ('selesai', 'waktu_habis')
+               AND es.skor_uraian IS NULL
+               AND EXISTS (
+                   SELECT 1
+                   FROM evaluation_questions eq
+                   WHERE eq.evaluation_id = es.evaluation_id
+                     AND eq.tipe_soal = 'uraian'
+               )"
+        );
+        $stmtPendingEvalCnt->execute($filteredStudentIds);
+        $pendingEvalTotal = (int) $stmtPendingEvalCnt->fetchColumn();
 
         $stmtPendingEval = $pdo->prepare(
             "SELECT es.id AS session_id, es.user_id, es.submitted_at, es.skor_pg,
@@ -818,7 +861,7 @@ function sibaca_get_teacher_dashboard_data(PDO $pdo, array $actor, array $filter
             'total_xp'              => $sumXp,
             'avg_xp'                => $totalStudents > 0 ? (int) round($sumXp / $totalStudents) : 0,
             'attention_count'       => count($attentionList),
-            'pending_grade_count'   => count($pendingLkpdList) + count($pendingEvalList),
+            'pending_grade_count'   => $pendingLkpdTotal + $pendingEvalTotal,
         ],
         'attention_students' => $attentionList,
         'pending_grading'    => [

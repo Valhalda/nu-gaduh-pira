@@ -54,7 +54,7 @@ clear_old_input();
                     <img src="<?= e(asset_url('assets/images/mascot.jpg')) ?>" alt="Maskot Siswa SIBACA" class="rounded-circle border border-3 border-white shadow-sm" width="90" height="90">
                   </div>
                   <h1 class="h4 fw-bold text-white mb-2">Selamat Datang di SIBACA!</h1>
-                  <p class="small text-white-50 mb-0">
+                  <p class="small text-white mb-0" style="opacity: 0.92;">
                     Sistem Informasi Baca dan Pemahaman. Petualangan literasi teks informasi dengan metode 5 Langkah SQ3R.
                   </p>
                 </div>
@@ -98,17 +98,17 @@ clear_old_input();
                   <!-- Role Selector (Siswa / Guru / Admin) -->
                   <div class="btn-group w-100 mb-3" role="group" aria-label="Pilih Peran Akun">
                     <input type="radio" class="btn-check" name="role_user" id="roleSiswa" value="siswa" <?= $oldRole === 'siswa' ? 'checked' : '' ?>>
-                    <label class="btn btn-outline-primary py-2 fw-bold small" for="roleSiswa">
+                    <label class="btn btn-outline-primary py-2 fw-bold small d-inline-flex align-items-center justify-content-center" style="min-height: 44px;" for="roleSiswa">
                       <i class="bi bi-person-badge me-1"></i> Siswa
                     </label>
 
                     <input type="radio" class="btn-check" name="role_user" id="roleGuru" value="guru" <?= $oldRole === 'guru' ? 'checked' : '' ?>>
-                    <label class="btn btn-outline-primary py-2 fw-bold small" for="roleGuru">
+                    <label class="btn btn-outline-primary py-2 fw-bold small d-inline-flex align-items-center justify-content-center" style="min-height: 44px;" for="roleGuru">
                       <i class="bi bi-mortarboard me-1"></i> Guru
                     </label>
 
                     <input type="radio" class="btn-check" name="role_user" id="roleAdmin" value="admin" <?= $oldRole === 'admin' ? 'checked' : '' ?>>
-                    <label class="btn btn-outline-primary py-2 fw-bold small" for="roleAdmin">
+                    <label class="btn btn-outline-primary py-2 fw-bold small d-inline-flex align-items-center justify-content-center" style="min-height: 44px;" for="roleAdmin">
                       <i class="bi bi-gear me-1"></i> Admin
                     </label>
                   </div>
@@ -118,24 +118,26 @@ clear_old_input();
                     <label for="username" class="form-label-sibaca small">
                       NISN / Nama Pengguna:
                     </label>
-                    <div class="input-group">
+                    <div class="input-group has-validation">
                       <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
                       <input type="text" class="form-control form-control-sibaca border-start-0" id="username" name="username" value="<?= e($oldUsername) ?>" placeholder="Contoh: 0098472311 atau guru_sibaca" autocomplete="username" required>
+                      <div class="invalid-feedback">NISN atau nama pengguna wajib diisi.</div>
                     </div>
                   </div>
 
                   <!-- Password -->
                   <div class="mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
                       <label for="password" class="form-label-sibaca small mb-0">Kata Sandi:</label>
                       <span class="small text-muted">Lupa sandi? Hubungi guru/admin</span>
                     </div>
-                    <div class="input-group">
+                    <div class="input-group has-validation">
                       <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
                       <input type="password" class="form-control form-control-sibaca border-start-0" id="password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
-                      <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePasswordBtn" aria-label="Tampilkan sandi">
+                      <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePasswordBtn" aria-label="Tampilkan sandi" aria-pressed="false" style="min-width: 44px;">
                         <i class="bi bi-eye"></i>
                       </button>
+                      <div class="invalid-feedback">Kata sandi wajib diisi.</div>
                     </div>
                   </div>
 
@@ -176,6 +178,8 @@ clear_old_input();
       const togglePasswordBtn = document.getElementById('togglePasswordBtn');
       const btnPrefillUsername = document.getElementById('btnPrefillUsername');
 
+      const btnSubmitLogin = document.getElementById('btnSubmitLogin');
+
       btnPrefillUsername?.addEventListener('click', () => {
         if (usernameInput) usernameInput.value = '0098472311';
         const roleSiswa = document.getElementById('roleSiswa');
@@ -187,6 +191,8 @@ clear_old_input();
         if (!passwordInput) return;
         const isPass = passwordInput.getAttribute('type') === 'password';
         passwordInput.setAttribute('type', isPass ? 'text' : 'password');
+        togglePasswordBtn.setAttribute('aria-pressed', isPass ? 'true' : 'false');
+        togglePasswordBtn.setAttribute('aria-label', isPass ? 'Sembunyikan sandi' : 'Tampilkan sandi');
         togglePasswordBtn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
       });
 
@@ -195,6 +201,12 @@ clear_old_input();
           e.preventDefault();
           e.stopPropagation();
           formLogin.classList.add('was-validated');
+          formLogin.querySelector(':invalid')?.focus();
+          return;
+        }
+        if (btnSubmitLogin) {
+          btnSubmitLogin.disabled = true;
+          btnSubmitLogin.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span>Memproses Masuk...</span>';
         }
       });
     })();

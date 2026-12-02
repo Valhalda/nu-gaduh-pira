@@ -34,7 +34,7 @@ $authUserJson = json_encode($authUserPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON
         </div>
 
         <div class="col-lg-2 col-md-6">
-          <h6>Jelajahi</h6>
+          <h2 class="h6 footer-heading">Jelajahi</h2>
           <ul class="footer-links">
             <li><a href="<?= e(base_url('index.php')) ?>">Beranda</a></li>
             <li><a href="<?= e(base_url('materi.php')) ?>">Materi Belajar</a></li>
@@ -44,7 +44,7 @@ $authUserJson = json_encode($authUserPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON
         </div>
 
         <div class="col-lg-2 col-md-6">
-          <h6>Aktivitas</h6>
+          <h2 class="h6 footer-heading">Aktivitas</h2>
           <ul class="footer-links">
             <li><a href="<?= e(base_url('aktivitas-sq3r.php')) ?>">Misi SQ3R</a></li>
             <li><a href="<?= e(base_url('latihan.php')) ?>">Latihan Soal</a></li>
@@ -54,7 +54,7 @@ $authUserJson = json_encode($authUserPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON
         </div>
 
         <div class="col-lg-4 col-md-6">
-          <h6>Akun & Masukan</h6>
+          <h2 class="h6 footer-heading">Akun & Masukan</h2>
           <ul class="footer-links mb-3">
             <li><a href="<?= e(base_url('refleksi.php')) ?>"><i class="bi bi-chat-heart me-1"></i> Lembar Refleksi Pembelajaran</a></li>
             <li><a href="<?= e(base_url('hasil-evaluasi.php')) ?>"><i class="bi bi-trophy me-1"></i> Hasil & Analisis Nilai</a></li>

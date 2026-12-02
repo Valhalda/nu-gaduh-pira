@@ -55,7 +55,7 @@ $chartsJson = json_encode($data['charts'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HE
 <body class="d-flex flex-column min-vh-100">
 
   <nav class="navbar navbar-expand-lg navbar-sibaca d-print-none" aria-label="Navigasi Panel Admin">
-    <div class="container">
+    <div class="container flex-wrap gap-2">
       <a class="navbar-brand navbar-brand-sibaca" href="<?= e(base_url('admin/index.php')) ?>">
         <img src="<?= e(asset_url('assets/images/logo-sibaca.svg')) ?>" alt="SIBACA Logo" width="140" height="42">
       </a>

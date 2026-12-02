@@ -413,6 +413,7 @@
           window.location.href = phpRoutes[viewName];
           return;
         }
+        return;
       }
       window.location.href = `dashboard.html#${viewName}`;
       return;
@@ -591,7 +592,7 @@
 
     // 3. Terakhir Dipelajari (Continue Material)
     if (cm) {
-      const matUrl = safeRelativeSibacaUrl(cm.url, 'materi.html');
+      const matUrl = safeRelativeSibacaUrl(cm.url, window.SIBACA_SERVER_DASHBOARD ? 'materi.php' : 'materi.html');
       const matPct = Math.max(0, Math.min(100, Number(cm.persen_baca) || 0));
 
       const catEl = document.getElementById('continueMateriCategory');
@@ -1005,7 +1006,7 @@
         listContainer.innerHTML = unlockedItems.map(item => `
           <div class="col-md-6">
             <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
-              <div class="stat-icon-disc" style="background: ${esc(item.color || '#2563eb')}; color: #fff; width: 44px; height: 44px; font-size: 1.2rem;"><i class="bi ${esc(item.icon || 'bi-award-fill')}"></i></div>
+              <div class="stat-icon-disc" style="background: ${safeHexColor(item.color, '#2563eb')}; color: #fff; width: 44px; height: 44px; font-size: 1.2rem;"><i class="bi ${safeBiIcon(item.icon, 'bi-award-fill')}"></i></div>
               <div>
                 <div class="fw-bold text-navy small">${esc(item.nama_lencana)}</div>
                 <div class="text-muted" style="font-size: 0.75rem;">${esc(item.kategori)}</div>
@@ -1891,8 +1892,8 @@
               </ul>
             </div>
           </div>
-          <div class="badge-mini-icon-disc mx-auto mb-2" style="background-color: ${isUnlocked ? esc(item.color) : '#cbd5e1'}; width:50px; height:50px; font-size:1.5rem;">
-            <i class="bi ${esc(item.icon)}"></i>
+          <div class="badge-mini-icon-disc mx-auto mb-2" style="background-color: ${isUnlocked ? safeHexColor(item.color, '#2563eb') : '#cbd5e1'}; width:50px; height:50px; font-size:1.5rem;">
+            <i class="bi ${safeBiIcon(item.icon, 'bi-award-fill')}"></i>
           </div>
           <h4 class="fs-6 fw-bold text-navy mb-1">${esc(item.nama_lencana)}</h4>
           <div class="small text-muted mb-2">${esc(item.kategori)}</div>

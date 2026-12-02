@@ -61,6 +61,10 @@ try {
 
     $pdo->beginTransaction();
 
+    $stmtUserLock = $pdo->prepare('SELECT id FROM users WHERE id = :uid LIMIT 1 FOR UPDATE');
+    $stmtUserLock->execute([':uid' => $userId]);
+    $stmtUserLock->fetchColumn();
+
     $stmtActive = $pdo->prepare(
         "SELECT id, started_at, expires_at,
                 GREATEST(0, TIMESTAMPDIFF(SECOND, NOW(), expires_at)) AS remaining_seconds

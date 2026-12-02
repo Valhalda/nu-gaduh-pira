@@ -6,9 +6,12 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   const sq3rState = window.SIBACA_SQ3R_STATE || {};
+  const isServerMode = Boolean(window.SIBACA_SQ3R_STATE && window.SIBACA_SQ3R_STATE.saveUrl);
   const isLocked = Boolean(sq3rState.isSubmitted);
   const saveUrl = sq3rState.saveUrl || 'actions/sq3r_save.php';
-  const defaultRedirectUrl = sq3rState.redirectUrl || 'e-lkpd.php';
+  const defaultRedirectUrl = sq3rState.redirectUrl || (isServerMode ? 'e-lkpd.php' : 'e-lkpd.html');
+  const DRAFT_STORAGE_KEY = 'sibaca_sq3r_draft';
+  const CRUD_STORAGE_KEY = 'sibaca_crud_sq3r';
 
   const currentStepBadge = document.getElementById('stepCounter');
   const hiddenTahapSq3r = document.getElementById('hiddenTahapSq3r');
@@ -24,6 +27,57 @@ document.addEventListener('DOMContentLoaded', () => {
   let draftTimer = null;
   let isDraftSaving = false;
   let pendingDraftAfterCurrent = false;
+
+  function collectLocalFormValues() {
+    if (!formSq3r) return {};
+    const fd = new FormData(formSq3r);
+    return {
+      tahap_sq3r: String(currentStep),
+      jawaban_survey: String(fd.get('jawaban_survey') || ''),
+      catatan_survey: String(fd.get('catatan_survey') || ''),
+      pertanyaan_1: String(fd.get('pertanyaan_1') || ''),
+      pertanyaan_2: String(fd.get('pertanyaan_2') || ''),
+      kata_kunci: String(fd.get('kata_kunci') || ''),
+      gagasan_utama: String(fd.get('gagasan_utama') || ''),
+      informasi_penting: String(fd.get('informasi_penting') || ''),
+      penjelasan_siswa: String(fd.get('penjelasan_siswa') || ''),
+      jawaban_review_1: String(fd.get('jawaban_review_1') || ''),
+      kesimpulan: String(fd.get('kesimpulan') || ''),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function restoreLocalDraft() {
+    if (isServerMode || !formSq3r) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== 'object') return;
+
+      ['catatan_survey', 'pertanyaan_1', 'pertanyaan_2', 'kata_kunci', 'gagasan_utama', 'informasi_penting', 'penjelasan_siswa', 'kesimpulan'].forEach((field) => {
+        const el = formSq3r.querySelector(`[name="${field}"]`);
+        if (el && typeof draft[field] === 'string' && !el.value) {
+          el.value = draft[field];
+        }
+      });
+
+      ['jawaban_survey', 'jawaban_review_1'].forEach((radioName) => {
+        if (draft[radioName]) {
+          const radio = formSq3r.querySelector(`input[name="${radioName}"][value="${CSS.escape(String(draft[radioName]))}"]`);
+          if (radio) radio.checked = true;
+        }
+      });
+
+      const savedStep = parseInt(draft.tahap_sq3r, 10);
+      if (savedStep >= 1 && savedStep <= totalSteps) {
+        currentStep = savedStep;
+      }
+      setSaveStatus('saved', 'Draft dimuat dari perangkat');
+    } catch (e) {
+      // Ignore storage parse error
+    }
+  }
 
   function setSaveStatus(state, text) {
     if (!saveStatusEl) return;
@@ -95,6 +149,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const selected = panel.querySelector('input[name="jawaban_survey"]:checked');
       if (!selected) {
         if (showFeedback) {
+          const firstSurvey = panel.querySelector('input[name="jawaban_survey"]');
+          firstSurvey?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstSurvey?.focus({ preventScroll: true });
           window.SIBACA?.showSibacaToast('Pilih Jawaban Survey', 'Silakan pilih perkiraan topik bacaan terlebih dahulu.', 'warning');
         }
         return false;
@@ -105,22 +162,30 @@ document.addEventListener('DOMContentLoaded', () => {
       const q1 = document.getElementById('pertanyaan_1');
       if (q1 && !q1.value.trim()) {
         if (showFeedback) {
-          q1.focus();
+          q1.classList.add('is-invalid');
+          q1.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          q1.focus({ preventScroll: true });
+          q1.addEventListener('input', () => q1.classList.remove('is-invalid'), { once: true });
           window.SIBACA?.showSibacaToast('Tuliskan Pertanyaan', 'Silakan tuliskan setidaknya satu pertanyaan yang ingin kamu ketahui.', 'warning');
         }
         return false;
       }
+      q1?.classList.remove('is-invalid');
     }
 
     if (stepNum === 4) {
       const gagasan = document.getElementById('gagasan_utama');
       if (gagasan && !gagasan.value.trim()) {
         if (showFeedback) {
-          gagasan.focus();
+          gagasan.classList.add('is-invalid');
+          gagasan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          gagasan.focus({ preventScroll: true });
+          gagasan.addEventListener('input', () => gagasan.classList.remove('is-invalid'), { once: true });
           window.SIBACA?.showSibacaToast('Tuliskan Gagasan Utama', 'Ayo ceritakan kembali apa gagasan utama dari bacaan!', 'warning');
         }
         return false;
       }
+      gagasan?.classList.remove('is-invalid');
     }
 
     if (stepNum === 5) {
@@ -128,17 +193,24 @@ document.addEventListener('DOMContentLoaded', () => {
       const kesimpulan = document.getElementById('kesimpulan');
       if (!rev1) {
         if (showFeedback) {
+          const firstRev = panel.querySelector('input[name="jawaban_review_1"]');
+          firstRev?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstRev?.focus({ preventScroll: true });
           window.SIBACA?.showSibacaToast('Lengkapi Review', 'Silakan jawab pertanyaan gagasan utama pada tahap Review.', 'warning');
         }
         return false;
       }
       if (kesimpulan && !kesimpulan.value.trim()) {
         if (showFeedback) {
-          kesimpulan.focus();
+          kesimpulan.classList.add('is-invalid');
+          kesimpulan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          kesimpulan.focus({ preventScroll: true });
+          kesimpulan.addEventListener('input', () => kesimpulan.classList.remove('is-invalid'), { once: true });
           window.SIBACA?.showSibacaToast('Lengkapi Kesimpulan', 'Silakan tuliskan kesimpulan dari bacaan.', 'warning');
         }
         return false;
       }
+      kesimpulan?.classList.remove('is-invalid');
     }
 
     return true;
@@ -146,6 +218,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function saveDraftToServer(showSuccessToast = false) {
     if (!formSq3r || isLocked || isSubmitting) return;
+
+    if (!isServerMode) {
+      try {
+        const draft = collectLocalFormValues();
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+        const timeLabel = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        setSaveStatus('saved', `Draft tersimpan (${timeLabel})`);
+        if (showSuccessToast) {
+          window.SIBACA?.showSibacaToast('Draft Tersimpan', 'Catatan belajarmu tersimpan otomatis di perangkat ini.', 'info');
+        }
+      } catch (e) {
+        setSaveStatus('error', 'Gagal simpan draft');
+      }
+      return;
+    }
 
     if (isDraftSaving) {
       pendingDraftAfterCurrent = true;
@@ -307,6 +394,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const btnFinish = document.getElementById('btnFinalFinish');
       const originalBtnHtml = btnFinish ? btnFinish.innerHTML : '';
+      if (!isServerMode) {
+        if (btnFinish) {
+          btnFinish.disabled = true;
+          btnFinish.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Menyimpan...';
+        }
+        try {
+          const vals = collectLocalFormValues();
+          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ ...vals, tahap_sq3r: '5' }));
+          const rawCrud = localStorage.getItem(CRUD_STORAGE_KEY);
+          const list = rawCrud ? JSON.parse(rawCrud) : [];
+          const arr = Array.isArray(list) ? list : [];
+          const entry = {
+            id: 'sq3r-aktivitas-1',
+            judul_teks: 'Mengapa Kita Harus Menghemat Air?',
+            survey_note: vals.catatan_survey || vals.jawaban_survey || '-',
+            question_note: [vals.pertanyaan_1, vals.pertanyaan_2].filter(Boolean).join(' | '),
+            read_note: vals.kata_kunci || '-',
+            recite_note: vals.gagasan_utama || vals.penjelasan_siswa || '-',
+            review_note: vals.kesimpulan || '-',
+            status: 'Selesai',
+            tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+          };
+          const idx = arr.findIndex(item => String(item.id) === 'sq3r-aktivitas-1');
+          if (idx >= 0) {
+            arr[idx] = entry;
+          } else {
+            arr.unshift(entry);
+          }
+          localStorage.setItem(CRUD_STORAGE_KEY, JSON.stringify(arr));
+        } catch (err) { /* ignore storage errors */ }
+
+        setSaveStatus('locked', 'Terkumpul');
+        window.SIBACA?.playSuccessChime?.();
+        window.SIBACA?.showSibacaToast('Hebat Sekali!', 'Kamu telah menyelesaikan semua 5 tahapan SQ3R!', 'success');
+
+        const redirectTarget = formSq3r.getAttribute('data-redirect') || defaultRedirectUrl;
+        setTimeout(() => {
+          window.location.href = redirectTarget;
+        }, 1100);
+        return;
+      }
+
       if (btnFinish) {
         btnFinish.disabled = true;
         btnFinish.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Menyimpan ke Server...';
@@ -358,6 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  restoreLocalDraft();
   // Initialize starting step without jarring initial scroll
   showStep(currentStep, false);
 });

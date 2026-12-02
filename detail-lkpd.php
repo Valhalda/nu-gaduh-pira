@@ -325,6 +325,7 @@ $lkpdClientState = json_encode([
                     placeholder="<?= $isKelompok ? 'Kelompok Bintang 5' : 'Nama lengkap siswa' ?>"
                     required<?= $readonlyAttr ?>
                   >
+                  <div class="invalid-feedback">Nama pengirim atau kelompok wajib diisi.</div>
                 </div>
                 <div class="col-md-6">
                   <label for="kelas_siswa" class="form-label-sibaca small">Kelas:</label>
@@ -364,6 +365,7 @@ $lkpdClientState = json_encode([
                   placeholder="Tuliskan jawabanmu di sini..."
                   required<?= $readonlyAttr ?>
                 ><?= e($valGagasanUtama) ?></textarea>
+                <div class="invalid-feedback">Tuliskan gagasan utama terlebih dahulu.</div>
               </div>
 
               <!-- Question 2: Informasi Penting / Data Fakta -->
@@ -379,6 +381,7 @@ $lkpdClientState = json_encode([
                   placeholder="Tuliskan fakta atau data penting dari teks..."
                   required<?= $readonlyAttr ?>
                 ><?= e($valInformasiPenting) ?></textarea>
+                <div class="invalid-feedback">Tuliskan informasi penting dari teks bacaan.</div>
               </div>
 
               <!-- Question 3: Solusi / Jawaban LKPD -->
@@ -394,6 +397,7 @@ $lkpdClientState = json_encode([
                   placeholder="Tuliskan analisis atau jawaban lengkapmu..."
                   required<?= $readonlyAttr ?>
                 ><?= e($valJawabanLkpd) ?></textarea>
+                <div class="invalid-feedback">Tuliskan jawaban analisis lengkapmu di bagian ini.</div>
               </div>
 
               <!-- Catatan Diskusi LKPD -->
@@ -440,6 +444,30 @@ $lkpdClientState = json_encode([
 
     </div>
   </main>
+
+  <?php if (!$isSubmitted): ?>
+    <div class="modal fade" id="lkpdConfirmModal" tabindex="-1" aria-labelledby="lkpdConfirmTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header border-bottom-0 pb-0">
+            <h2 class="modal-title h5 fw-bold text-navy" id="lkpdConfirmTitle">
+              <i class="bi bi-send-check-fill text-primary me-2"></i>Kirim Lembar Kerja?
+            </h2>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body small text-secondary">
+            Setelah dikirim, lembar kerja E-LKPD ini akan masuk ke daftar penilaian guru dan ditampilkan dalam mode baca-saja. Pastikan semua jawaban sudah diperiksa dengan teliti.
+          </div>
+          <div class="modal-footer border-top-0 pt-0 flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Periksa Lagi</button>
+            <button type="button" class="btn btn-sibaca-yellow px-4" id="btnConfirmLkpdSubmit">
+              <i class="bi bi-check2-circle me-1"></i> Ya, Kirim Sekarang
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <?php require __DIR__ . '/includes/footer.php'; ?>
 
@@ -563,15 +591,14 @@ $lkpdClientState = json_encode([
         saveDraftToServer(true);
       });
 
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (isSubmitting || isLocked) return;
+      const confirmModalEl = document.getElementById('lkpdConfirmModal');
+      const confirmBtnEl = document.getElementById('btnConfirmLkpdSubmit');
+      const confirmModal = (confirmModalEl && typeof bootstrap !== 'undefined')
+        ? new bootstrap.Modal(confirmModalEl)
+        : null;
 
-        if (!form.checkValidity()) {
-          form.classList.add('was-validated');
-          window.SIBACA?.showSibacaToast('Isi Semua Bagian', 'Mohon lengkapi identitas dan seluruh pertanyaan E-LKPD terlebih dahulu.', 'warning');
-          return;
-        }
+      async function executeFinalSubmit() {
+        if (isSubmitting || isLocked) return;
 
         if (draftTimer) {
           clearTimeout(draftTimer);
@@ -626,6 +653,31 @@ $lkpdClientState = json_encode([
           updateStatusBadge('error', 'Gagal mengirim');
           window.SIBACA?.showSibacaToast('Gagal Mengirim', err?.message || 'Terjadi gangguan jaringan saat mengirim lembar kerja.', 'warning');
         }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isSubmitting || isLocked) return;
+
+        if (!form.checkValidity()) {
+          form.classList.add('was-validated');
+          const firstInvalid = form.querySelector(':invalid');
+          firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstInvalid?.focus({ preventScroll: true });
+          window.SIBACA?.showSibacaToast('Isi Semua Bagian', 'Mohon lengkapi identitas dan seluruh pertanyaan E-LKPD terlebih dahulu.', 'warning');
+          return;
+        }
+
+        if (confirmModal) {
+          confirmModal.show();
+        } else {
+          executeFinalSubmit();
+        }
+      });
+
+      confirmBtnEl?.addEventListener('click', () => {
+        confirmModal?.hide();
+        executeFinalSubmit();
       });
     })();
   </script>

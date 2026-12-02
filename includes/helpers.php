@@ -263,11 +263,36 @@ function sibaca_award_xp(
         ':uid' => $userId,
     ]);
 
-    if (isset($_SESSION['auth_user']['id']) && (int) $_SESSION['auth_user']['id'] === $userId) {
+    if (
+        !$pdo->inTransaction() &&
+        isset($_SESSION['auth_user']['id']) &&
+        (int) $_SESSION['auth_user']['id'] === $userId
+    ) {
         $_SESSION['auth_user']['xp_total'] = ((int) ($_SESSION['auth_user']['xp_total'] ?? 0)) + $xpAmount;
     }
 
     return true;
+}
+
+/**
+ * Sinkronkan nilai xp_total pada session dengan nilai final di database setelah transaksi commit.
+ */
+function sibaca_sync_session_xp(PDO $pdo, int $userId): int
+{
+    if ($userId <= 0) {
+        return 0;
+    }
+
+    $stmt = $pdo->prepare('SELECT xp_total FROM users WHERE id = :uid LIMIT 1');
+    $stmt->execute([':uid' => $userId]);
+    $val = $stmt->fetchColumn();
+    $xpTotal = $val !== false ? (int) $val : ((int) ($_SESSION['auth_user']['xp_total'] ?? 0));
+
+    if (isset($_SESSION['auth_user']['id']) && (int) $_SESSION['auth_user']['id'] === $userId) {
+        $_SESSION['auth_user']['xp_total'] = $xpTotal;
+    }
+
+    return $xpTotal;
 }
 
 /**

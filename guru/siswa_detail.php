@@ -58,7 +58,7 @@ $studentChartsJson = json_encode([
 <body class="d-flex flex-column min-vh-100">
 
   <nav class="navbar navbar-expand-lg navbar-sibaca d-print-none" aria-label="Navigasi Detail Siswa">
-    <div class="container">
+    <div class="container flex-wrap gap-2">
       <a class="navbar-brand navbar-brand-sibaca" href="<?= e(base_url('guru/index.php')) ?>">
         <img src="<?= e(asset_url('assets/images/logo-sibaca.svg')) ?>" alt="SIBACA Logo" width="140" height="42">
       </a>
@@ -290,12 +290,12 @@ $studentChartsJson = json_encode([
                   <input type="hidden" name="submission_id" value="<?= (int) $lk['submission_id'] ?>">
                   <input type="hidden" name="student_id" value="<?= (int) $student['id'] ?>">
                   <div class="col-sm-3">
-                    <label class="form-label small fw-semibold text-navy mb-1">Skor LKPD (0&ndash;<?= (int) $lk['skor_maks'] ?>)</label>
-                    <input type="number" name="skor" min="0" max="<?= (int) $lk['skor_maks'] ?>" class="form-control form-control-sm" value="<?= $lk['skor'] !== null ? (int) $lk['skor'] : '' ?>" required>
+                    <label for="lkpdSkor_<?= (int) $lk['submission_id'] ?>" class="form-label small fw-semibold text-navy mb-1">Skor LKPD (0&ndash;<?= (int) $lk['skor_maks'] ?>)</label>
+                    <input type="number" id="lkpdSkor_<?= (int) $lk['submission_id'] ?>" name="skor" min="0" max="<?= (int) $lk['skor_maks'] ?>" class="form-control form-control-sm" value="<?= $lk['skor'] !== null ? (int) $lk['skor'] : '' ?>" required>
                   </div>
                   <div class="col-sm-6">
-                    <label class="form-label small fw-semibold text-navy mb-1">Umpan Balik Guru</label>
-                    <input type="text" name="umpan_balik_guru" maxlength="2000" class="form-control form-control-sm" value="<?= e((string) ($lk['umpan_balik_guru'] ?? '')) ?>" placeholder="Tulis masukan singkat untuk siswa...">
+                    <label for="lkpdFb_<?= (int) $lk['submission_id'] ?>" class="form-label small fw-semibold text-navy mb-1">Umpan Balik Guru</label>
+                    <input type="text" id="lkpdFb_<?= (int) $lk['submission_id'] ?>" name="umpan_balik_guru" maxlength="2000" class="form-control form-control-sm" value="<?= e((string) ($lk['umpan_balik_guru'] ?? '')) ?>" placeholder="Tulis masukan singkat untuk siswa...">
                   </div>
                   <div class="col-sm-3 text-sm-end">
                     <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 w-100">
@@ -401,12 +401,12 @@ $studentChartsJson = json_encode([
                     <input type="hidden" name="session_id" value="<?= $sesId ?>">
                     <input type="hidden" name="student_id" value="<?= (int) $student['id'] ?>">
                     <div class="col-sm-3">
-                      <label class="form-label small fw-semibold text-navy mb-1">Nilai Uraian (0&ndash;100)</label>
-                      <input type="number" name="skor_uraian" min="0" max="100" step="1" class="form-control form-control-sm" value="<?= $es['skor_uraian'] !== null ? (int) round((float) $es['skor_uraian']) : '' ?>" required>
+                      <label for="evalUraian_<?= $sesId ?>" class="form-label small fw-semibold text-navy mb-1">Nilai Uraian (0&ndash;100)</label>
+                      <input type="number" id="evalUraian_<?= $sesId ?>" name="skor_uraian" min="0" max="100" step="1" class="form-control form-control-sm" value="<?= $es['skor_uraian'] !== null ? (int) round((float) $es['skor_uraian']) : '' ?>" required>
                     </div>
                     <div class="col-sm-6">
-                      <label class="form-label small fw-semibold text-navy mb-1">Catatan Umpan Balik Guru</label>
-                      <input type="text" name="umpan_balik_guru" maxlength="2000" class="form-control form-control-sm" value="<?= e((string) ($es['umpan_balik_guru'] ?? '')) ?>" placeholder="Tulis catatan evaluasi untuk siswa...">
+                      <label for="evalFb_<?= $sesId ?>" class="form-label small fw-semibold text-navy mb-1">Catatan Umpan Balik Guru</label>
+                      <input type="text" id="evalFb_<?= $sesId ?>" name="umpan_balik_guru" maxlength="2000" class="form-control form-control-sm" value="<?= e((string) ($es['umpan_balik_guru'] ?? '')) ?>" placeholder="Tulis catatan evaluasi untuk siswa...">
                     </div>
                     <div class="col-sm-3 text-sm-end">
                       <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 w-100">
@@ -460,7 +460,7 @@ $studentChartsJson = json_encode([
             <h2 class="h6 fw-bold text-navy mb-3"><i class="bi bi-award text-success me-2"></i>Lencana Diperoleh (<?= (int) $badges['unlocked_count'] ?>/<?= (int) $badges['total_count'] ?>)</h2>
             <div class="d-flex flex-column gap-2 mb-3">
               <?php foreach ($badges['items'] as $b): ?>
-                <div class="p-2 rounded-3 border d-flex align-items-center justify-content-between small <?= $b['is_unlocked'] ? 'bg-light' : 'opacity-50' ?>">
+                <div class="p-2 rounded-3 border d-flex align-items-center justify-content-between small <?= $b['is_unlocked'] ? 'bg-light' : 'opacity-75 bg-light' ?>">
                   <div class="d-flex align-items-center gap-2">
                     <i class="bi <?= e($b['icon_class']) ?> fs-5" style="color: <?= e($b['warna_hex']) ?>;"></i>
                     <div>
@@ -495,7 +495,7 @@ $studentChartsJson = json_encode([
                     $kKat = (string) $rf['kendala_kategori'];
                   ?>
                   <div class="p-3 bg-light rounded-4 border small">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
                       <strong class="text-navy"><?= e((string) $rf['emotikon_perasaan']) ?> <?= e((string) $rf['topik_refleksi']) ?></strong>
                       <span class="badge bg-white text-primary border rounded-pill"><?= e($feelingLabels[$tPem] ?? $tPem) ?></span>
                     </div>

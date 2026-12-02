@@ -127,7 +127,12 @@ function syncDemoProfileUI() {
 
 // Highlight current page in navbar
 function initActiveNav() {
-  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  const rawFile = window.location.pathname.split('/').pop() || '';
+  const isServerPage = Boolean(
+    typeof window.SIBACA_CSRF_TOKEN !== 'undefined' ||
+    document.querySelector('.nav-link-sibaca[href$=".php"]')
+  );
+  const currentPath = rawFile || (isServerPage ? 'index.php' : 'index.html');
   const parentRouteMap = {
     'detail-materi.php': 'materi.php',
     'detail-materi.html': 'materi.html',
@@ -146,7 +151,7 @@ function initActiveNav() {
     const hrefFile = hrefRaw.split('/').pop().split('?')[0] || '';
     if (
       hrefFile === resolvedPath ||
-      (currentPath === '' && (hrefFile === 'index.html' || hrefFile === 'index.php'))
+      (rawFile === '' && (hrefFile === 'index.html' || hrefFile === 'index.php'))
     ) {
       link.classList.add('active');
     } else {

@@ -87,6 +87,7 @@ try {
             // Waktu server habis: langsung finalisasi dengan jawaban terakhir yang dikirim
             $finalRes = sibaca_finalize_evaluation_session($pdo, $sessionId, $userId, $submittedPgAnswers, $submittedEssays, true);
             $pdo->commit();
+            sibaca_sync_session_xp($pdo, $userId);
             $redirectRel = 'hasil-evaluasi.php?session_id=' . $sessionId;
             json_response([
                 'ok'           => false,

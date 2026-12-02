@@ -117,6 +117,7 @@ try {
 
     $preparedAnswers = [];
     $jumlahBenar = 0;
+    $answeredCount = 0;
     $totalSoal = count($questions);
     $totalBobot = 0;
     $earnedBobot = 0;
@@ -169,6 +170,9 @@ try {
         $selectedKode = $selectedOption !== null ? (string) $selectedOption['kode_opsi'] : null;
         $isCorrect = ($selectedOption !== null && (int) $selectedOption['is_correct'] === 1) ? 1 : 0;
 
+        if ($selectedOption !== null) {
+            $answeredCount++;
+        }
         if ($isCorrect === 1) {
             $jumlahBenar++;
             $earnedBobot += $bobot;
@@ -182,6 +186,15 @@ try {
             'is_correct'         => $isCorrect,
             'pembahasan'         => (string) $q['pembahasan'],
         ];
+    }
+
+    if ($answeredCount < $totalSoal) {
+        $failAction(
+            422,
+            'Jawaban Belum Lengkap',
+            'Masih ada soal yang belum dijawab. Lengkapi semua ' . $totalSoal . ' soal sebelum mengirim jawaban.',
+            'latihan.php?set_id=' . $setId
+        );
     }
 
     if ($totalBobot > 0) {
@@ -256,9 +269,7 @@ try {
 
     $pdo->commit();
 
-    $stmtXp = $pdo->prepare('SELECT xp_total FROM users WHERE id = :uid LIMIT 1');
-    $stmtXp->execute([':uid' => $userId]);
-    $xpTotal = (int) ($stmtXp->fetchColumn() ?: ($_SESSION['auth_user']['xp_total'] ?? 0));
+    $xpTotal = sibaca_sync_session_xp($pdo, $userId);
 
     $attemptRelativePath = 'latihan.php?set_id=' . $setId . '&attempt_id=' . $attemptId;
     $attemptUrl = base_url($attemptRelativePath);

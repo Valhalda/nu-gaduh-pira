@@ -119,11 +119,17 @@ if ($resultData !== null) {
     $subTs = !empty($ses['submitted_at']) ? strtotime((string) $ses['submitted_at']) : false;
     $submittedLabel = ($subTs !== false ? date('d M Y, H:i', $subTs) . ' WIB' : '-')
         . ((int) $ses['timed_out'] === 1 ? ' (Waktu Habis)' : '');
+    $scoreLabelText = 'skor evaluasi pilihan gandamu adalah ' . $resultData['skor_bulat'] . ' dari 100';
+    if ($resultData['skor_uraian'] !== null) {
+        $scoreLabelText = 'skor akhir evaluasimu adalah ' . $resultData['skor_bulat'] . ' dari 100';
+    } elseif (!empty($resultData['uraian_items'])) {
+        $scoreLabelText = 'skor sementara pilihan gandamu adalah ' . $resultData['skor_bulat'] . ' dari 100 sambil menunggu penilaian uraian oleh guru';
+    }
     $speechSummaryText = sprintf(
-        'Halo %s. Pada %s, skor evaluasi pilihan gandamu adalah %d dari 100, dengan predikat %s. %s',
+        'Halo %s. Pada %s, %s, dengan predikat %s. %s',
         (string) $ses['student_nama'],
         (string) $ses['judul_evaluasi'],
-        $resultData['skor_bulat'],
+        $scoreLabelText,
         (string) ($ses['predikat'] ?: 'Selesai'),
         $resultData['feedback_text']
     );
@@ -227,6 +233,9 @@ if ($resultData !== null) {
                 <?php if (!empty($resultData['uraian_items'])): ?>
                   + <?= count($resultData['uraian_items']) ?> Uraian
                 <?php endif; ?>
+                <?php if ($resultData['skor_uraian'] !== null): ?>
+                  &bull; PG <?= (int) round((float) $resultData['skor_pg']) ?>, Uraian <?= (int) round((float) $resultData['skor_uraian']) ?>
+                <?php endif; ?>
               </p>
               <div class="d-inline-flex gap-2 flex-wrap justify-content-center">
                 <span id="evalCategoryBadge" class="badge bg-primary text-white rounded-pill px-3 py-1">Kategori: <?= e($kategori) ?></span>
@@ -249,7 +258,7 @@ if ($resultData !== null) {
                     Selesai pada: <span id="evalTime"><?= e($submittedLabel) ?></span>
                   </p>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-2 d-print-none">
                   <button type="button" id="btnReadEvalResult" class="btn btn-sm btn-light border rounded-pill px-3">
                     <i class="bi bi-volume-up-fill me-1 text-primary"></i> Bacakan Hasil &amp; Saran
                   </button>
@@ -434,11 +443,11 @@ if ($resultData !== null) {
       <?php endif; ?>
 
       <!-- Actions Bottom Strip -->
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 d-print-none">
         <a href="<?= e(base_url('index.php')) ?>" class="btn btn-outline-secondary rounded-pill px-4">
           <i class="bi bi-house-door me-1"></i> Kembali ke Beranda
         </a>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
           <a href="<?= e(base_url('evaluasi.php' . ($resultData !== null ? '?eval_id=' . (int) $resultData['session']['evaluation_id'] : ''))) ?>" id="btnRetryEval" class="btn btn-outline-primary rounded-pill px-3">
             <i class="bi bi-arrow-repeat me-1"></i> Coba Evaluasi Lagi
           </a>
