@@ -1,24 +1,18 @@
 /**
  * SIBACA Real-Life Adventure
- * Complete Vanilla JavaScript Game Engine (Levels 1 - 10)
- * 
+ * Vanilla JavaScript Game Engine (Server-Synced via PHP Native & MySQL)
+ *
  * Mengelola:
- * 1. Manajemen State 10 Quest (locked, available, in_progress, submitted, completed)
- * 2. Prasyarat Progresi: Level N+1 terbuka hanya setelah Level N selesai
- * 3. Navigasi Tab: Peta Petualangan, Galeri Lencana, Jurnal Bukti, dan Panel Guru Demo
- * 4. Mode Investigasi Lapangan Dinamis dengan checklist dan catatan petunjuk
- * 5. Formulir Laporan Detektif Dinamis dengan name attributes standar untuk PHP Native & MySQL
- * 6. Evaluasi Jawaban, Petunjuk Bertahap, Analisis Bukti Tersurat/Tersirat, dan Hadiah XP/Lencana
- * 7. Galeri 10 Lencana & Jurnal Bukti Penyelidikan Siswa
- * 8. Simulasi Rancangan Form Guru (Kelola Misi, Kunci Jawaban, Petunjuk, & Publikasi)
- * 9. Reset Demo Aman dengan Konfirmasi
- * 10. Penyimpanan localStorage yang Aman (Error Handling, Validasi Skema, dan Fallback)
+ * 1. State 10 Quest dari MySQL (locked, available, in_progress, submitted, completed)
+ * 2. Prasyarat Progresi berurutan yang divalidasi di server
+ * 3. Navigasi Tab: Peta Petualangan, Galeri Lencana, Jurnal Bukti, & Panel Guru (khusus Guru/Admin)
+ * 4. Mode Investigasi Lapangan dengan clue bertahap & checklist tersimpan di MySQL
+ * 5. Formulir Laporan Detektif dikirim ke server (penilaian, XP, badge, & hint 100% server-side)
+ * 6. Penanganan loading, anti double-submit, & error jaringan
  */
 
 (function () {
   'use strict';
-
-  const STORAGE_KEY = 'sibaca_real_life_adventure_v2';
 
   function esc(val) {
     if (window.SIBACA?.escapeHtml) return window.SIBACA.escapeHtml(val);
@@ -41,121 +35,178 @@
     return /^bi-[a-z0-9-]+$/i.test(raw) ? raw : (fallback || 'bi-award-fill');
   }
 
-  // State Default Awal
-  const defaultState = {
-    levels: {
-      1: { status: 'available', attempts: 0, submittedAt: null, submissionData: null },
-      2: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null },
-      3: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null },
-      4: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null },
-      5: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null },
-      6: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null },
-      7: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null },
-      8: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null },
-      9: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null },
-      10: { status: 'locked', attempts: 0, submittedAt: null, submissionData: null }
-    },
-    totalXP: 0,
-    evidenceLog: [],
-    badges: [],
-    activeLevelId: 1,
-    teacherOverrides: {}
+  const gameConfig = window.SIBACA_GAME_CONFIG || {};
+  const endpoints = gameConfig.endpoints || {
+    quests: 'api/quests.php',
+    start: 'actions/quest_start.php',
+    hint: 'actions/quest_hint.php',
+    submit: 'actions/quest_submit.php',
+    manage: 'actions/quest_manage.php'
   };
 
-  let gameState = loadState();
-  let currentActiveLevel = null;
-  let activeTab = 'map'; // 'map', 'badges', 'evidence', 'teacher'
-  const revealedCluesByLevel = {};
+  let gameState = normalizeServerPayload(window.SIBACA_GAME_BOOTSTRAP || {});
+  let currentActiveQuest = null;
+  let activeTab = 'map';
+  let isStartingQuest = false;
+  let isRevealingClue = false;
+  let isSavingChecklist = false;
+  let pendingChecklistQuest = null;
+  let isSubmittingReport = false;
+  let isSavingTeacher = false;
 
-  // Inisialisasi saat dokumen siap
-  document.addEventListener('DOMContentLoaded', () => {
-    applyTeacherOverrides();
-    initAdventureApp();
-  });
-
-  // ==========================================
-  // PENYIMPANAN LOCALSTORAGE AMAN (ERROR-SAFE)
-  // ==========================================
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(defaultState));
-
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object' || !parsed.levels) {
-        return JSON.parse(JSON.stringify(defaultState));
-      }
-
-      // Pastikan seluruh 10 level memiliki objek status valid
-      for (let i = 1; i <= 10; i++) {
-        if (!parsed.levels[i] || !parsed.levels[i].status) {
-          parsed.levels[i] = {
-            status: i === 1 ? 'available' : 'locked',
-            attempts: 0,
-            submittedAt: null,
-            submissionData: null
-          };
-        }
-      }
-
-      if (!Array.isArray(parsed.evidenceLog)) parsed.evidenceLog = [];
-      if (!Array.isArray(parsed.badges)) parsed.badges = [];
-      if (typeof parsed.totalXP !== 'number' || isNaN(parsed.totalXP)) parsed.totalXP = 0;
-      if (!parsed.teacherOverrides || typeof parsed.teacherOverrides !== 'object') parsed.teacherOverrides = {};
-
-      return parsed;
-    } catch (err) {
-      console.warn('Gagal memproses data sesi lokal (corrupted/disabled):', err);
-      return JSON.parse(JSON.stringify(defaultState));
-    }
+  function normalizeServerPayload(raw) {
+    const summary = raw && raw.summary ? raw.summary : {
+      total_xp: 0,
+      completed_count: 0,
+      total_levels: 10,
+      progress_pct: 0,
+      unlocked_badges: 0,
+      total_badges: 10,
+      evidence_count: 0,
+      rank_name: 'Detektif Pemula',
+      rank_tier: 1
+    };
+    return {
+      summary,
+      quests: Array.isArray(raw && raw.quests) ? raw.quests : [],
+      badges: Array.isArray(raw && raw.badges) ? raw.badges : [],
+      evidenceLog: Array.isArray(raw && raw.evidence_log) ? raw.evidence_log : []
+    };
   }
 
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
-    } catch (err) {
-      console.warn('Gagal menyimpan status petualangan ke localStorage:', err);
-    }
+  function getCsrfToken() {
+    const formToken = document.querySelector('#formLaporanDetektif input[name="csrf_token"]')?.value
+      || document.querySelector('#formKelolaMisiGuru input[name="csrf_token"]')?.value;
+    return formToken || window.SIBACA_CSRF_TOKEN || '';
   }
 
-  // Terapkan penyesuaian dari Guru (jika ada di demo storage)
-  function applyTeacherOverrides() {
-    if (!window.QUEST_LEVELS_DATA || !gameState.teacherOverrides) return;
+  function syncCsrfToken(nextToken) {
+    if (!nextToken) return;
+    window.SIBACA_CSRF_TOKEN = nextToken;
+    document.querySelectorAll('input[name="csrf_token"]').forEach(el => {
+      el.value = nextToken;
+    });
+  }
 
-    Object.keys(gameState.teacherOverrides).forEach(levelIdStr => {
-      const lvlId = parseInt(levelIdStr, 10);
-      const override = gameState.teacherOverrides[lvlId];
-      const quest = window.QUEST_LEVELS_DATA.find(q => q.id === lvlId);
-
-      if (quest && override) {
-        if (override.title) quest.title = override.title;
-        if (override.location) quest.location = override.location;
-        if (override.description) quest.description = override.description;
-        if (override.learningObjective) quest.learningObjective = override.learningObjective;
-        if (override.difficulty) quest.difficulty = override.difficulty;
-        if (override.estimatedMinutes) quest.estimatedMinutes = override.estimatedMinutes;
-        if (override.safetyNotes) quest.safetyNotes = override.safetyNotes;
-        if (override.rewardXP) quest.rewardXP = override.rewardXP;
-        if (override.clues && Array.isArray(override.clues)) quest.clues = override.clues;
-        if (override.tasks && Array.isArray(override.tasks)) quest.tasks = override.tasks;
-        if (override.questions) quest.questions = override.questions;
-        if (override.hints && Array.isArray(override.hints)) quest.hints = override.hints;
-        if (override.badge && typeof override.badge === 'object') {
-          quest.badge = { ...quest.badge, ...override.badge };
-        }
-        if (override.statusPublikasi) quest.statusPublikasi = override.statusPublikasi;
+  async function apiGetJson(url) {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
       }
     });
+    const data = await res.json().catch(() => null);
+    if (data && data.csrf_token) syncCsrfToken(data.csrf_token);
+    if (!res.ok || !data || !data.ok) {
+      throw new Error((data && data.message) ? data.message : 'Gagal mengambil data dari server.');
+    }
+    return data;
+  }
+
+  async function apiPostForm(url, formDataOrParams) {
+    const token = getCsrfToken();
+    const isFormData = (typeof FormData !== 'undefined') && (formDataOrParams instanceof FormData);
+
+    const headers = {
+      'Accept': 'application/json',
+      'X-CSRF-Token': token,
+      'X-Requested-With': 'XMLHttpRequest'
+    };
+
+    let body;
+    if (isFormData) {
+      if (!formDataOrParams.has('csrf_token')) {
+        formDataOrParams.set('csrf_token', token);
+      }
+      body = formDataOrParams;
+    } else {
+      const params = new URLSearchParams(formDataOrParams || {});
+      if (!params.has('csrf_token')) {
+        params.set('csrf_token', token);
+      }
+      headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
+      body = params.toString();
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers,
+      body
+    });
+
+    const data = await res.json().catch(() => null);
+    if (data && data.csrf_token) syncCsrfToken(data.csrf_token);
+    if (!res.ok || !data || !data.ok) {
+      const err = new Error((data && data.message) ? data.message : 'Gagal memproses permintaan di server.');
+      err.status = res.status;
+      err.payload = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function findQuestById(questId) {
+    const idNum = parseInt(questId, 10);
+    return gameState.quests.find(q => parseInt(q.id, 10) === idNum) || null;
+  }
+
+  function findQuestByLevel(levelNum) {
+    const lvl = parseInt(levelNum, 10);
+    return gameState.quests.find(q => parseInt(q.levelNumber, 10) === lvl) || null;
+  }
+
+  function replaceQuestInState(updatedQuest) {
+    if (!updatedQuest) return;
+    const idx = gameState.quests.findIndex(q => parseInt(q.id, 10) === parseInt(updatedQuest.id, 10));
+    if (idx >= 0) {
+      gameState.quests[idx] = updatedQuest;
+    }
+    if (currentActiveQuest && parseInt(currentActiveQuest.id, 10) === parseInt(updatedQuest.id, 10)) {
+      currentActiveQuest = updatedQuest;
+    }
   }
 
   // ==========================================
   // INISIALISASI APLIKASI
   // ==========================================
-  function initAdventureApp() {
+  document.addEventListener('DOMContentLoaded', () => {
+    initAdventureApp();
+  });
+
+  async function initAdventureApp() {
+    if (!gameState.quests.length) {
+      try {
+        const fresh = await apiGetJson(endpoints.quests);
+        gameState = normalizeServerPayload(fresh);
+      } catch (err) {
+        window.SIBACA?.showSibacaToast?.('Gagal Memuat Misi', err.message, 'warning');
+      }
+    }
+
     renderAll();
     setupTabNavigation();
     setupFormValidation();
-    setupTeacherForm();
+
+    if (gameConfig.isTeacherOrAdmin && document.getElementById('formKelolaMisiGuru')) {
+      setupTeacherForm();
+    }
+
+    // Tangani deep-link URL (?tab=..., ?quest_id=..., ?level=...)
+    const initTab = gameConfig.initialTab;
+    if (initTab && ['map', 'badges', 'evidence', 'teacher'].includes(initTab)) {
+      if (initTab !== 'teacher' || gameConfig.isTeacherOrAdmin) {
+        switchGameTab(initTab);
+      }
+    }
+
+    const targetQuest = gameConfig.initialQuestId > 0
+      ? findQuestById(gameConfig.initialQuestId)
+      : (gameConfig.initialLevel > 0 ? findQuestByLevel(gameConfig.initialLevel) : null);
+
+    if (targetQuest) {
+      handleLevelClick(targetQuest.id);
+    }
   }
 
   function renderAll() {
@@ -172,7 +223,7 @@
   function setupTabNavigation() {
     const tabButtons = document.querySelectorAll('.game-tab-btn');
     tabButtons.forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', () => {
         const targetTab = btn.getAttribute('data-tab');
         if (targetTab) {
           switchGameTab(targetTab);
@@ -182,10 +233,14 @@
   }
 
   window.switchGameTab = function (tabName) {
+    if (tabName === 'teacher' && !gameConfig.isTeacherOrAdmin) {
+      window.SIBACA?.showSibacaToast?.('Akses Terbatas', 'Panel Kelola Misi hanya untuk Guru dan Administrator.', 'warning');
+      return;
+    }
+
     window.SIBACA?.stopSpeech?.();
     activeTab = tabName;
 
-    // Update active tab buttons
     document.querySelectorAll('.game-tab-btn').forEach(btn => {
       if (btn.getAttribute('data-tab') === tabName) {
         btn.classList.add('active');
@@ -194,21 +249,7 @@
       }
     });
 
-    // Hide all main view sections
-    const sections = [
-      'gameMapSection',
-      'badgeGallerySection',
-      'evidenceJournalSection',
-      'teacherPanelSection',
-      'investigationSection',
-      'reportSection',
-      'resultSection'
-    ];
-
-    sections.forEach(secId => {
-      const el = document.getElementById(secId);
-      if (el) el.classList.add('d-none');
-    });
+    hideAllGameSections();
 
     const breadcrumb = document.getElementById('breadcrumbActiveItem');
 
@@ -237,42 +278,42 @@
       }
       if (breadcrumb) breadcrumb.textContent = 'Jurnal Bukti Detektif';
       renderEvidenceJournal();
-    } else if (tabName === 'teacher') {
+    } else if (tabName === 'teacher' && gameConfig.isTeacherOrAdmin) {
       const teachSec = document.getElementById('teacherPanelSection');
       if (teachSec) {
         teachSec.classList.remove('d-none');
         teachSec.classList.add('animate-fade-in');
       }
-      if (breadcrumb) breadcrumb.textContent = 'Panel Kelola Misi Guru (Demo)';
-      populateTeacherFormWithLevel(1);
+      if (breadcrumb) breadcrumb.textContent = 'Panel Kelola Misi Guru';
+      const firstId = document.getElementById('teacherLevelSelect')?.value || (gameState.quests[0]?.id || 1);
+      populateTeacherFormWithLevel(parseInt(firstId, 10));
     }
 
     window.scrollTo({ top: 120, behavior: 'smooth' });
   };
 
   // ==========================================
-  // HUD (XP, PROGRES LEVEL, LENCANA, LEGENDA)
+  // HUD (XP, PROGRES LEVEL, LENCANA, PANGKAT)
   // ==========================================
   function renderHUD() {
-    const totalLevels = window.QUEST_LEVELS_DATA?.length || 10;
+    const quests = gameState.quests || [];
+    const totalLevels = quests.length || parseInt(gameState.summary?.total_levels, 10) || 10;
     let completedCount = 0;
-    let inProgressCount = 0;
-    let submittedCount = 0;
 
-    for (let i = 1; i <= totalLevels; i++) {
-      const st = gameState.levels[i]?.status;
-      if (st === 'completed') completedCount++;
-      else if (st === 'in_progress') inProgressCount++;
-      else if (st === 'submitted') submittedCount++;
+    quests.forEach(q => {
+      if (q.progress?.status === 'completed') completedCount++;
+    });
+
+    const percentage = totalLevels > 0 ? Math.round((completedCount / totalLevels) * 100) : 0;
+    const totalXP = parseInt(gameState.summary?.total_xp, 10) || 0;
+
+    const xpEl = document.getElementById('hudTotalXP');
+    if (xpEl) xpEl.textContent = `${totalXP} XP`;
+
+    if (window.SIBACA_AUTH_USER && typeof window.SIBACA_AUTH_USER === 'object') {
+      window.SIBACA_AUTH_USER.xp_total = totalXP;
     }
 
-    const percentage = Math.round((completedCount / totalLevels) * 100);
-
-    // XP
-    const xpEl = document.getElementById('hudTotalXP');
-    if (xpEl) xpEl.textContent = `${gameState.totalXP} XP`;
-
-    // Progress Bar
     const progressTextEl = document.getElementById('hudProgressText');
     if (progressTextEl) {
       progressTextEl.textContent = `${completedCount} / ${totalLevels} Level Selesai (${percentage}%)`;
@@ -281,17 +322,16 @@
     const progressBarEl = document.getElementById('hudProgressBar');
     if (progressBarEl) {
       progressBarEl.style.width = `${percentage}%`;
-      progressBarEl.setAttribute('aria-valuenow', percentage);
+      progressBarEl.setAttribute('aria-valuenow', String(percentage));
     }
 
-    // Rank / Title
     const rankBadgeEl = document.getElementById('hudRankBadge');
     if (rankBadgeEl) {
       let rankName = 'Detektif Pemula';
       let rankColor = 'bg-primary-subtle text-primary border-primary';
 
-      if (completedCount >= 10) {
-        rankName = '🏆 MASTER DETEKTIF SIBACA';
+      if (completedCount >= totalLevels && totalLevels > 0) {
+        rankName = 'MASTER DETEKTIF SIBACA';
         rankColor = 'bg-warning text-dark border-warning fw-bold';
       } else if (completedCount >= 7) {
         rankName = 'Detektif Utama (Ahli)';
@@ -308,18 +348,22 @@
       rankBadgeEl.textContent = rankName;
     }
 
-    // Badges Counter in Tab
     const tabBadgeCount = document.getElementById('tabBadgesCount');
     if (tabBadgeCount) {
-      const unlockedBadges = gameState.badges?.length || 0;
-      tabBadgeCount.textContent = `(${unlockedBadges}/10)`;
+      const unlockedBadges = (gameState.badges || []).filter(b => b.unlocked).length;
+      const totalBadges = (gameState.badges || []).length || 10;
+      tabBadgeCount.textContent = `(${unlockedBadges}/${totalBadges})`;
     }
 
-    // Evidence Counter in Tab
     const tabEvidenceCount = document.getElementById('tabEvidenceCount');
     if (tabEvidenceCount) {
-      const count = gameState.evidenceLog?.length || 0;
+      const count = (gameState.evidenceLog || []).length;
       tabEvidenceCount.textContent = `(${count})`;
+    }
+
+    const listBadge = document.getElementById('levelListCountBadge');
+    if (listBadge) {
+      listBadge.textContent = `${totalLevels} Level`;
     }
   }
 
@@ -328,41 +372,40 @@
   // ==========================================
   function renderMapMarkers() {
     const mapCanvas = document.getElementById('adventureMapCanvas');
-    if (!mapCanvas || !window.QUEST_LEVELS_DATA) return;
+    if (!mapCanvas) return;
 
-    // Bersihkan marker lama
     mapCanvas.querySelectorAll('.map-level-marker').forEach(el => el.remove());
 
-    window.QUEST_LEVELS_DATA.forEach(level => {
-      const status = gameState.levels[level.id]?.status || 'locked';
+    gameState.quests.forEach(quest => {
+      const status = quest.progress?.status || 'locked';
+      const coords = quest.mapCoordinates || { x: 50, y: 50 };
       const marker = document.createElement('button');
       marker.type = 'button';
       marker.className = `map-level-marker ${status}`;
-      marker.style.left = `${level.mapCoordinates.x}%`;
-      marker.style.top = `${level.mapCoordinates.y}%`;
-      marker.setAttribute('data-level-id', level.id);
-      marker.setAttribute('aria-label', `Level ${level.id}: ${level.title} - Status: ${status}`);
+      marker.style.left = `${coords.x}%`;
+      marker.style.top = `${coords.y}%`;
+      marker.setAttribute('data-quest-id', String(quest.id));
+      marker.setAttribute('aria-label', `Level ${quest.levelNumber}: ${quest.title} - Status: ${status}`);
 
       if (status === 'locked') {
         marker.innerHTML = '<i class="bi bi-lock-fill"></i>';
-        marker.title = `Level ${level.id}: ${level.title} (Terkunci)`;
+        marker.title = `Level ${quest.levelNumber}: ${quest.title} (Terkunci)`;
       } else if (status === 'completed') {
         marker.innerHTML = '<i class="bi bi-check-lg"></i>';
-        marker.title = `Level ${level.id}: ${level.title} (Selesai)`;
+        marker.title = `Level ${quest.levelNumber}: ${quest.title} (Selesai)`;
       } else if (status === 'submitted') {
         marker.innerHTML = '<i class="bi bi-file-earmark-check-fill"></i>';
-        marker.title = `Level ${level.id}: ${level.title} (Laporan Terkirim)`;
+        marker.title = `Level ${quest.levelNumber}: ${quest.title} (Perlu Revisi / Tinjau)`;
       } else if (status === 'in_progress') {
         marker.innerHTML = '<i class="bi bi-search"></i>';
-        marker.title = `Level ${level.id}: ${level.title} (Sedang Diselidiki)`;
+        marker.title = `Level ${quest.levelNumber}: ${quest.title} (Sedang Diselidiki)`;
       } else {
-        // available
-        marker.innerHTML = `<span>${level.id}</span>`;
-        marker.title = `Level ${level.id}: ${level.title} (Tersedia)`;
+        marker.innerHTML = `<span>${parseInt(quest.levelNumber, 10)}</span>`;
+        marker.title = `Level ${quest.levelNumber}: ${quest.title} (Tersedia)`;
       }
 
       marker.addEventListener('click', () => {
-        handleLevelClick(level.id);
+        handleLevelClick(quest.id);
       });
 
       mapCanvas.appendChild(marker);
@@ -373,33 +416,35 @@
 
   function drawTrailPath() {
     const svgPath = document.getElementById('adventureTrailPath');
-    if (!svgPath || !window.QUEST_LEVELS_DATA) return;
+    if (!svgPath || !gameState.quests.length) return;
 
     let pathD = '';
-    window.QUEST_LEVELS_DATA.forEach((lvl, idx) => {
-      const x = (lvl.mapCoordinates.x / 100) * 1000;
-      const y = (lvl.mapCoordinates.y / 100) * 562.5;
-      if (idx === 0) {
-        pathD += `M ${x} ${y}`;
-      } else {
-        pathD += ` L ${x} ${y}`;
-      }
+    gameState.quests.forEach((q, idx) => {
+      const coords = q.mapCoordinates || { x: 50, y: 50 };
+      const x = (coords.x / 100) * 1000;
+      const y = (coords.y / 100) * 562.5;
+      pathD += idx === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
     });
 
     svgPath.setAttribute('d', pathD);
   }
 
   // ==========================================
-  // RENDER DAFTAR 10 KARTU LEVEL
+  // RENDER DAFTAR KARTU LEVEL
   // ==========================================
   function renderLevelCards() {
     const listContainer = document.getElementById('levelCardsListContainer');
-    if (!listContainer || !window.QUEST_LEVELS_DATA) return;
+    if (!listContainer) return;
 
     listContainer.innerHTML = '';
 
-    window.QUEST_LEVELS_DATA.forEach(level => {
-      const status = gameState.levels[level.id]?.status || 'locked';
+    if (!gameState.quests.length) {
+      listContainer.innerHTML = '<p class="small text-muted text-center py-4 mb-0">Belum ada misi petualangan yang dipublikasikan.</p>';
+      return;
+    }
+
+    gameState.quests.forEach(quest => {
+      const status = quest.progress?.status || 'locked';
       let statusBadge = '';
       let bubbleBg = '#94a3b8';
 
@@ -423,35 +468,32 @@
       card.className = `level-list-card ${status}`;
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', `Pilih Level ${level.id}: ${level.title}`);
+      card.setAttribute('aria-label', `Pilih Level ${quest.levelNumber}: ${quest.title}`);
       card.innerHTML = `
         <div class="d-flex align-items-center gap-3">
           <div class="level-number-bubble" style="background-color: ${bubbleBg};">
-            ${status === 'completed' ? '<i class="bi bi-check-lg"></i>' : (status === 'locked' ? '<i class="bi bi-lock-fill"></i>' : level.id)}
+            ${status === 'completed' ? '<i class="bi bi-check-lg"></i>' : (status === 'locked' ? '<i class="bi bi-lock-fill"></i>' : parseInt(quest.levelNumber, 10))}
           </div>
           <div>
-            <h4 class="fs-6 fw-bold text-navy mb-0">${level.levelNumber}. ${esc(level.title)}</h4>
+            <h4 class="fs-6 fw-bold text-navy mb-0">${parseInt(quest.levelNumber, 10)}. ${esc(quest.title)}</h4>
             <div class="small text-muted">
-              <i class="bi bi-geo-alt-fill text-danger me-1"></i>${esc(level.location)}
-              <span class="ms-2 badge bg-light text-secondary border rounded-pill" style="font-size: 0.7rem;">${esc(level.difficulty)}</span>
-              ${level.statusPublikasi === 'draf' ? '<span class="ms-1 badge bg-dark-subtle text-dark rounded-pill" style="font-size: 0.68rem;">Draf Guru</span>' : ''}
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i>${esc(quest.location)}
+              <span class="ms-2 badge bg-light text-secondary border rounded-pill" style="font-size: 0.7rem;">${esc(quest.difficulty)}</span>
+              ${quest.statusPublikasi === 'draf' ? '<span class="ms-1 badge bg-dark-subtle text-dark rounded-pill" style="font-size: 0.68rem;">Draf Guru</span>' : ''}
             </div>
           </div>
         </div>
         <div class="text-end">
           ${statusBadge}
-          <div class="small text-muted mt-1">+${level.rewardXP} XP</div>
+          <div class="small text-muted mt-1">+${parseInt(quest.rewardXP, 10) || 0} XP</div>
         </div>
       `;
 
-      card.addEventListener('click', () => {
-        handleLevelClick(level.id);
-      });
-
+      card.addEventListener('click', () => handleLevelClick(quest.id));
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          handleLevelClick(level.id);
+          handleLevelClick(quest.id);
         }
       });
 
@@ -462,114 +504,101 @@
   // ==========================================
   // KLIK LEVEL (MARKER ATAU KARTU)
   // ==========================================
-  function handleLevelClick(levelId) {
-    const level = window.QUEST_LEVELS_DATA.find(l => l.id === levelId);
-    if (!level) return;
+  function handleLevelClick(questId) {
+    const quest = findQuestById(questId);
+    if (!quest) return;
 
-    const status = gameState.levels[levelId]?.status || 'locked';
+    const status = quest.progress?.status || 'locked';
 
-    // Prasyarat: Jika level terkunci, beri tahu prasyarat level sebelumnya
-    if (status === 'locked') {
-      window.SIBACA?.showSibacaToast(
-        'Level Masih Terkunci 🔒',
-        `Level ${levelId} belum dapat diakses. Selesaikan Level ${levelId - 1} terlebih dahulu untuk membukanya!`,
+    if (status === 'locked' && !gameConfig.isTeacherOrAdmin) {
+      const prevLvl = Math.max(1, parseInt(quest.levelNumber, 10) - 1);
+      window.SIBACA?.showSibacaToast?.(
+        'Level Masih Terkunci',
+        `Level ${quest.levelNumber} belum dapat diakses. Selesaikan Level ${prevLvl} terlebih dahulu untuk membukanya!`,
         'warning'
       );
       return;
     }
 
-    currentActiveLevel = level;
-    gameState.activeLevelId = levelId;
+    currentActiveQuest = quest;
 
-    // Jika sedang in_progress, langsung bawa ke mode investigasi level tersebut
     if (status === 'in_progress') {
-      showInvestigationView(level);
+      showInvestigationView(quest);
       return;
     }
 
-    // Jika status submitted, tanyakan apakah ingin melihat status / tinjau laporan
-    if (status === 'submitted') {
-      openLevelDetailModal(level);
-      return;
-    }
-
-    // Buka modal detail quest untuk level tersebut
-    openLevelDetailModal(level);
+    openLevelDetailModal(quest);
   }
 
   // ==========================================
-  // MODAL DETAIL QUEST UNTUK SELURUH LEVEL
+  // MODAL DETAIL QUEST
   // ==========================================
-  function openLevelDetailModal(level) {
-    const status = gameState.levels[level.id]?.status || 'available';
+  function openLevelDetailModal(quest) {
+    const status = quest.progress?.status || 'available';
     const modalEl = document.getElementById('levelDetailModal');
     if (!modalEl) return;
 
-    currentActiveLevel = level;
+    currentActiveQuest = quest;
 
-    document.getElementById('modalLevelBadge').textContent = `Level ${level.levelNumber}`;
-    document.getElementById('modalLevelTitle').textContent = level.title;
-    document.getElementById('modalLevelLocation').innerHTML = `<i class="bi bi-geo-alt-fill text-danger me-1"></i>${esc(level.location)}`;
-    document.getElementById('modalLevelObjective').textContent = level.learningObjective;
-    document.getElementById('modalLevelDescription').textContent = level.description;
-    document.getElementById('modalLevelSpecs').textContent = `Estimasi: ${level.estimatedMinutes} Menit | Tingkat: ${level.difficulty} | Hadiah: +${level.rewardXP} XP`;
+    document.getElementById('modalLevelBadge').textContent = `Level ${quest.levelNumber}`;
+    document.getElementById('modalLevelTitle').textContent = quest.title;
+    document.getElementById('modalLevelLocation').innerHTML = `<i class="bi bi-geo-alt-fill text-danger me-1"></i>${esc(quest.location)}`;
+    document.getElementById('modalLevelObjective').textContent = quest.learningObjective;
+    document.getElementById('modalLevelDescription').textContent = quest.description;
+    document.getElementById('modalLevelSpecs').textContent = `Estimasi: ${quest.estimatedMinutes} Menit | Tingkat: ${quest.difficulty} | Hadiah: +${quest.rewardXP} XP`;
 
-    // Peralatan
     const equipEl = document.getElementById('modalLevelEquipment');
     if (equipEl) {
-      equipEl.textContent = Array.isArray(level.equipment) ? level.equipment.join(', ') : (level.equipment || 'Buku catatan detektif');
+      equipEl.textContent = Array.isArray(quest.equipment) && quest.equipment.length
+        ? quest.equipment.join(', ')
+        : 'Buku catatan detektif';
     }
 
-    // Petunjuk Awal Preview
     const clueBox = document.getElementById('modalCluePreviewBox');
     const clueText = document.getElementById('modalCluePreviewText');
     if (clueBox && clueText) {
-      if (level.clues && level.clues.length > 0) {
+      if (quest.clues && quest.clues.length > 0) {
         clueBox.classList.remove('d-none');
-        clueText.textContent = `"${level.clues[0].label}: ${level.clues[0].text}"`;
+        clueText.textContent = `"${quest.clues[0].label}: ${quest.clues[0].text}"`;
       } else {
         clueBox.classList.add('d-none');
       }
     }
 
-    // Status Badge di Modal
     const statusContainer = document.getElementById('modalLevelStatusBadge');
     if (statusContainer) {
-      if (status === 'available') {
+      if (status === 'available' || (status === 'locked' && gameConfig.isTeacherOrAdmin)) {
         statusContainer.innerHTML = '<span class="badge bg-primary-subtle text-primary border border-primary px-3 py-1 rounded-pill">Status: Tersedia</span>';
       } else if (status === 'in_progress') {
         statusContainer.innerHTML = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-3 py-1 rounded-pill"><i class="bi bi-search me-1"></i>Status: Sedang Diselidiki</span>';
       } else if (status === 'submitted') {
-        statusContainer.innerHTML = '<span class="badge bg-purple-subtle text-primary border border-purple px-3 py-1 rounded-pill" style="background:#ede9fe; color:#6d28d9;"><i class="bi bi-file-earmark-check me-1"></i>Status: Laporan Terkirim</span>';
+        statusContainer.innerHTML = '<span class="badge bg-purple-subtle text-primary border border-purple px-3 py-1 rounded-pill" style="background:#ede9fe; color:#6d28d9;"><i class="bi bi-file-earmark-check me-1"></i>Status: Perlu Revisi</span>';
       } else if (status === 'completed') {
         statusContainer.innerHTML = '<span class="badge bg-success-subtle text-success border border-success px-3 py-1 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i>Status: Selesai</span>';
       }
     }
 
-    // Catatan Keselamatan
     const safetyNoteEl = document.getElementById('modalLevelSafety');
     if (safetyNoteEl) {
-      safetyNoteEl.innerHTML = `<i class="bi bi-shield-check text-danger fs-5"></i><span class="small"><strong>Aturan Keselamatan:</strong> ${esc(level.safetyNotes)}</span>`;
+      safetyNoteEl.innerHTML = `<i class="bi bi-shield-check text-danger fs-5"></i><span class="small"><strong>Aturan Keselamatan:</strong> ${esc(quest.safetyNotes)}</span>`;
     }
 
-    // Tombol Dengarkan Misi (TTS)
     const btnModalTts = document.getElementById('btnModalQuestTts');
     if (btnModalTts) {
       btnModalTts.onclick = function () {
-        const firstClue = level.clues && level.clues.length > 0 ? `Petunjuk pertama: ${level.clues[0].text}` : '';
-        const textToSpeak = `Level ${level.levelNumber}: ${level.title}. Lokasi di ${level.location}. Tujuan misi: ${level.learningObjective}. Cerita misi: ${level.description}. ${firstClue}. Aturan keselamatan: ${level.safetyNotes}`;
-        window.SIBACA?.speakText(textToSpeak, btnModalTts, modalEl.querySelector('.quest-modal-body'));
+        const firstClue = quest.clues && quest.clues.length > 0 ? `Petunjuk pertama: ${quest.clues[0].text}` : '';
+        const textToSpeak = `Level ${quest.levelNumber}: ${quest.title}. Lokasi di ${quest.location}. Tujuan misi: ${quest.learningObjective}. Cerita misi: ${quest.description}. ${firstClue}. Aturan keselamatan: ${quest.safetyNotes}`;
+        window.SIBACA?.speakText?.(textToSpeak, btnModalTts, modalEl.querySelector('.quest-modal-body'));
       };
     }
 
-    modalEl.addEventListener('hidden.bs.modal', function onModalHidden() {
+    modalEl.addEventListener('hidden.bs.modal', () => {
       window.SIBACA?.stopSpeech?.();
     }, { once: true });
 
-    // Tombol Aksi Modal
     const actionArea = document.getElementById('modalActionButtons');
     if (actionArea) {
-      if (status === 'available') {
+      if (status === 'available' || (status === 'locked' && gameConfig.isTeacherOrAdmin)) {
         actionArea.innerHTML = `
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
             Kembali ke Peta
@@ -580,9 +609,7 @@
           </button>
         `;
         document.getElementById('btnStartQuestAction').addEventListener('click', () => {
-          const bsModal = bootstrap.Modal.getInstance(modalEl);
-          if (bsModal) bsModal.hide();
-          startQuestMission(level.id);
+          startQuestMission(quest.id, modalEl);
         });
       } else if (status === 'in_progress') {
         actionArea.innerHTML = `
@@ -594,9 +621,8 @@
           </button>
         `;
         document.getElementById('btnResumeQuestAction').addEventListener('click', () => {
-          const bsModal = bootstrap.Modal.getInstance(modalEl);
-          if (bsModal) bsModal.hide();
-          showInvestigationView(level);
+          bootstrap.Modal.getInstance(modalEl)?.hide();
+          showInvestigationView(quest);
         });
       } else if (status === 'submitted') {
         actionArea.innerHTML = `
@@ -604,16 +630,14 @@
             Kembali ke Peta
           </button>
           <button type="button" class="btn btn-purple rounded-pill px-4 py-2 text-white" style="background:#7c3aed;" id="btnReviewSubmittedAction">
-            <i class="bi bi-file-earmark-text me-1"></i> Buka Formulir Laporan
+            <i class="bi bi-file-earmark-text me-1"></i> Lanjutkan &amp; Perbaiki Laporan
           </button>
         `;
         document.getElementById('btnReviewSubmittedAction').addEventListener('click', () => {
-          const bsModal = bootstrap.Modal.getInstance(modalEl);
-          if (bsModal) bsModal.hide();
-          showReportFormView(level);
+          bootstrap.Modal.getInstance(modalEl)?.hide();
+          showReportFormView(quest);
         });
       } else {
-        // completed
         actionArea.innerHTML = `
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
             Kembali ke Peta
@@ -623,52 +647,80 @@
           </button>
         `;
         document.getElementById('btnReviewQuestAction').addEventListener('click', () => {
-          const bsModal = bootstrap.Modal.getInstance(modalEl);
-          if (bsModal) bsModal.hide();
-          showInvestigationView(level);
+          bootstrap.Modal.getInstance(modalEl)?.hide();
+          showInvestigationView(quest);
         });
       }
     }
 
-    const modal = new bootstrap.Modal(modalEl);
-    modal.show();
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
   }
 
   // ==========================================
-  // MEMULAI MISI QUEST
+  // MEMULAI MISI QUEST (POST actions/quest_start.php)
   // ==========================================
-  function startQuestMission(levelId) {
-    if (gameState.levels[levelId].status === 'available') {
-      gameState.levels[levelId].status = 'in_progress';
-      saveState();
-      renderAll();
+  async function startQuestMission(questId, modalEl) {
+    if (isStartingQuest) return;
+    isStartingQuest = true;
+
+    const btnStart = document.getElementById('btnStartQuestAction');
+    const origHtml = btnStart ? btnStart.innerHTML : '';
+    if (btnStart) {
+      btnStart.disabled = true;
+      btnStart.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memulai...';
     }
 
-    window.SIBACA?.playSuccessChime();
-    window.SIBACA?.showSibacaToast(
-      `Misi Level ${levelId} Dimulai!`,
-      `Status Level ${levelId} kini "Sedang Diselidiki". Silakan periksa petunjuk di Mode Investigasi!`,
-      'info'
-    );
+    try {
+      const payload = await apiPostForm(endpoints.start, { quest_id: String(questId) });
+      if (payload.quest) {
+        replaceQuestInState(payload.quest);
+      }
+      if (payload.summary) {
+        gameState.summary = payload.summary;
+      }
 
-    const level = window.QUEST_LEVELS_DATA.find(l => l.id === levelId);
-    showInvestigationView(level);
+      if (modalEl) {
+        bootstrap.Modal.getInstance(modalEl)?.hide();
+      }
+
+      renderAll();
+
+      const updatedQuest = findQuestById(questId);
+      window.SIBACA?.playSuccessChime?.();
+      window.SIBACA?.showSibacaToast?.(
+        `Misi Level ${updatedQuest?.levelNumber || ''} Dimulai!`,
+        payload.message || 'Status kini Sedang Diselidiki. Periksa petunjuk di Mode Investigasi!',
+        'info'
+      );
+
+      if (updatedQuest) {
+        showInvestigationView(updatedQuest);
+      }
+    } catch (err) {
+      window.SIBACA?.showSibacaToast?.('Gagal Memulai Misi', err.message, 'warning');
+      if (btnStart) {
+        btnStart.disabled = false;
+        btnStart.innerHTML = origHtml;
+      }
+    } finally {
+      isStartingQuest = false;
+    }
   }
 
   // ==========================================
-  // VIEW: MODE INVESTIGASI REAL-LIFE DINAMIS
+  // VIEW 2: MODE INVESTIGASI REAL-LIFE DINAMIS
   // ==========================================
-  function renderProgressiveClues(level) {
+  function renderProgressiveClues(quest) {
     const cluesContainer = document.getElementById('invCluesList');
     const clueProgressBadge = document.getElementById('invClueProgressBadge');
     if (!cluesContainer) return;
 
-    const clues = Array.isArray(level.clues) ? level.clues : [];
-    const total = clues.length;
-    if (!revealedCluesByLevel[level.id] || revealedCluesByLevel[level.id] < 1) {
-      revealedCluesByLevel[level.id] = 1;
-    }
-    const revealedCount = Math.min(revealedCluesByLevel[level.id], total);
+    const visibleClues = Array.isArray(quest.clues) ? quest.clues : [];
+    const total = parseInt(quest.totalClues, 10) || visibleClues.length;
+    const revealedCount = Math.min(
+      Math.max(visibleClues.length, parseInt(quest.revealedCluesCount, 10) || 1),
+      Math.max(1, total)
+    );
 
     if (clueProgressBadge) {
       clueProgressBadge.textContent = `${revealedCount}/${total} Terbuka`;
@@ -676,8 +728,9 @@
 
     cluesContainer.innerHTML = '';
 
-    clues.forEach((c, idx) => {
-      if (idx < revealedCount) {
+    for (let idx = 0; idx < total; idx++) {
+      if (idx < visibleClues.length) {
+        const c = visibleClues[idx];
         const clueCard = document.createElement('div');
         clueCard.className = 'clue-card-item';
         clueCard.innerHTML = `
@@ -685,7 +738,7 @@
           <p class="small text-secondary mb-0">${esc(c.text)}</p>
         `;
         cluesContainer.appendChild(clueCard);
-      } else if (idx === revealedCount) {
+      } else if (idx === visibleClues.length) {
         const lockedCard = document.createElement('div');
         lockedCard.className = 'clue-locked-card';
         lockedCard.innerHTML = `
@@ -709,16 +762,12 @@
         `;
         cluesContainer.appendChild(laterCard);
       }
-    });
+    }
 
-    if (revealedCount < total) {
+    if (visibleClues.length < total) {
       const btnNext = document.getElementById('btnRevealNextClue');
       if (btnNext) {
-        btnNext.addEventListener('click', () => {
-          revealedCluesByLevel[level.id] = revealedCount + 1;
-          window.SIBACA?.playSuccessChime?.();
-          renderProgressiveClues(level);
-        });
+        btnNext.addEventListener('click', () => revealCluesFromServer(quest.id, 'reveal_clue', btnNext));
       }
 
       const showAllWrap = document.createElement('div');
@@ -729,19 +778,58 @@
         </button>
       `;
       cluesContainer.appendChild(showAllWrap);
-      document.getElementById('btnRevealAllClues').addEventListener('click', () => {
-        revealedCluesByLevel[level.id] = total;
-        renderProgressiveClues(level);
-      });
+      const btnAll = document.getElementById('btnRevealAllClues');
+      if (btnAll) {
+        btnAll.addEventListener('click', () => revealCluesFromServer(quest.id, 'reveal_all_clues', btnAll));
+      }
     }
   }
 
-  function showInvestigationView(level) {
-    window.SIBACA?.stopSpeech?.();
-    currentActiveLevel = level;
-    gameState.activeLevelId = level.id;
+  async function revealCluesFromServer(questId, actionName, btnEl) {
+    if (isRevealingClue) return;
+    isRevealingClue = true;
 
-    // Sembunyikan bagian lain
+    const origHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Membuka...';
+    }
+
+    try {
+      const payload = await apiPostForm(endpoints.hint, {
+        quest_id: String(questId),
+        action: actionName
+      });
+
+      const quest = findQuestById(questId);
+      if (quest) {
+        quest.clues = payload.clues || quest.clues;
+        quest.revealedCluesCount = payload.revealed_clues_count ?? quest.clues.length;
+        if (quest.progress) {
+          quest.progress.revealed_clues_count = quest.revealedCluesCount;
+          if (quest.progress.status === 'available') {
+            quest.progress.status = 'in_progress';
+          }
+        }
+        renderProgressiveClues(quest);
+      }
+
+      window.SIBACA?.playSuccessChime?.();
+    } catch (err) {
+      window.SIBACA?.showSibacaToast?.('Gagal Membuka Petunjuk', err.message, 'warning');
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origHtml;
+      }
+    } finally {
+      isRevealingClue = false;
+    }
+  }
+
+  function showInvestigationView(quest) {
+    window.SIBACA?.stopSpeech?.();
+    currentActiveQuest = quest;
+
     hideAllGameSections();
 
     const invSec = document.getElementById('investigationSection');
@@ -752,49 +840,50 @@
 
     const breadcrumb = document.getElementById('breadcrumbActiveItem');
     if (breadcrumb) {
-      breadcrumb.textContent = `Mode Investigasi: Level ${level.levelNumber} - ${level.title}`;
+      breadcrumb.textContent = `Mode Investigasi: Level ${quest.levelNumber} - ${quest.title}`;
     }
 
-    // Populate data level
-    document.getElementById('invLevelBadge').textContent = `Mode Investigasi Lapangan: Level ${level.levelNumber}`;
-    document.getElementById('invHeading').textContent = level.title;
-    document.getElementById('invLocationText').textContent = level.location;
-    document.getElementById('invSafetyNotice').textContent = level.safetyNotes;
+    document.getElementById('invLevelBadge').textContent = `Mode Investigasi Lapangan: Level ${quest.levelNumber}`;
+    document.getElementById('invHeading').textContent = quest.title;
+    document.getElementById('invLocationText').textContent = quest.location;
+    document.getElementById('invSafetyNotice').textContent = quest.safetyNotes;
 
     const invObjectiveEl = document.getElementById('invMissionObjective');
     if (invObjectiveEl) {
-      invObjectiveEl.textContent = level.learningObjective;
+      invObjectiveEl.textContent = quest.learningObjective;
     }
 
-    // Render Petunjuk Bertahap
-    renderProgressiveClues(level);
+    renderProgressiveClues(quest);
 
-    // Wire TTS Bacakan Petunjuk di Mode Investigasi
     const btnInvTts = document.getElementById('btnInvTts');
     if (btnInvTts) {
       btnInvTts.onclick = function () {
-        const clues = Array.isArray(level.clues) ? level.clues : [];
-        const revealedCount = Math.min(revealedCluesByLevel[level.id] || 1, clues.length);
-        const visibleCluesText = clues.slice(0, revealedCount).map(c => `${c.label}: ${c.text}`).join('. ');
-        const textToRead = `Level ${level.levelNumber}: ${level.title}. Lokasi di ${level.location}. Tujuan misi: ${level.learningObjective}. Aturan keselamatan: ${level.safetyNotes}. ${visibleCluesText}`;
-        window.SIBACA?.speakText(textToRead, btnInvTts, document.getElementById('invCluesList'));
+        const visibleClues = Array.isArray(quest.clues) ? quest.clues : [];
+        const visibleCluesText = visibleClues.map(c => `${c.label}: ${c.text}`).join('. ');
+        const textToRead = `Level ${quest.levelNumber}: ${quest.title}. Lokasi di ${quest.location}. Tujuan misi: ${quest.learningObjective}. Aturan keselamatan: ${quest.safetyNotes}. ${visibleCluesText}`;
+        window.SIBACA?.speakText?.(textToRead, btnInvTts, document.getElementById('invCluesList'));
       };
     }
 
-    // Render Tasks Checklist
     const tasksContainer = document.getElementById('invTasksChecklist');
     if (tasksContainer) {
       tasksContainer.innerHTML = '';
-      if (level.tasks && level.tasks.length > 0) {
-        level.tasks.forEach((t, idx) => {
-          const chkId = `chk_task_${level.id}_${idx + 1}`;
+      if (quest.tasks && quest.tasks.length > 0) {
+        quest.tasks.forEach((t, idx) => {
+          const orderNum = parseInt(t.urutan, 10) || (idx + 1);
+          const chkId = `chk_task_${quest.id}_${orderNum}`;
+          const isChecked = Boolean(t.completed);
           const label = document.createElement('label');
-          label.className = 'task-checklist-item';
+          label.className = `task-checklist-item${isChecked ? ' checked' : ''}`;
           label.setAttribute('for', chkId);
           label.innerHTML = `
-            <input class="form-check-input mt-1" type="checkbox" id="${chkId}" onchange="toggleChecklistItem(this)">
-            <span class="small fw-semibold text-secondary">${idx + 1}. ${esc(t)}</span>
+            <input class="form-check-input mt-1" type="checkbox" id="${chkId}" data-task-order="${orderNum}" ${isChecked ? 'checked' : ''}>
+            <span class="small fw-semibold text-secondary">${orderNum}. ${esc(t.text)}</span>
           `;
+          const inputEl = label.querySelector('input');
+          inputEl.addEventListener('change', () => {
+            handleChecklistToggle(quest, inputEl);
+          });
           tasksContainer.appendChild(label);
         });
       }
@@ -803,45 +892,84 @@
     window.scrollTo({ top: 120, behavior: 'smooth' });
   }
 
-  // Toggle checklist
-  window.toggleChecklistItem = function (checkbox) {
+  async function handleChecklistToggle(quest, checkbox) {
     const parentLabel = checkbox.closest('.task-checklist-item');
     if (checkbox.checked) {
-      parentLabel.classList.add('checked');
-      window.SIBACA?.playSuccessChime();
+      parentLabel?.classList.add('checked');
+      window.SIBACA?.playSuccessChime?.();
     } else {
-      parentLabel.classList.remove('checked');
+      parentLabel?.classList.remove('checked');
     }
-  };
 
-  // Dari Mode Investigasi -> Buka Form Laporan Detektif
+    const checkedOrders = [];
+    document.querySelectorAll('#invTasksChecklist input[type="checkbox"]').forEach(cb => {
+      if (cb.checked) {
+        checkedOrders.push(parseInt(cb.getAttribute('data-task-order'), 10));
+      }
+    });
+
+    if (Array.isArray(quest.tasks)) {
+      quest.tasks.forEach(t => {
+        t.completed = checkedOrders.includes(parseInt(t.urutan, 10));
+      });
+    }
+
+    if (isSavingChecklist) {
+      pendingChecklistQuest = quest;
+      return;
+    }
+
+    isSavingChecklist = true;
+    try {
+      let currentQuest = quest;
+      do {
+        pendingChecklistQuest = null;
+        const latestOrders = (currentQuest.tasks || [])
+          .filter(t => Boolean(t.completed))
+          .map(t => parseInt(t.urutan, 10))
+          .filter(n => !Number.isNaN(n));
+        await apiPostForm(endpoints.hint, {
+          quest_id: String(currentQuest.id),
+          action: 'save_checklist',
+          completed_tasks: JSON.stringify(latestOrders)
+        });
+        currentQuest = pendingChecklistQuest;
+      } while (currentQuest);
+    } catch (err) {
+      window.SIBACA?.showSibacaToast?.('Checklist Belum Tersimpan', err.message, 'warning');
+    } finally {
+      isSavingChecklist = false;
+    }
+  }
+
   window.goToReportForm = function () {
-    if (!currentActiveLevel) {
-      currentActiveLevel = window.QUEST_LEVELS_DATA[0];
+    if (!currentActiveQuest) {
+      currentActiveQuest = gameState.quests[0] || null;
     }
-    showReportFormView(currentActiveLevel);
+    if (currentActiveQuest) {
+      showReportFormView(currentActiveQuest);
+    }
   };
 
-  // Kembali ke Mode Investigasi dari Form
   window.goToInvestigation = function () {
-    if (!currentActiveLevel) {
-      currentActiveLevel = window.QUEST_LEVELS_DATA[0];
+    if (!currentActiveQuest) {
+      currentActiveQuest = gameState.quests[0] || null;
     }
-    showInvestigationView(currentActiveLevel);
+    if (currentActiveQuest) {
+      showInvestigationView(currentActiveQuest);
+    }
   };
 
-  // Kembali ke Peta dari manapun
   window.backToMap = function () {
     switchGameTab('map');
   };
 
   // ==========================================
-  // VIEW: FORMULIR LAPORAN DETEKTIF DINAMIS
+  // VIEW 3: FORMULIR LAPORAN DETEKTIF DINAMIS
   // ==========================================
-  function showReportFormView(level) {
+  function showReportFormView(quest) {
     window.SIBACA?.stopSpeech?.();
-    currentActiveLevel = level;
-    gameState.activeLevelId = level.id;
+    currentActiveQuest = quest;
 
     hideAllGameSections();
 
@@ -853,39 +981,37 @@
 
     const breadcrumb = document.getElementById('breadcrumbActiveItem');
     if (breadcrumb) {
-      breadcrumb.textContent = `Laporan Detektif: Level ${level.levelNumber} - ${level.title}`;
+      breadcrumb.textContent = `Laporan Detektif: Level ${quest.levelNumber} - ${quest.title}`;
     }
 
-    // Populate Headers
-    document.getElementById('reportBadgeTitle').textContent = `Formulir Bukti Detektif: Level ${level.levelNumber}`;
-    document.getElementById('reportHeading').textContent = `Laporan Temuan: ${level.title}`;
-    document.getElementById('reportLocationName').textContent = level.location;
+    document.getElementById('reportBadgeTitle').textContent = `Formulir Bukti Detektif: Level ${quest.levelNumber}`;
+    document.getElementById('reportHeading').textContent = `Laporan Temuan: ${quest.title}`;
+    document.getElementById('reportLocationName').textContent = quest.location;
 
-    // Populate Hidden Form Inputs
     const form = document.getElementById('formLaporanDetektif');
     form.reset();
     form.classList.remove('was-validated');
 
-    document.getElementById('report_level_id').value = level.id;
-    document.getElementById('report_quest_id').value = `quest_lvl_${level.id}`;
+    document.getElementById('report_quest_db_id').value = String(quest.id);
+    document.getElementById('report_level_id').value = String(quest.levelNumber);
+    document.getElementById('report_quest_id').value = quest.questCode || `quest_lvl_${quest.levelNumber}`;
     document.getElementById('report_tahap_quest').value = 'laporan_temuan';
-    document.getElementById('report_status_transisi').value = 'submitted';
 
-    // Populate Question Prompt
-    const qData = level.questions;
+    const qData = quest.questions || { prompt: '', options: [], comprehensionPrompt: '' };
     document.getElementById('reportQuestionPrompt').textContent = `2. ${qData.prompt}`;
 
-    // Populate Dynamic Radio Choices
+    const isCompleted = quest.progress?.status === 'completed';
+
     const radioContainer = document.getElementById('radioJawabanQuestGroup');
     radioContainer.innerHTML = '';
 
-    qData.options.forEach(opt => {
+    (qData.options || []).forEach(opt => {
       const radioId = `jawaban_quest_${opt.value}`;
       const label = document.createElement('label');
       label.className = 'choice-card-option';
       label.setAttribute('for', radioId);
       label.innerHTML = `
-        <input type="radio" name="jawaban_quest" id="${radioId}" value="${esc(opt.value)}" required>
+        <input type="radio" name="jawaban_quest" id="${radioId}" value="${esc(opt.value)}" data-option-id="${parseInt(opt.id, 10)}" ${isCompleted ? 'disabled' : 'required'}>
         <span class="choice-card-body py-2">
           <span class="choice-radio-indicator"></span>
           <span><strong>${esc(opt.value)}.</strong> ${esc(opt.text)}</span>
@@ -894,25 +1020,50 @@
       radioContainer.appendChild(label);
     });
 
-    // Comprehension prompt
     document.getElementById('reportComprehensionLabel').textContent = `3. ${qData.comprehensionPrompt}`;
 
-    // Placeholders tailored to location
-    document.getElementById('hasil_pengamatan').placeholder = `Tuliskan hasil pengamatan objek nyata yang kamu temukan di ${level.location}...`;
+    const obsInput = document.getElementById('hasil_pengamatan');
+    const compInput = document.getElementById('jawaban_pemahaman');
+    const concInput = document.getElementById('kesimpulan_siswa');
+    const noteInput = document.getElementById('catatan_siswa');
 
-    // Radio error feedback hide
+    obsInput.placeholder = `Tuliskan hasil pengamatan objek nyata yang kamu temukan di ${quest.location}...`;
+    obsInput.readOnly = isCompleted;
+    compInput.readOnly = isCompleted;
+    concInput.readOnly = isCompleted;
+    noteInput.readOnly = isCompleted;
+
+    const btnSubmit = document.getElementById('btnSubmitReport');
+    if (btnSubmit) {
+      btnSubmit.disabled = isCompleted;
+      btnSubmit.innerHTML = isCompleted
+        ? '<i class="bi bi-patch-check-fill me-2"></i> Misi Ini Sudah Selesai &amp; Terverifikasi'
+        : '<i class="bi bi-send-check-fill me-2"></i> Kirim Laporan Detektif ➔';
+    }
+
     const radioError = document.getElementById('radioErrorFeedback');
     if (radioError) radioError.classList.add('d-none');
 
-    // Jika siswa sebelumnya sudah submit laporan untuk level ini, isi kembali nilainya
-    const existingSub = gameState.levels[level.id]?.submissionData;
-    if (existingSub) {
-      document.getElementById('hasil_pengamatan').value = existingSub.observation || '';
-      document.getElementById('jawaban_pemahaman').value = existingSub.comprehension || '';
-      document.getElementById('kesimpulan_siswa').value = existingSub.conclusion || '';
-      document.getElementById('catatan_siswa').value = existingSub.notes || '';
+    // Tampilkan hint jika sebelumnya salah
+    const oldHintBanner = document.getElementById('reportLastHintAlert');
+    if (oldHintBanner) oldHintBanner.remove();
+    if (!isCompleted && quest.lastHint) {
+      const hintBanner = document.createElement('div');
+      hintBanner.id = 'reportLastHintAlert';
+      hintBanner.className = 'alert alert-info border-0 rounded-4 shadow-sm mb-4 small';
+      hintBanner.innerHTML = `<i class="bi bi-lightbulb-fill text-warning me-2"></i><strong>Petunjuk Tambahan:</strong> ${esc(quest.lastHint)}`;
+      form.parentNode.insertBefore(hintBanner, form);
+    }
 
-      const matchedRadio = form.querySelector(`input[name="jawaban_quest"][value="${existingSub.answer}"]`);
+    const existingSub = quest.progress?.submission;
+    if (existingSub) {
+      obsInput.value = existingSub.observation || '';
+      compInput.value = existingSub.comprehension || '';
+      concInput.value = existingSub.conclusion || '';
+      noteInput.value = existingSub.notes || '';
+
+      const matchedRadio = Array.from(form.querySelectorAll('input[name="jawaban_quest"]'))
+        .find(el => el.value === existingSub.answer);
       if (matchedRadio) matchedRadio.checked = true;
     }
 
@@ -920,16 +1071,24 @@
   }
 
   // ==========================================
-  // VALIDASI FORM & EVALUASI JAWABAN
+  // VALIDASI FORM & PENGIRIMAN KE SERVER
   // ==========================================
   function setupFormValidation() {
     const form = document.getElementById('formLaporanDetektif');
     if (!form) return;
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
+      if (isSubmittingReport) return;
 
-      // Cek radio button
+      const quest = currentActiveQuest || findQuestById(document.getElementById('report_quest_db_id')?.value);
+      if (!quest) return;
+
+      if (quest.progress?.status === 'completed') {
+        window.SIBACA?.showSibacaToast?.('Sudah Selesai', 'Misi ini sudah tuntas. Kamu dapat melihat buktinya di Jurnal Bukti.', 'info');
+        return;
+      }
+
       const selectedRadio = form.querySelector('input[name="jawaban_quest"]:checked');
       const radioError = document.getElementById('radioErrorFeedback');
 
@@ -941,10 +1100,9 @@
         if (radioError) radioError.classList.add('d-none');
       }
 
-      // Validasi form HTML5
       if (!form.checkValidity() || !isRadioValid) {
         form.classList.add('was-validated');
-        window.SIBACA?.showSibacaToast(
+        window.SIBACA?.showSibacaToast?.(
           'Form Belum Lengkap',
           'Silakan isi seluruh kolom pengamatan dan pilih salah satu jawaban benda!',
           'warning'
@@ -952,47 +1110,47 @@
         return;
       }
 
-      // Ambil nilai data laporan
-      const observation = document.getElementById('hasil_pengamatan').value.trim();
-      const comprehension = document.getElementById('jawaban_pemahaman').value.trim();
-      const conclusion = document.getElementById('kesimpulan_siswa').value.trim();
-      const notes = document.getElementById('catatan_siswa').value.trim();
-      const answer = selectedRadio.value;
+      isSubmittingReport = true;
+      const btnSubmit = document.getElementById('btnSubmitReport');
+      const origBtnHtml = btnSubmit ? btnSubmit.innerHTML : '';
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Memeriksa Laporan...';
+      }
 
-      const subData = {
-        observation,
-        comprehension,
-        conclusion,
-        notes,
-        answer,
-        submittedAt: new Date().toISOString()
-      };
+      try {
+        const formData = new FormData(form);
+        const optId = selectedRadio.getAttribute('data-option-id') || '';
+        if (optId) {
+          formData.set('selected_option_id', optId);
+        }
 
-      // Simpan transisi status 'submitted'
-      const levelId = currentActiveLevel ? currentActiveLevel.id : parseInt(document.getElementById('report_level_id').value, 10);
-      gameState.levels[levelId].status = 'submitted';
-      gameState.levels[levelId].submissionData = subData;
-      saveState();
+        const payload = await apiPostForm(endpoints.submit, formData);
 
-      // Evaluasi jawaban
-      evaluateQuestSubmission(levelId, subData);
+        if (Array.isArray(payload.quests)) {
+          gameState = normalizeServerPayload(payload);
+          const refreshed = findQuestById(quest.id);
+          if (refreshed) currentActiveQuest = refreshed;
+        }
+
+        renderAll();
+        renderResultSection(currentActiveQuest || quest, payload);
+      } catch (err) {
+        window.SIBACA?.showSibacaToast?.('Laporan Belum Terkirim', err.message, 'warning');
+      } finally {
+        isSubmittingReport = false;
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = origBtnHtml;
+        }
+      }
     });
   }
 
   // ==========================================
-  // EVALUASI JAWABAN SISWA & HASIL MISI
+  // TAMPILAN HASIL PENILAIAN DARI SERVER
   // ==========================================
-  function evaluateQuestSubmission(levelId, subData) {
-    const level = window.QUEST_LEVELS_DATA.find(l => l.id === levelId);
-    if (!level) return;
-
-    const correctOption = level.questions.correctOption;
-    const isCorrect = subData.answer === correctOption;
-
-    // Catat percobaan
-    gameState.levels[levelId].attempts = (gameState.levels[levelId].attempts || 0) + 1;
-
-    // Sembunyikan form laporan, tampilkan section hasil
+  function renderResultSection(quest, payload) {
     hideAllGameSections();
 
     const resSec = document.getElementById('resultSection');
@@ -1009,93 +1167,38 @@
     const hintBox = document.getElementById('resultHintBox');
     const actionBtns = document.getElementById('resultActionButtons');
 
-    // Temukan teks opsi yang dipilih
-    const selectedOptionObj = level.questions.options.find(o => o.value === subData.answer);
-    const selectedOptionText = selectedOptionObj ? selectedOptionObj.text : subData.answer;
+    const selectedAns = payload.selected_answer || '';
+    const selectedText = payload.selected_text || selectedAns;
 
-    if (isCorrect) {
-      // ===================================
-      // JAWABAN BENAR!
-      // ===================================
-      window.SIBACA?.playSuccessChime();
-
-      const wasCompleted = gameState.levels[levelId].status === 'completed';
-      gameState.levels[levelId].status = 'completed';
-
-      // Hadiah XP & Buka Level Berikutnya
-      if (!wasCompleted) {
-        gameState.totalXP += level.rewardXP;
-
-        // Tambah lencana jika belum ada
-        if (!gameState.badges.includes(level.badge.id)) {
-          gameState.badges.push(level.badge.id);
-        }
-
-        // Simpan ke Jurnal Bukti
-        const existingEntryIndex = gameState.evidenceLog.findIndex(e => e.levelId === levelId);
-        const evidenceEntry = {
-          levelId: level.id,
-          levelNumber: level.levelNumber,
-          title: level.title,
-          location: level.location,
-          observation: subData.observation,
-          answer: subData.answer,
-          answerText: selectedOptionText,
-          comprehension: subData.comprehension,
-          conclusion: subData.conclusion,
-          notes: subData.notes,
-          xpEarned: level.rewardXP,
-          badge: level.badge,
-          dateString: new Date().toLocaleDateString('id-ID', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          })
-        };
-
-        if (existingEntryIndex >= 0) {
-          gameState.evidenceLog[existingEntryIndex] = evidenceEntry;
-        } else {
-          gameState.evidenceLog.push(evidenceEntry);
-        }
-
-        // Buka Level Berikutnya jika masih locked!
-        if (levelId < 10) {
-          const nextLvlId = levelId + 1;
-          if (gameState.levels[nextLvlId].status === 'locked') {
-            gameState.levels[nextLvlId].status = 'available';
-          }
-        }
-      }
-
-      saveState();
-      renderAll();
+    if (payload.is_correct) {
+      window.SIBACA?.playSuccessChime?.();
 
       iconDisc.style.background = '#10b981';
       iconDisc.innerHTML = '<i class="bi bi-award-fill"></i>';
 
       heading.className = 'h3 fw-bold text-success mb-2';
-      heading.textContent = `MISI LEVEL ${level.levelNumber} BERHASIL DIPECAHKAN! 🏆`;
+      heading.textContent = `MISI LEVEL ${quest.levelNumber} BERHASIL DIPECAHKAN!`;
 
-      subtitle.textContent = `Luar biasa, Detektif! Kamu berhasil menemukan bukti dan menghubungkan informasi teks dengan objek nyata di ${level.location}.`;
+      subtitle.textContent = `Luar biasa, Detektif! Kamu berhasil menemukan bukti dan menghubungkan informasi teks dengan objek nyata di ${quest.location}.`;
 
       explanation.innerHTML = `
         <div class="p-3 bg-light rounded-4 text-start mb-3 border">
-          <strong class="text-navy d-block mb-1"><i class="bi bi-check-circle-fill text-success me-1"></i>Analisis Bukti Tersurat & Tersirat:</strong>
+          <strong class="text-navy d-block mb-1"><i class="bi bi-check-circle-fill text-success me-1"></i>Analisis Bukti Tersurat &amp; Tersirat:</strong>
           <p class="small text-secondary mb-2">
-            Jawaban <strong>${esc(subData.answer)}. ${esc(selectedOptionText)}</strong> adalah jawaban yang tepat!
+            Jawaban <strong>${esc(selectedAns)}. ${esc(selectedText)}</strong> adalah jawaban yang tepat!
           </p>
           <p class="small text-secondary mb-0">
-            <strong>Kriteria Kelulusan:</strong> ${esc(level.passCriteria)}
+            <strong>Kriteria Kelulusan:</strong> ${esc(payload.pass_criteria || quest.passCriteria || '')}
           </p>
         </div>
       `;
 
-      const safeColor = safeHexColor(level.badge?.color, '#0284c7');
-      const safeIcon = safeBiIcon(level.badge?.icon, 'bi-award-fill');
-      const safeXp = Math.max(0, parseInt(level.rewardXP, 10) || 0);
+      const badge = payload.badge || quest.badge;
+      const safeColor = safeHexColor(badge?.color, '#0284c7');
+      const safeIcon = safeBiIcon(badge?.icon, 'bi-award-fill');
+      const xpShown = parseInt(payload.xp_awarded, 10) > 0
+        ? parseInt(payload.xp_awarded, 10)
+        : (parseInt(payload.reward_xp, 10) || parseInt(quest.rewardXP, 10) || 0);
 
       rewardBox.classList.remove('d-none');
       rewardBox.innerHTML = `
@@ -1105,32 +1208,30 @@
               <i class="bi ${safeIcon}"></i>
             </div>
             <div class="text-start">
-              <span class="badge bg-warning text-dark fw-bold mb-1">Lencana Diraih: ${esc(level.badge.name)}</span>
-              <div class="small text-secondary">${esc(level.badge.description)}</div>
+              <span class="badge bg-warning text-dark fw-bold mb-1">Lencana Diraih: ${esc(badge?.name || 'Lencana Detektif')}</span>
+              <div class="small text-secondary">${esc(badge?.description || '')}</div>
             </div>
           </div>
           <div class="text-end">
-            <span class="badge bg-primary text-white fs-6 px-3 py-2 rounded-pill">+${safeXp} XP</span>
+            <span class="badge bg-primary text-white fs-6 px-3 py-2 rounded-pill">+${xpShown} XP</span>
           </div>
         </div>
       `;
 
       hintBox.classList.add('d-none');
 
-      // Tombol Aksi Lanjut
-      if (levelId < 10) {
-        const nextQuest = window.QUEST_LEVELS_DATA.find(q => q.id === levelId + 1);
+      if (payload.unlocked_next_level) {
+        const nextLvl = payload.unlocked_next_level;
         actionBtns.innerHTML = `
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="backToMap()">
             <i class="bi bi-map-fill me-1"></i> Kembali ke Peta
           </button>
-          <button type="button" class="btn btn-sibaca-yellow px-4 py-2" onclick="openNextQuestDirectly(${levelId + 1})">
-            <span>Lanjut ke Level ${levelId + 1}: ${esc(nextQuest ? nextQuest.title : 'Level Berikutnya')}</span>
+          <button type="button" class="btn btn-sibaca-yellow px-4 py-2" onclick="openNextQuestDirectly(${parseInt(nextLvl.id, 10)})">
+            <span>Lanjut ke Level ${parseInt(nextLvl.levelNumber, 10)}: ${esc(nextLvl.title)}</span>
             <i class="bi bi-arrow-right ms-1"></i>
           </button>
         `;
       } else {
-        // Level 10 Puncak!
         actionBtns.innerHTML = `
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="backToMap()">
             <i class="bi bi-map-fill me-1"></i> Kembali ke Peta
@@ -1141,46 +1242,39 @@
         `;
       }
 
-      window.SIBACA?.showSibacaToast(
+      window.SIBACA?.showSibacaToast?.(
         'Misi Tuntas!',
-        `Level ${levelId} Selesai! Kamu mendapatkan +${level.rewardXP} XP dan lencana baru!`,
+        payload.message || `Level ${quest.levelNumber} selesai!`,
         'success'
       );
-
     } else {
-      // ===================================
-      // JAWABAN SALAH (RAMAH ANAK SD)
-      // ===================================
       iconDisc.style.background = '#f59e0b';
       iconDisc.innerHTML = '<i class="bi bi-lightbulb-fill"></i>';
 
       heading.className = 'h3 fw-bold text-warning-emphasis mb-2';
-      heading.textContent = 'Hampir Tepat! Yuk Cek Lagi 🔍';
+      heading.textContent = 'Hampir Tepat! Yuk Cek Lagi';
 
-      subtitle.textContent = `Semangat, Detektif! Pilihanmu belum cocok dengan ciri di ${level.location}. Ayo baca petunjuk tambahan di bawah lalu coba lagi.`;
+      subtitle.textContent = `Semangat, Detektif! Pilihanmu belum cocok dengan ciri di ${quest.location}. Ayo baca petunjuk tambahan di bawah lalu coba lagi.`;
 
       explanation.innerHTML = `
         <div class="p-3 bg-light rounded-4 text-start mb-3 border">
           <strong class="text-navy d-block mb-1"><i class="bi bi-chat-heart-fill text-warning me-1"></i>Catatan untuk Detektif:</strong>
           <p class="small text-secondary mb-0">
-            Kamu tadi memilih <strong>${esc(subData.answer)}. ${esc(selectedOptionText)}</strong>. Tidak apa-apa! Cek lagi bacaan petunjuk dari guru ya.
+            Kamu tadi memilih <strong>${esc(selectedAns)}. ${esc(selectedText)}</strong>. Tidak apa-apa! Cek lagi bacaan petunjuk dari guru ya.
           </p>
         </div>
       `;
 
       rewardBox.classList.add('d-none');
 
-      // Tampilkan petunjuk bertahap (Hints)
-      const currentAttempt = gameState.levels[levelId].attempts;
-      const hintText = (currentAttempt === 1 && level.hints && level.hints.length > 0)
-        ? level.hints[0]
-        : (level.hints && level.hints.length > 1 ? level.hints[1] : (level.hints ? level.hints[0] : 'Baca kembali teks petunjuk pelan-pelan ya.'));
+      const attemptNum = parseInt(payload.attempt_number, 10) || 1;
+      const hintText = payload.hint || 'Baca kembali teks petunjuk pelan-pelan ya.';
 
       hintBox.classList.remove('d-none');
       hintBox.innerHTML = `
         <div class="p-3 bg-info-subtle border border-info rounded-4 text-start mb-3">
           <div class="fw-bold text-primary mb-1">
-            <i class="bi bi-lightbulb-fill text-warning me-1"></i>Petunjuk Tambahan (Percobaan ke-${currentAttempt}):
+            <i class="bi bi-lightbulb-fill text-warning me-1"></i>Petunjuk Tambahan (Percobaan ke-${attemptNum}):
           </div>
           <p class="small text-secondary mb-0">${esc(hintText)}</p>
         </div>
@@ -1195,23 +1289,23 @@
         </button>
       `;
 
-      window.SIBACA?.showSibacaToast('Hampir Tepat!', 'Baca petunjuk tambahan lalu pilih jawaban yang paling cocok ya!', 'warning');
+      window.SIBACA?.showSibacaToast?.('Hampir Tepat!', 'Baca petunjuk tambahan lalu pilih jawaban yang paling cocok ya!', 'warning');
     }
 
     window.scrollTo({ top: 120, behavior: 'smooth' });
   }
 
-  // Coba lagi form setelah jawaban salah
   window.retryReportForm = function () {
-    if (!currentActiveLevel) {
-      currentActiveLevel = window.QUEST_LEVELS_DATA[0];
+    if (!currentActiveQuest) {
+      currentActiveQuest = gameState.quests[0] || null;
     }
-    showReportFormView(currentActiveLevel);
+    if (currentActiveQuest) {
+      showReportFormView(currentActiveQuest);
+    }
   };
 
-  // Langsung buka level berikutnya
-  window.openNextQuestDirectly = function (nextLevelId) {
-    const nextQuest = window.QUEST_LEVELS_DATA.find(q => q.id === nextLevelId);
+  window.openNextQuestDirectly = function (nextQuestId) {
+    const nextQuest = findQuestById(nextQuestId);
     if (nextQuest) {
       switchGameTab('map');
       setTimeout(() => {
@@ -1221,21 +1315,20 @@
   };
 
   // ==========================================
-  // VIEW: GALERI LENCANA DETEKTIF
+  // VIEW 5: GALERI LENCANA DETEKTIF
   // ==========================================
   function renderBadgeGallery() {
     const container = document.getElementById('badgesGridContainer');
-    if (!container || !window.QUEST_LEVELS_DATA) return;
+    if (!container) return;
 
     container.innerHTML = '';
 
-    window.QUEST_LEVELS_DATA.forEach(level => {
-      const isUnlocked = gameState.badges?.includes(level.badge.id) || gameState.levels[level.id]?.status === 'completed';
-
-      const safeColor = safeHexColor(level.badge?.color, '#0284c7');
-      const safeIcon = safeBiIcon(level.badge?.icon, 'bi-award-fill');
-      const safeXp = Math.max(0, parseInt(level.rewardXP, 10) || 0);
-      const safeLvlNum = Math.max(1, parseInt(level.id, 10) || 1);
+    (gameState.badges || []).forEach(badge => {
+      const isUnlocked = Boolean(badge.unlocked);
+      const safeColor = safeHexColor(badge.color, '#0284c7');
+      const safeIcon = safeBiIcon(badge.icon, 'bi-award-fill');
+      const safeXp = Math.max(0, parseInt(badge.reward_xp, 10) || 0);
+      const safeLvlNum = Math.max(1, parseInt(badge.levelNumber, 10) || 1);
 
       const col = document.createElement('div');
       col.className = 'col-lg-4 col-md-6';
@@ -1244,11 +1337,11 @@
           <div class="badge-icon-disc" style="background: ${isUnlocked ? safeColor : '#cbd5e1'};">
             <i class="bi ${safeIcon}"></i>
           </div>
-          <h4 class="fs-6 fw-bold text-navy mb-1 mt-1">${esc(level.badge.name)}</h4>
+          <h4 class="fs-6 fw-bold text-navy mb-1 mt-1">${esc(badge.name)}</h4>
           <span class="badge ${isUnlocked ? 'bg-success-subtle text-success border border-success' : 'bg-light text-muted border'} rounded-pill small mb-2">
             ${isUnlocked ? '<i class="bi bi-check-circle-fill me-1"></i>Terbuka' : '<i class="bi bi-lock-fill me-1"></i>Terkunci (Level ' + safeLvlNum + ')'}
           </span>
-          <p class="small text-secondary mb-1" style="font-size: 0.78rem;">${esc(level.badge.description)}</p>
+          <p class="small text-secondary mb-1" style="font-size: 0.78rem;">${esc(badge.description)}</p>
           <div class="small fw-semibold text-primary mt-auto">+${safeXp} XP</div>
         </div>
       `;
@@ -1257,7 +1350,7 @@
   }
 
   // ==========================================
-  // VIEW: JURNAL BUKTI PENYELIDIKAN SISWA
+  // VIEW 6: JURNAL BUKTI PENYELIDIKAN SISWA
   // ==========================================
   function renderEvidenceJournal() {
     const container = document.getElementById('evidenceLogContainer');
@@ -1276,12 +1369,17 @@
 
     logs.forEach(log => {
       const card = document.createElement('div');
-      card.className = 'evidence-journal-card status-completed mb-3';
+      card.className = `evidence-journal-card ${log.isCorrect ? 'status-completed' : 'status-submitted'} mb-3`;
+
+      const statusBadgeHtml = log.isCorrect
+        ? `<span class="badge bg-success-subtle text-success border border-success rounded-pill px-3 py-1"><i class="bi bi-check-circle-fill me-1"></i>Bukti Terverifikasi (+${parseInt(log.xpEarned, 10) || 0} XP)</span>`
+        : `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill px-3 py-1"><i class="bi bi-arrow-repeat me-1"></i>Percobaan #${parseInt(log.attemptNumber, 10) || 1} (Revisi)</span>`;
+
       card.innerHTML = `
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
           <div>
             <span class="badge bg-primary text-white rounded-pill px-3 py-1 small fw-bold mb-1">
-              Level ${esc(log.levelNumber)}
+              Level ${parseInt(log.levelNumber, 10)}
             </span>
             <h4 class="h5 fw-bold text-navy mb-0">${esc(log.title)}</h4>
             <div class="small text-muted">
@@ -1289,9 +1387,7 @@
             </div>
           </div>
           <div class="text-end">
-            <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3 py-1">
-              <i class="bi bi-check-circle-fill me-1"></i>Bukti Terverifikasi (+${esc(log.xpEarned)} XP)
-            </span>
+            ${statusBadgeHtml}
           </div>
         </div>
 
@@ -1312,7 +1408,7 @@
 
         ${log.badge ? `
           <div class="d-flex align-items-center gap-2 small text-muted">
-            <i class="bi ${esc(log.badge.icon)} text-warning fs-5"></i>
+            <i class="bi ${safeBiIcon(log.badge.icon, 'bi-award-fill')} text-warning fs-5"></i>
             <span>Lencana: <strong>${esc(log.badge.name)}</strong></span>
           </div>
         ` : ''}
@@ -1322,118 +1418,70 @@
   }
 
   // ==========================================
-  // PANEL GURU (DEMO KONFIGURASI MISI)
+  // PANEL GURU (KHUSUS GURU & ADMIN, TERHUBUNG MYSQL)
   // ==========================================
   function setupTeacherForm() {
     const levelSelector = document.getElementById('teacherLevelSelect');
     if (levelSelector) {
       levelSelector.addEventListener('change', function () {
-        const lvlId = parseInt(this.value, 10);
-        populateTeacherFormWithLevel(lvlId);
+        const qId = parseInt(this.value, 10);
+        populateTeacherFormWithLevel(qId);
       });
     }
 
     const teacherForm = document.getElementById('formKelolaMisiGuru');
     if (!teacherForm) return;
 
-    teacherForm.addEventListener('submit', function (e) {
+    teacherForm.addEventListener('submit', async function (e) {
       e.preventDefault();
+      if (isSavingTeacher) return;
 
       if (!teacherForm.checkValidity()) {
         teacherForm.classList.add('was-validated');
-        window.SIBACA?.showSibacaToast('Form Guru Belum Lengkap', 'Silakan lengkapi seluruh kolom wajib sebelum menyimpan misi.', 'warning');
+        window.SIBACA?.showSibacaToast?.('Form Guru Belum Lengkap', 'Silakan lengkapi seluruh kolom wajib sebelum menyimpan misi.', 'warning');
         return;
       }
 
-      const lvlId = parseInt(document.getElementById('teacher_level_id').value, 10);
-      const quest = window.QUEST_LEVELS_DATA.find(q => q.id === lvlId);
-      if (!quest) return;
+      isSavingTeacher = true;
+      const btnSave = document.getElementById('btnSaveTeacherQuest');
+      const origHtml = btnSave ? btnSave.innerHTML : '';
+      if (btnSave) {
+        btnSave.disabled = true;
+        btnSave.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan ke MySQL...';
+      }
 
-      // Ambil nilai dari input form guru
-      const title = document.getElementById('teacher_judul_quest').value.trim();
-      const location = document.getElementById('teacher_lokasi_quest').value.trim();
-      const learningObjective = document.getElementById('teacher_tujuan_pembelajaran').value.trim();
-      const difficulty = document.getElementById('teacher_tingkat_kesulitan').value;
-      const estimatedMinutes = parseInt(document.getElementById('teacher_estimasi_menit').value, 10) || 15;
-      const equipmentStr = document.getElementById('teacher_peralatan_dibutuhkan').value.trim();
-      const safetyNotes = document.getElementById('teacher_catatan_keselamatan').value.trim();
-      const clueText = document.getElementById('teacher_teks_petunjuk').value.trim();
-      const tasksStr = document.getElementById('teacher_daftar_tugas').value.trim();
-      const prompt = document.getElementById('teacher_pertanyaan_quest').value.trim();
-      const optA = document.getElementById('teacher_opsi_a').value.trim();
-      const optB = document.getElementById('teacher_opsi_b').value.trim();
-      const optC = document.getElementById('teacher_opsi_c').value.trim();
-      const optD = document.getElementById('teacher_opsi_d').value.trim();
-      const correctOption = document.getElementById('teacher_kunci_jawaban_acuan').value;
-      const compPrompt = document.getElementById('teacher_pertanyaan_pemahaman_esai').value.trim();
-      const hint1 = document.getElementById('teacher_hint_1').value.trim();
-      const hint2 = document.getElementById('teacher_hint_2').value.trim();
-      const rewardXP = parseInt(document.getElementById('teacher_reward_xp').value, 10) || 100;
-      const badgeName = document.getElementById('teacher_nama_lencana').value.trim();
-      const statusPublikasi = document.getElementById('teacher_status_publikasi').value;
+      try {
+        const formData = new FormData(teacherForm);
+        const payload = await apiPostForm(endpoints.manage, formData);
 
-      // Parsing multi-baris clues "[Label]: teks"
-      const cluesArr = clueText.split('\n').map(line => line.trim()).filter(Boolean).map((line, idx) => {
-        const match = line.match(/^\[([^\]]+)\]:\s*(.+)$/);
-        if (match) {
-          return { label: match[1].trim(), text: match[2].trim() };
+        if (Array.isArray(payload.quests)) {
+          gameState = normalizeServerPayload(payload);
         }
-        return { label: `Petunjuk ${idx + 1}`, text: line };
-      });
 
-      // Parsing checklist tugas (per baris)
-      const tasksArr = tasksStr.split('\n').map(t => t.replace(/^\d+[\.\)]\s*/, '').trim()).filter(Boolean);
+        renderAll();
+        const savedQid = parseInt(document.getElementById('teacher_quest_id')?.value, 10);
+        populateTeacherFormWithLevel(savedQid);
 
-      // Simpan override
-      const overrideObj = {
-        title,
-        location,
-        learningObjective,
-        difficulty,
-        estimatedMinutes,
-        equipment: equipmentStr ? equipmentStr.split(',').map(s => s.trim()).filter(Boolean) : quest.equipment,
-        safetyNotes,
-        rewardXP,
-        clues: cluesArr.length > 0 ? cluesArr : quest.clues,
-        tasks: tasksArr.length > 0 ? tasksArr : quest.tasks,
-        questions: {
-          prompt,
-          options: [
-            { value: 'A', text: optA },
-            { value: 'B', text: optB },
-            { value: 'C', text: optC },
-            { value: 'D', text: optD }
-          ],
-          correctOption,
-          comprehensionPrompt: compPrompt
-        },
-        hints: [hint1, hint2].filter(Boolean),
-        badge: {
-          ...quest.badge,
-          name: badgeName || quest.badge.name
-        },
-        statusPublikasi
-      };
-
-      if (!gameState.teacherOverrides) gameState.teacherOverrides = {};
-      gameState.teacherOverrides[lvlId] = overrideObj;
-
-      // Simpan state
-      saveState();
-      applyTeacherOverrides();
-      renderAll();
-
-      window.SIBACA?.playSuccessChime();
-      window.SIBACA?.showSibacaToast(
-        'Konfigurasi Misi Disimpan!',
-        `Data Level ${lvlId} (${title}) berhasil diperbarui dan diterapkan ke demo petualangan.`,
-        'success'
-      );
+        window.SIBACA?.playSuccessChime?.();
+        window.SIBACA?.showSibacaToast?.(
+          'Konfigurasi Misi Disimpan!',
+          payload.message || 'Konfigurasi misi berhasil diperbarui di database.',
+          'success'
+        );
+      } catch (err) {
+        window.SIBACA?.showSibacaToast?.('Gagal Menyimpan Konfigurasi', err.message, 'warning');
+      } finally {
+        isSavingTeacher = false;
+        if (btnSave) {
+          btnSave.disabled = false;
+          btnSave.innerHTML = origHtml;
+        }
+      }
     });
   }
 
-  function populateTeacherFormWithLevel(levelId) {
-    const quest = window.QUEST_LEVELS_DATA.find(q => q.id === levelId);
+  function populateTeacherFormWithLevel(questId) {
+    const quest = findQuestById(questId) || gameState.quests[0];
     if (!quest) return;
 
     const levelSelector = document.getElementById('teacherLevelSelect');
@@ -1441,84 +1489,65 @@
       levelSelector.value = String(quest.id);
     }
 
-    document.getElementById('teacher_level_id').value = quest.id;
-    document.getElementById('teacher_judul_quest').value = quest.title;
-    document.getElementById('teacher_lokasi_quest').value = quest.location;
-    document.getElementById('teacher_tujuan_pembelajaran').value = quest.learningObjective;
-    document.getElementById('teacher_tingkat_kesulitan').value = quest.difficulty;
-    document.getElementById('teacher_estimasi_menit').value = quest.estimatedMinutes;
-    document.getElementById('teacher_peralatan_dibutuhkan').value = Array.isArray(quest.equipment) ? quest.equipment.join(', ') : quest.equipment;
-    document.getElementById('teacher_catatan_keselamatan').value = quest.safetyNotes;
+    document.getElementById('teacher_quest_id').value = String(quest.id);
+    document.getElementById('teacher_judul_quest').value = quest.title || '';
+    document.getElementById('teacher_lokasi_quest').value = quest.location || '';
+    document.getElementById('teacher_tujuan_pembelajaran').value = quest.learningObjective || '';
+    document.getElementById('teacher_tingkat_kesulitan').value = quest.difficulty || 'Mudah';
+    document.getElementById('teacher_estimasi_menit').value = String(quest.estimatedMinutes || 15);
+    document.getElementById('teacher_peralatan_dibutuhkan').value = Array.isArray(quest.equipment)
+      ? quest.equipment.join(', ')
+      : (quest.equipment || '');
+    document.getElementById('teacher_catatan_keselamatan').value = quest.safetyNotes || '';
 
-    // Clue
-    const clueText = quest.clues && quest.clues.length > 0 ? quest.clues.map(c => `[${c.label}]: ${c.text}`).join('\n') : '';
+    const clueText = Array.isArray(quest.clues) && quest.clues.length > 0
+      ? quest.clues.map(c => `[${c.label}]: ${c.text}`).join('\n')
+      : '';
     document.getElementById('teacher_teks_petunjuk').value = clueText;
 
-    // Tasks (1 baris per tugas)
-    const tasksText = Array.isArray(quest.tasks) ? quest.tasks.join('\n') : '';
+    const tasksText = Array.isArray(quest.tasks)
+      ? quest.tasks.map(t => t.text).join('\n')
+      : '';
     document.getElementById('teacher_daftar_tugas').value = tasksText;
 
-    // Questions
-    document.getElementById('teacher_pertanyaan_quest').value = quest.questions.prompt;
-    document.getElementById('teacher_opsi_a').value = quest.questions.options[0]?.text || '';
-    document.getElementById('teacher_opsi_b').value = quest.questions.options[1]?.text || '';
-    document.getElementById('teacher_opsi_c').value = quest.questions.options[2]?.text || '';
-    document.getElementById('teacher_opsi_d').value = quest.questions.options[3]?.text || '';
-    document.getElementById('teacher_kunci_jawaban_acuan').value = quest.questions.correctOption;
-    document.getElementById('teacher_pertanyaan_pemahaman_esai').value = quest.questions.comprehensionPrompt;
+    const qData = quest.questions || {};
+    const opts = Array.isArray(qData.options) ? qData.options : [];
+    const getOpt = (kode) => (opts.find(o => o.value === kode)?.text || '');
 
-    // Hints
-    document.getElementById('teacher_hint_1').value = quest.hints[0] || '';
-    document.getElementById('teacher_hint_2').value = quest.hints[1] || '';
+    document.getElementById('teacher_pertanyaan_quest').value = qData.prompt || '';
+    document.getElementById('teacher_opsi_a').value = getOpt('A');
+    document.getElementById('teacher_opsi_b').value = getOpt('B');
+    document.getElementById('teacher_opsi_c').value = getOpt('C');
+    document.getElementById('teacher_opsi_d').value = getOpt('D');
+    document.getElementById('teacher_kunci_jawaban_acuan').value = quest.teacher?.correctOption || 'A';
+    document.getElementById('teacher_pertanyaan_pemahaman_esai').value = qData.comprehensionPrompt || '';
 
-    // Rewards & Badge
-    document.getElementById('teacher_reward_xp').value = quest.rewardXP;
-    document.getElementById('teacher_nama_lencana').value = quest.badge.name;
+    const hints = quest.teacher?.hints || [];
+    document.getElementById('teacher_hint_1').value = hints[0] || '';
+    document.getElementById('teacher_hint_2').value = hints[1] || '';
 
-    // Status publikasi
-    const override = gameState.teacherOverrides?.[levelId];
-    document.getElementById('teacher_status_publikasi').value = override?.statusPublikasi || 'dipublikasikan';
+    document.getElementById('teacher_reward_xp').value = String(quest.rewardXP || 100);
+    document.getElementById('teacher_nama_lencana').value = quest.badge?.name || '';
+    document.getElementById('teacher_status_publikasi').value = quest.statusPublikasi || 'dipublikasikan';
   }
 
-  function showGameConfirmModal(title, bodyHtml, onConfirm) {
-    const modalEl = document.getElementById('gameConfirmModal');
-    if (!modalEl || !window.bootstrap?.Modal) return;
-
-    document.getElementById('gameConfirmTitle').textContent = title;
-    document.getElementById('gameConfirmBody').innerHTML = bodyHtml;
-
-    const btnProceed = document.getElementById('btnGameConfirmProceed');
-    const clonedBtn = btnProceed.cloneNode(true);
-    btnProceed.parentNode.replaceChild(clonedBtn, btnProceed);
-
-    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-    clonedBtn.addEventListener('click', () => {
-      modal.hide();
-      if (typeof onConfirm === 'function') onConfirm();
-    });
-    modal.show();
-  }
-
-  // Reset Konfigurasi Guru ke Bawaan
-  window.resetTeacherFormToDefault = function () {
-    const lvlId = parseInt(document.getElementById('teacher_level_id').value, 10);
-    showGameConfirmModal(
-      'Reset Konfigurasi Level',
-      `<p class="mb-0">Kembalikan data <strong>Level ${esc(lvlId)}</strong> ke konfigurasi standar kurikulum SIBACA?</p>`,
-      () => {
-        if (gameState.teacherOverrides && gameState.teacherOverrides[lvlId]) {
-          delete gameState.teacherOverrides[lvlId];
-          saveState();
-        }
-        window.location.reload();
-      }
-    );
+  window.reloadTeacherFormFromServer = async function () {
+    if (!gameConfig.isTeacherOrAdmin) return;
+    try {
+      const fresh = await apiGetJson(`${endpoints.quests}?include_teacher=1`);
+      gameState = normalizeServerPayload(fresh);
+      renderAll();
+      const qId = parseInt(document.getElementById('teacher_quest_id')?.value, 10) || (gameState.quests[0]?.id || 1);
+      populateTeacherFormWithLevel(qId);
+      window.SIBACA?.showSibacaToast?.('Data Dimuat Ulang', 'Konfigurasi misi terbaru berhasil dimuat dari database.', 'info');
+    } catch (err) {
+      window.SIBACA?.showSibacaToast?.('Gagal Memuat Data', err.message, 'warning');
+    }
   };
 
-  // Pratinjau Misi dari Panel Guru
   window.previewQuestFromTeacher = function () {
-    const lvlId = parseInt(document.getElementById('teacher_level_id').value, 10);
-    const quest = window.QUEST_LEVELS_DATA.find(q => q.id === lvlId);
+    const qId = parseInt(document.getElementById('teacher_quest_id')?.value, 10);
+    const quest = findQuestById(qId);
     if (quest) {
       switchGameTab('map');
       setTimeout(() => {
@@ -1527,40 +1556,6 @@
     }
   };
 
-  // ==========================================
-  // RESET PROGRES DEMO DENGAN KONFIRMASI
-  // ==========================================
-  window.resetAdventureDemo = function () {
-    showGameConfirmModal(
-      'Reset Progres Petualangan Demo',
-      `<p class="mb-2">Apakah kamu yakin ingin mereset seluruh progres petualangan?</p>
-       <ul class="mb-0 ps-3">
-         <li>Level 1 akan kembali tersedia</li>
-         <li>Level 2 sampai 10 akan kembali terkunci</li>
-         <li>XP, lencana, dan jurnal bukti akan dikosongkan.</li>
-       </ul>`,
-      () => {
-        const preservedOverrides = gameState.teacherOverrides || {};
-        gameState = JSON.parse(JSON.stringify(defaultState));
-        gameState.teacherOverrides = preservedOverrides;
-        saveState();
-        switchGameTab('map');
-        renderAll();
-
-        window.SIBACA?.showSibacaToast(
-          'Progres Direset',
-          'Petualangan telah dikembalikan ke awal: Level 1 (Tersedia) dan Level 2-10 (Terkunci).',
-          'info'
-        );
-
-        const modalEl = document.getElementById('levelDetailModal');
-        const bsModal = modalEl ? bootstrap.Modal.getInstance(modalEl) : null;
-        if (bsModal) bsModal.hide();
-      }
-    );
-  };
-
-  // Helper untuk menyembunyikan seluruh section game view
   function hideAllGameSections() {
     const sections = [
       'gameMapSection',
@@ -1576,5 +1571,4 @@
       if (el) el.classList.add('d-none');
     });
   }
-
 })();

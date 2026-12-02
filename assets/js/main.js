@@ -30,6 +30,16 @@ function escapeHtml(value) {
 }
 
 function getDemoProfile() {
+  if (window.SIBACA_AUTH_USER && typeof window.SIBACA_AUTH_USER === 'object') {
+    const auth = window.SIBACA_AUTH_USER;
+    return {
+      username: auth.username || '',
+      nama: auth.nama_lengkap || auth.nama || 'Siswa SIBACA',
+      kelas: auth.kelas_nama || auth.kelas || 'Kelas V-A',
+      role: auth.role || 'siswa',
+      isSimulated: false
+    };
+  }
   const defaultProfile = {
     username: '0098472311',
     nama: 'Rafi Muhamad',
@@ -78,6 +88,20 @@ function setDemoProfile(profile) {
 }
 
 function syncDemoProfileUI() {
+  if (window.SIBACA_AUTH_USER && typeof window.SIBACA_AUTH_USER === 'object') {
+    const profile = getDemoProfile();
+    document.querySelectorAll('[data-sibaca-prefill="nama"]').forEach(el => {
+      if (!el.dataset.userEdited && !el.value) el.value = profile.nama;
+    });
+    document.querySelectorAll('[data-sibaca-prefill="username"]').forEach(el => {
+      if (!el.dataset.userEdited && !el.value) el.value = profile.username;
+    });
+    document.querySelectorAll('[data-sibaca-prefill="kelas"]').forEach(el => {
+      if (!el.dataset.userEdited && !el.value) el.value = profile.kelas;
+    });
+    return;
+  }
+
   const profile = getDemoProfile();
   document.querySelectorAll('.user-profile-badge span').forEach(span => {
     span.textContent = profile.nama;
@@ -104,11 +128,26 @@ function syncDemoProfileUI() {
 // Highlight current page in navbar
 function initActiveNav() {
   const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  const parentRouteMap = {
+    'detail-materi.php': 'materi.php',
+    'detail-materi.html': 'materi.html',
+    'aktivitas-sq3r.php': 'sq3r.php',
+    'aktivitas-sq3r.html': 'sq3r.html',
+    'detail-lkpd.php': 'e-lkpd.php',
+    'detail-lkpd.html': 'e-lkpd.html',
+    'hasil-evaluasi.php': 'evaluasi.php',
+    'hasil-evaluasi.html': 'evaluasi.html'
+  };
+  const resolvedPath = parentRouteMap[currentPath] || currentPath;
   const navLinks = document.querySelectorAll('.nav-link-sibaca');
 
   navLinks.forEach(link => {
-    const href = link.getAttribute('href');
-    if (href === currentPath || (currentPath === '' && href === 'index.html')) {
+    const hrefRaw = link.getAttribute('href') || '';
+    const hrefFile = hrefRaw.split('/').pop().split('?')[0] || '';
+    if (
+      hrefFile === resolvedPath ||
+      (currentPath === '' && (hrefFile === 'index.html' || hrefFile === 'index.php'))
+    ) {
       link.classList.add('active');
     } else {
       link.classList.remove('active');

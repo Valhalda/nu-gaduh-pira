@@ -1,24 +1,48 @@
 /**
- * SIBACA - SQ3R Step Wizard Script
+ * SIBACA - SQ3R Step Wizard Script (Terintegrasi Backend PHP + MySQL)
  * Handles 5-step navigation (Survey, Question, Read, Recite, Review),
- * field validation, progress indicators, temporary state, and summary modal.
+ * field validation, progress indicators, MySQL draft auto-save, and final submission.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const sq3rState = window.SIBACA_SQ3R_STATE || {};
+  const isLocked = Boolean(sq3rState.isSubmitted);
+  const saveUrl = sq3rState.saveUrl || 'actions/sq3r_save.php';
+  const defaultRedirectUrl = sq3rState.redirectUrl || 'e-lkpd.php';
+
   const currentStepBadge = document.getElementById('stepCounter');
   const hiddenTahapSq3r = document.getElementById('hiddenTahapSq3r');
+  const hiddenSq3rMode = document.getElementById('hiddenSq3rMode');
+  const saveStatusEl = document.getElementById('sq3rSaveStatus');
   const stepNodes = document.querySelectorAll('.step-wizard-node');
   const stepPanels = document.querySelectorAll('.sq3r-step-panel');
   const formSq3r = document.getElementById('formSq3rAktivitas');
 
-  let currentStep = 1;
   const totalSteps = 5;
+  let currentStep = Math.min(totalSteps, Math.max(1, parseInt(sq3rState.initialStep || hiddenTahapSq3r?.value || '1', 10) || 1));
   let isSubmitting = false;
+  let draftTimer = null;
+  let isDraftSaving = false;
+  let pendingDraftAfterCurrent = false;
 
-  // Restore previous temporary answers from localStorage if present
-  loadSavedDraft();
+  function setSaveStatus(state, text) {
+    if (!saveStatusEl) return;
+    if (state === 'saving') {
+      saveStatusEl.className = 'badge bg-warning-subtle text-warning-emphasis border px-3 py-2 rounded-pill small fw-semibold';
+      saveStatusEl.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i> ' + (window.SIBACA?.escapeHtml(text) || text);
+    } else if (state === 'saved') {
+      saveStatusEl.className = 'badge bg-info-subtle text-info-emphasis border px-3 py-2 rounded-pill small fw-semibold';
+      saveStatusEl.innerHTML = '<i class="bi bi-cloud-check-fill me-1"></i> ' + (window.SIBACA?.escapeHtml(text) || text);
+    } else if (state === 'error') {
+      saveStatusEl.className = 'badge bg-danger-subtle text-danger border px-3 py-2 rounded-pill small fw-semibold';
+      saveStatusEl.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> ' + (window.SIBACA?.escapeHtml(text) || text);
+    } else if (state === 'locked') {
+      saveStatusEl.className = 'badge bg-success-subtle text-success border px-3 py-2 rounded-pill small fw-semibold';
+      saveStatusEl.innerHTML = '<i class="bi bi-lock-fill me-1"></i> ' + (window.SIBACA?.escapeHtml(text) || text);
+    }
+  }
 
-  function showStep(stepNumber) {
+  function showStep(stepNumber, shouldScroll = true) {
     if (stepNumber < 1 || stepNumber > totalSteps) return;
 
     currentStep = stepNumber;
@@ -27,24 +51,21 @@ document.addEventListener('DOMContentLoaded', () => {
       hiddenTahapSq3r.value = String(currentStep);
     }
 
-    // Update Counter badge
     if (currentStepBadge) {
       currentStepBadge.textContent = `${currentStep}/${totalSteps}`;
     }
 
-    // Update Step nodes indicator
     stepNodes.forEach(node => {
       const stepIdx = parseInt(node.getAttribute('data-step'), 10);
       node.classList.remove('active', 'completed');
       node.setAttribute('aria-current', stepIdx === currentStep ? 'step' : 'false');
       if (stepIdx === currentStep) {
         node.classList.add('active');
-      } else if (stepIdx < currentStep) {
+      } else if (isLocked || stepIdx < currentStep) {
         node.classList.add('completed');
       }
     });
 
-    // Update Step panels visibility
     stepPanels.forEach(panel => {
       const panelStep = parseInt(panel.getAttribute('data-step'), 10);
       if (panelStep === currentStep) {
@@ -56,15 +77,17 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Scroll smoothly to top of activity card
-    const activityContainer = document.getElementById('sq3rActivityCard') || formSq3r;
-    if (activityContainer) {
-      activityContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (shouldScroll) {
+      const activityContainer = document.getElementById('sq3rActivityCard') || formSq3r;
+      if (activityContainer) {
+        activityContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   }
 
-  // Validate a specific step number (1..5)
   function validateStep(stepNum, showFeedback = true) {
+    if (isLocked) return true;
+
     const panel = document.querySelector(`.sq3r-step-panel[data-step="${stepNum}"]`);
     if (!panel) return true;
 
@@ -88,8 +111,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return false;
       }
     }
-
-    // Step 3 (Read): reading & optional keywords
 
     if (stepNum === 4) {
       const gagasan = document.getElementById('gagasan_utama');
@@ -123,16 +144,79 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   }
 
+  async function saveDraftToServer(showSuccessToast = false) {
+    if (!formSq3r || isLocked || isSubmitting) return;
+
+    if (isDraftSaving) {
+      pendingDraftAfterCurrent = true;
+      return;
+    }
+
+    isDraftSaving = true;
+    setSaveStatus('saving', 'Menyimpan draft...');
+
+    try {
+      const formData = new FormData(formSq3r);
+      formData.set('mode', 'draft');
+      formData.set('tahap_sq3r', String(currentStep));
+
+      const response = await fetch(saveUrl, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRF-Token': window.SIBACA_CSRF_TOKEN || ''
+        },
+        body: formData,
+        credentials: 'same-origin'
+      });
+
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) {
+        throw new Error(payload.message || 'Gagal menyimpan draft.');
+      }
+
+      const timeLabel = payload.saved_at_label ? ` (${payload.saved_at_label})` : '';
+      setSaveStatus('saved', 'Draft tersimpan' + timeLabel);
+      if (showSuccessToast) {
+        window.SIBACA?.showSibacaToast('Draft Tersimpan', 'Catatan belajarmu berhasil disimpan ke server.', 'info');
+      }
+    } catch (err) {
+      setSaveStatus('error', 'Gagal simpan draft');
+      if (showSuccessToast) {
+        window.SIBACA?.showSibacaToast('Gagal Simpan Draft', err?.message || 'Periksa koneksi lalu coba lagi.', 'warning');
+      }
+    } finally {
+      isDraftSaving = false;
+      if (pendingDraftAfterCurrent && !isSubmitting && !isLocked) {
+        pendingDraftAfterCurrent = false;
+        saveDraftToServer(false);
+      }
+    }
+  }
+
+  function scheduleDraftSave() {
+    if (isLocked || isSubmitting) return;
+    if (draftTimer) clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      saveDraftToServer(false);
+    }, 800);
+  }
+
   // Next buttons inside panels
   document.querySelectorAll('[data-action="next-step"]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
+      if (isLocked) {
+        if (currentStep < totalSteps) showStep(currentStep + 1);
+        return;
+      }
       if (validateStep(currentStep, true)) {
-        window.SIBACA?.playSuccessChime();
-        saveDraft();
+        window.SIBACA?.playSuccessChime?.();
         if (currentStep < totalSteps) {
           showStep(currentStep + 1);
         }
+        saveDraftToServer(false);
       }
     });
   });
@@ -141,21 +225,32 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-action="prev-step"]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      saveDraft();
       if (currentStep > 1) {
         showStep(currentStep - 1);
+      }
+      if (!isLocked) {
+        saveDraftToServer(false);
       }
     });
   });
 
-  // Allow clicking or keyboard activating step bubbles with sequential validation
+  // Manual Save Draft buttons
+  document.querySelectorAll('[data-action="save-draft"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (draftTimer) clearTimeout(draftTimer);
+      saveDraftToServer(true);
+    });
+  });
+
+  // Step bubbles jump navigation
   function handleStepJump(targetStep) {
     if (!Number.isInteger(targetStep) || targetStep < 1 || targetStep > totalSteps) return;
     if (targetStep === currentStep) return;
 
-    if (targetStep < currentStep) {
-      saveDraft();
+    if (isLocked || targetStep < currentStep) {
       showStep(targetStep);
+      if (!isLocked) saveDraftToServer(false);
       return;
     }
 
@@ -166,8 +261,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
     }
-    saveDraft();
     showStep(targetStep);
+    saveDraftToServer(false);
   }
 
   stepNodes.forEach(node => {
@@ -184,17 +279,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Auto-save draft whenever form inputs change
   if (formSq3r) {
-    formSq3r.addEventListener('input', () => saveDraft());
-    formSq3r.addEventListener('change', () => saveDraft());
+    if (!isLocked) {
+      formSq3r.addEventListener('input', scheduleDraftSave);
+      formSq3r.addEventListener('change', scheduleDraftSave);
+    }
 
-    // Unified submit handler on Step 5
-    formSq3r.addEventListener('submit', (e) => {
+    formSq3r.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (isSubmitting) return;
+      if (isLocked || isSubmitting) return;
 
-      // Validate all 5 steps sequentially so hidden steps never fail silently
       for (let s = 1; s <= totalSteps; s++) {
         if (!validateStep(s, false)) {
           showStep(s);
@@ -203,133 +297,67 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      isSubmitting = true;
-      saveDraft();
-      syncSq3rCompletionToDashboard();
-
-      const btnFinish = document.getElementById('btnFinalFinish');
-      if (btnFinish) {
-        btnFinish.disabled = true;
-        btnFinish.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Menyimpan...';
+      if (draftTimer) {
+        clearTimeout(draftTimer);
+        draftTimer = null;
       }
 
-      window.SIBACA?.playSuccessChime();
-      window.SIBACA?.showSibacaToast('Hebat Sekali!', 'Kamu telah menyelesaikan semua 5 tahapan SQ3R!', 'success');
+      isSubmitting = true;
+      if (hiddenSq3rMode) hiddenSq3rMode.value = 'submit';
 
-      const redirectTarget = formSq3r.getAttribute('data-redirect') || 'e-lkpd.html';
-      setTimeout(() => {
-        window.location.href = redirectTarget;
-      }, 1100);
+      const btnFinish = document.getElementById('btnFinalFinish');
+      const originalBtnHtml = btnFinish ? btnFinish.innerHTML : '';
+      if (btnFinish) {
+        btnFinish.disabled = true;
+        btnFinish.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Menyimpan ke Server...';
+      }
+
+      try {
+        const formData = new FormData(formSq3r);
+        formData.set('mode', 'submit');
+        formData.set('tahap_sq3r', '5');
+
+        const response = await fetch(saveUrl, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-Token': window.SIBACA_CSRF_TOKEN || ''
+          },
+          body: formData,
+          credentials: 'same-origin'
+        });
+
+        const payload = await response.json();
+
+        if (!response.ok || !payload.ok) {
+          if (payload.step) {
+            showStep(parseInt(payload.step, 10) || 1);
+          }
+          throw new Error(payload.message || 'Gagal menyimpan aktivitas SQ3R.');
+        }
+
+        setSaveStatus('locked', 'Terkumpul');
+        window.SIBACA?.playSuccessChime?.();
+        window.SIBACA?.showSibacaToast('Hebat Sekali!', payload.message || 'Kamu telah menyelesaikan semua 5 tahapan SQ3R!', 'success');
+
+        const redirectTarget = payload.redirect_url || formSq3r.getAttribute('data-redirect') || defaultRedirectUrl;
+        setTimeout(() => {
+          window.location.href = redirectTarget;
+        }, 1100);
+      } catch (err) {
+        isSubmitting = false;
+        if (btnFinish) {
+          btnFinish.disabled = false;
+          btnFinish.innerHTML = originalBtnHtml;
+        }
+        const errMsg = err && err.message ? err.message : 'Terjadi gangguan jaringan saat mengirim jawaban.';
+        setSaveStatus('error', 'Gagal mengirim');
+        window.SIBACA?.showSibacaToast('Gagal Mengirim', errMsg, 'warning');
+      }
     });
   }
 
-  function syncSq3rCompletionToDashboard() {
-    try {
-      const raw = localStorage.getItem('sibaca_crud_sq3r');
-      let list = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(list)) list = [];
-
-      const surveyVal = document.querySelector('input[name="jawaban_survey"]:checked')?.value || '';
-      const surveyNote = document.getElementById('catatan_survey')?.value.trim() || '';
-      const q1Val = document.getElementById('pertanyaan_1')?.value.trim() || '';
-      const q2Val = document.getElementById('pertanyaan_2')?.value.trim() || '';
-      const kataKunciVal = document.getElementById('kata_kunci')?.value.trim() || '';
-      const gagasanVal = document.getElementById('gagasan_utama')?.value.trim() || '';
-      const kesimpulanVal = document.getElementById('kesimpulan')?.value.trim() || '';
-
-      const activeId = 'sq3r-aktivitas-1';
-      const judulBacaan = document.querySelector('input[name="judul_bacaan"]')?.value || 'Mengapa Kita Harus Menghemat Air?';
-      const payload = {
-        id: activeId,
-        judul_teks: judulBacaan,
-        survey_note: [surveyVal, surveyNote].filter(Boolean).join(' - ') || 'Pentingnya menghemat air',
-        question_note: [q1Val, q2Val].filter(Boolean).join(' | '),
-        read_note: kataKunciVal || 'Air bersih, hemat air, keran, sumber daya alam',
-        recite_note: gagasanVal,
-        review_note: kesimpulanVal,
-        status: 'Selesai',
-        tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
-      };
-
-      const idx = list.findIndex(item => String(item.id) === activeId || item.judul_teks === payload.judul_teks);
-      if (idx >= 0) {
-        list[idx] = { ...list[idx], ...payload };
-      } else {
-        list.unshift(payload);
-      }
-      localStorage.setItem('sibaca_crud_sq3r', JSON.stringify(list));
-    } catch (e) {
-      // Ignore storage failures
-    }
-  }
-
-  // Local storage caching for student convenience
-  function saveDraft() {
-    try {
-      const data = {
-        jawaban_survey: document.querySelector('input[name="jawaban_survey"]:checked')?.value || '',
-        catatan_survey: document.getElementById('catatan_survey')?.value || '',
-        pertanyaan_1: document.getElementById('pertanyaan_1')?.value || '',
-        pertanyaan_2: document.getElementById('pertanyaan_2')?.value || '',
-        kata_kunci: document.getElementById('kata_kunci')?.value || '',
-        gagasan_utama: document.getElementById('gagasan_utama')?.value || '',
-        informasi_penting: document.getElementById('informasi_penting')?.value || '',
-        penjelasan_siswa: document.getElementById('penjelasan_siswa')?.value || '',
-        jawaban_review_1: document.querySelector('input[name="jawaban_review_1"]:checked')?.value || '',
-        kesimpulan: document.getElementById('kesimpulan')?.value || '',
-        lastUpdated: new Date().toISOString()
-      };
-      localStorage.setItem('sibaca_sq3r_draft', JSON.stringify(data));
-    } catch (e) {
-      // Storage unavailable or disabled
-    }
-  }
-
-  function loadSavedDraft() {
-    try {
-      const raw = localStorage.getItem('sibaca_sq3r_draft');
-      if (!raw) return;
-      const data = JSON.parse(raw);
-
-      if (data.jawaban_survey) {
-        document.querySelectorAll('input[name="jawaban_survey"]').forEach(rad => {
-          if (rad.value === data.jawaban_survey) rad.checked = true;
-        });
-      }
-      if (data.catatan_survey && document.getElementById('catatan_survey')) {
-        document.getElementById('catatan_survey').value = data.catatan_survey;
-      }
-      if (data.pertanyaan_1 && document.getElementById('pertanyaan_1')) {
-        document.getElementById('pertanyaan_1').value = data.pertanyaan_1;
-      }
-      if (data.pertanyaan_2 && document.getElementById('pertanyaan_2')) {
-        document.getElementById('pertanyaan_2').value = data.pertanyaan_2;
-      }
-      if (data.kata_kunci && document.getElementById('kata_kunci')) {
-        document.getElementById('kata_kunci').value = data.kata_kunci;
-      }
-      if (data.gagasan_utama && document.getElementById('gagasan_utama')) {
-        document.getElementById('gagasan_utama').value = data.gagasan_utama;
-      }
-      if (data.informasi_penting && document.getElementById('informasi_penting')) {
-        document.getElementById('informasi_penting').value = data.informasi_penting;
-      }
-      if (data.penjelasan_siswa && document.getElementById('penjelasan_siswa')) {
-        document.getElementById('penjelasan_siswa').value = data.penjelasan_siswa;
-      }
-      if (data.jawaban_review_1) {
-        document.querySelectorAll('input[name="jawaban_review_1"]').forEach(rad => {
-          if (rad.value === data.jawaban_review_1) rad.checked = true;
-        });
-      }
-      if (data.kesimpulan && document.getElementById('kesimpulan')) {
-        document.getElementById('kesimpulan').value = data.kesimpulan;
-      }
-    } catch (e) {
-      // Ignore corrupt json
-    }
-  }
-
-  // Initialize first view
-  showStep(1);
+  // Initialize starting step without jarring initial scroll
+  showStep(currentStep, false);
 });

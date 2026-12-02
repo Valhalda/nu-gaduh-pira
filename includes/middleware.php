@@ -24,7 +24,12 @@ function require_login(): array
 
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
         $safeIntended = sanitize_relative_path($requestUri);
-        if ($safeIntended !== null && !str_starts_with($safeIntended, 'login.php') && !str_starts_with($safeIntended, 'actions/')) {
+        if (
+            $safeIntended !== null &&
+            !str_starts_with($safeIntended, 'login.php') &&
+            !str_starts_with($safeIntended, 'actions/') &&
+            !str_starts_with($safeIntended, 'api/')
+        ) {
             $_SESSION['_intended_url'] = $safeIntended;
         }
 
@@ -69,6 +74,22 @@ function require_role(array $allowedRoles): array
     }
 
     return $user;
+}
+
+/**
+ * Pastikan endpoint pengubah data dipanggil via POST dengan CSRF token valid.
+ */
+function require_post_csrf(): void
+{
+    if (!is_post()) {
+        render_error_page(
+            405,
+            'Metode Tidak Diizinkan',
+            'Permintaan harus dikirim menggunakan metode POST yang sah.',
+            base_url('index.php')
+        );
+    }
+    require_csrf_token();
 }
 
 /**

@@ -30,10 +30,10 @@ clear_old_input();
   <!-- Simple Brand Navbar -->
   <header class="py-3 bg-white border-bottom shadow-sm">
     <div class="container d-flex justify-content-between align-items-center">
-      <a href="<?= e(base_url('index.html')) ?>" class="d-inline-flex align-items-center">
+      <a href="<?= e(base_url('index.php')) ?>" class="d-inline-flex align-items-center">
         <img src="<?= e(asset_url('assets/images/logo-sibaca.svg')) ?>" alt="SIBACA Logo" width="140" height="42">
       </a>
-      <a href="<?= e(base_url('index.html')) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+      <a href="<?= e(base_url('index.php')) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
         <i class="bi bi-house me-1"></i> Ke Beranda
       </a>
     </div>

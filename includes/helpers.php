@@ -48,7 +48,7 @@ function asset_url(string $path): string
 function redirect(string $path, int $statusCode = 302): never
 {
     if (preg_match('#^https?://#i', $path) === 1) {
-        $target = base_url('index.html');
+        $target = base_url('index.php');
     } else {
         $target = str_starts_with($path, '/') ? $path : base_url($path);
     }
@@ -204,6 +204,97 @@ function validate_login_input(array $input): array
 }
 
 /**
+ * Ambil ID kelas utama siswa dari class_enrollments.
+ */
+function sibaca_get_user_primary_class_id(PDO $pdo, int $userId): ?int
+{
+    $stmt = $pdo->prepare(
+        "SELECT ce.class_id
+         FROM class_enrollments ce
+         INNER JOIN classes c ON c.id = ce.class_id AND c.is_active = 1
+         WHERE ce.user_id = :uid AND ce.peran_kelas = 'siswa'
+         ORDER BY ce.is_primary DESC, ce.id ASC
+         LIMIT 1"
+    );
+    $stmt->execute([':uid' => $userId]);
+    $val = $stmt->fetchColumn();
+    return $val !== false ? (int) $val : null;
+}
+
+/**
+ * Berikan XP secara idempoten (1x per user + source_type + source_id) dan perbarui users.xp_total.
+ */
+function sibaca_award_xp(
+    PDO $pdo,
+    int $userId,
+    string $sourceType,
+    int $sourceId,
+    int $xpAmount,
+    string $keterangan
+): bool {
+    if ($userId <= 0 || $sourceId <= 0 || $xpAmount <= 0) {
+        return false;
+    }
+
+    $allowedSources = ['quest', 'badge', 'materi', 'sq3r', 'lkpd', 'latihan', 'evaluasi', 'bonus_guru'];
+    if (!in_array($sourceType, $allowedSources, true)) {
+        return false;
+    }
+
+    $stmtInsert = $pdo->prepare(
+        'INSERT IGNORE INTO xp_transactions (user_id, source_type, source_id, xp_amount, keterangan)
+         VALUES (:uid, :stype, :sid, :amt, :ket)'
+    );
+    $stmtInsert->execute([
+        ':uid'   => $userId,
+        ':stype' => $sourceType,
+        ':sid'   => $sourceId,
+        ':amt'   => $xpAmount,
+        ':ket'   => mb_substr($keterangan, 0, 200),
+    ]);
+
+    if ($stmtInsert->rowCount() <= 0) {
+        return false;
+    }
+
+    $stmtUpd = $pdo->prepare('UPDATE users SET xp_total = xp_total + :amt WHERE id = :uid');
+    $stmtUpd->execute([
+        ':amt' => $xpAmount,
+        ':uid' => $userId,
+    ]);
+
+    if (isset($_SESSION['auth_user']['id']) && (int) $_SESSION['auth_user']['id'] === $userId) {
+        $_SESSION['auth_user']['xp_total'] = ((int) ($_SESSION['auth_user']['xp_total'] ?? 0)) + $xpAmount;
+    }
+
+    return true;
+}
+
+/**
+ * Catat jejak aktivitas pengelolaan konten / penilaian oleh guru atau admin.
+ */
+function sibaca_audit_log(
+    PDO $pdo,
+    int $actorUserId,
+    string $entityType,
+    int $entityId,
+    string $actionType,
+    string $summary
+): void {
+    $stmt = $pdo->prepare(
+        'INSERT INTO content_audit_logs (actor_user_id, entity_type, entity_id, action_type, summary)
+         VALUES (:actor, :etype, :eid, :atype, :summary)'
+    );
+    $stmt->execute([
+        ':actor'   => $actorUserId > 0 ? $actorUserId : null,
+        ':etype'   => $entityType,
+        ':eid'     => max(0, $entityId),
+        ':atype'   => $actionType,
+        ':summary' => mb_substr($summary, 0, 255),
+    ]);
+}
+
+/**
  * Tampilkan halaman error aman (tanpa stack trace / rincian sistem).
  */
 function render_error_page(int $statusCode, string $title, string $message, ?string $backUrl = null): never
@@ -218,7 +309,7 @@ function render_error_page(int $statusCode, string $title, string $message, ?str
         ], $statusCode);
     }
 
-    $safeBack = $backUrl ?? base_url('index.html');
+    $safeBack = $backUrl ?? base_url('index.php');
     ?>
     <!DOCTYPE html>
     <html lang="id">

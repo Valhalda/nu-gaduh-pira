@@ -12,7 +12,7 @@ try {
     $stats = get_student_dashboard_stats($pdo, (int) $actor['id']);
 } catch (Throwable $e) {
     error_log('[SIBACA Dashboard Page] ' . $e->getMessage());
-    render_error_page(500, 'Gangguan Memuat Dashboard', 'Statistik dan progres belajar belum dapat dimuat dari basis data.', base_url('index.html'));
+    render_error_page(500, 'Gangguan Memuat Dashboard', 'Statistik dan progres belajar belum dapat dimuat dari basis data.', base_url('index.php'));
 }
 
 $u = $stats['user'];
@@ -86,37 +86,37 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
             </a>
           </li>
           <li class="sidebar-nav-item">
-            <a href="<?= e(base_url('materi.html')) ?>" class="sidebar-nav-link">
+            <a href="<?= e(base_url('materi.php')) ?>" class="sidebar-nav-link">
               <i class="bi bi-book-half"></i>
               <span>Materi Belajar</span>
             </a>
           </li>
           <li class="sidebar-nav-item">
-            <a href="<?= e(base_url('sq3r.html')) ?>" class="sidebar-nav-link">
+            <a href="<?= e(base_url('sq3r.php')) ?>" class="sidebar-nav-link">
               <i class="bi bi-diagram-3-fill"></i>
               <span>Metode SQ3R</span>
             </a>
           </li>
           <li class="sidebar-nav-item">
-            <a href="<?= e(base_url('e-lkpd.html')) ?>" class="sidebar-nav-link">
+            <a href="<?= e(base_url('e-lkpd.php')) ?>" class="sidebar-nav-link">
               <i class="bi bi-journal-text"></i>
               <span>E-LKPD</span>
             </a>
           </li>
           <li class="sidebar-nav-item">
-            <a href="<?= e(base_url('latihan.html')) ?>" class="sidebar-nav-link">
+            <a href="<?= e(base_url('latihan.php')) ?>" class="sidebar-nav-link">
               <i class="bi bi-pencil-square"></i>
               <span>Latihan</span>
             </a>
           </li>
           <li class="sidebar-nav-item">
-            <a href="<?= e(base_url('evaluasi.html')) ?>" class="sidebar-nav-link">
+            <a href="<?= e(base_url('evaluasi.php')) ?>" class="sidebar-nav-link">
               <i class="bi bi-clipboard2-check-fill"></i>
               <span>Evaluasi</span>
             </a>
           </li>
           <li class="sidebar-nav-item">
-            <a href="<?= e(base_url('refleksi.html')) ?>" class="sidebar-nav-link">
+            <a href="<?= e(base_url('refleksi.php')) ?>" class="sidebar-nav-link">
               <i class="bi bi-emoji-smile-fill"></i>
               <span>Refleksi</span>
             </a>
@@ -126,7 +126,7 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
         <div class="sidebar-section-title">Petualangan & Capaian</div>
         <ul class="sidebar-nav-list">
           <li class="sidebar-nav-item">
-            <a href="<?= e(base_url('game.html')) ?>" class="sidebar-nav-link">
+            <a href="<?= e(base_url('game.php')) ?>" class="sidebar-nav-link">
               <i class="bi bi-compass-fill text-warning"></i>
               <span>Game Petualangan</span>
               <span class="sidebar-nav-badge bg-warning text-dark">10 Level</span>
@@ -139,9 +139,9 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
             </button>
           </li>
           <li class="sidebar-nav-item">
-            <a href="<?= e(base_url('dashboard.html#pengaturan')) ?>" class="sidebar-nav-link">
-              <i class="bi bi-gear-fill"></i>
-              <span>Kelola & Pengaturan</span>
+            <a href="<?= e(base_url('index.php')) ?>" class="sidebar-nav-link">
+              <i class="bi bi-house-door-fill"></i>
+              <span>Beranda SIBACA</span>
             </a>
           </li>
         </ul>
@@ -230,13 +230,13 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
                 </button>
               </li>
               <li>
-                <a class="dropdown-item rounded-3 small fw-semibold" href="<?= e(base_url('hasil-evaluasi.html')) ?>">
+                <a class="dropdown-item rounded-3 small fw-semibold" href="<?= e(base_url('hasil-evaluasi.php')) ?>">
                   <i class="bi bi-clipboard-data me-2 text-primary"></i>Laporan Rapor Belajar
                 </a>
               </li>
               <li>
-                <a class="dropdown-item rounded-3 small fw-semibold" href="<?= e(base_url('dashboard.html')) ?>">
-                  <i class="bi bi-sliders me-2 text-secondary"></i>Workspace Modul & CRUD
+                <a class="dropdown-item rounded-3 small fw-semibold" href="<?= e(base_url('index.php')) ?>">
+                  <i class="bi bi-house-door me-2 text-secondary"></i>Beranda Utama SIBACA
                 </a>
               </li>
               <li><hr class="dropdown-divider"></li>
@@ -281,11 +281,11 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
                   </p>
 
                   <div class="hero-action-buttons">
-                    <a href="<?= e(base_url($cm ? $cm['url'] : 'materi.html')) ?>" class="btn-hero-primary">
+                    <a href="<?= e(base_url($cm ? $cm['url'] : 'materi.php')) ?>" class="btn-hero-primary">
                       <i class="bi bi-play-circle-fill"></i>
                       <span>Lanjutkan Belajar</span>
                     </a>
-                    <a href="<?= e(base_url('game.html')) ?>" class="btn-hero-secondary">
+                    <a href="<?= e(base_url('game.php')) ?>" class="btn-hero-secondary">
                       <i class="bi bi-compass-fill text-warning"></i>
                       <span>Mulai Petualangan</span>
                     </a>
@@ -391,10 +391,10 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-                  <a href="<?= e(base_url($cm['url'] ?? 'materi.html')) ?>" id="continueMateriLink" class="btn btn-sibaca-primary px-4 py-2">
+                  <a href="<?= e(base_url($cm['url'] ?? 'materi.php')) ?>" id="continueMateriLink" class="btn btn-sibaca-primary px-4 py-2">
                     <i class="bi bi-book-half me-1"></i> Lanjutkan Membaca
                   </a>
-                  <a href="<?= e(base_url('materi.html')) ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 small">
+                  <a href="<?= e(base_url('materi.php')) ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 small">
                     Daftar Semua Materi
                   </a>
                 </div>
@@ -433,11 +433,11 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-                  <a href="<?= e(base_url('game.html')) ?>" class="btn btn-sibaca-yellow px-4 py-2">
+                  <a href="<?= e(base_url('game.php')) ?>" class="btn btn-sibaca-yellow px-4 py-2">
                     <span>Buka Misi & Peta Petualangan</span>
                     <i class="bi bi-arrow-right ms-1"></i>
                   </a>
-                  <a href="<?= e(base_url('sq3r.html')) ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 small">
+                  <a href="<?= e(base_url('sq3r.php')) ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 small">
                     Panduan SQ3R
                   </a>
                 </div>
@@ -512,7 +512,7 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
                 </div>
 
                 <div class="pt-3 border-top mt-3 text-center">
-                  <a href="<?= e(base_url('evaluasi.html')) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 w-100">
+                  <a href="<?= e(base_url('evaluasi.php')) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 w-100">
                     <i class="bi bi-file-earmark-bar-graph me-1"></i> Buka Evaluasi & Analisis Skor
                   </a>
                 </div>
@@ -627,13 +627,13 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
         <div class="px-3 pb-3">
           <ul class="sidebar-nav-list">
             <li class="sidebar-nav-item"><a href="<?= e(base_url('dashboard.php')) ?>" class="sidebar-nav-link active"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a></li>
-            <li class="sidebar-nav-item"><a href="<?= e(base_url('materi.html')) ?>" class="sidebar-nav-link"><i class="bi bi-book-half"></i><span>Materi Belajar</span></a></li>
-            <li class="sidebar-nav-item"><a href="<?= e(base_url('sq3r.html')) ?>" class="sidebar-nav-link"><i class="bi bi-diagram-3-fill"></i><span>Metode SQ3R</span></a></li>
-            <li class="sidebar-nav-item"><a href="<?= e(base_url('e-lkpd.html')) ?>" class="sidebar-nav-link"><i class="bi bi-journal-text"></i><span>E-LKPD</span></a></li>
-            <li class="sidebar-nav-item"><a href="<?= e(base_url('latihan.html')) ?>" class="sidebar-nav-link"><i class="bi bi-pencil-square"></i><span>Latihan</span></a></li>
-            <li class="sidebar-nav-item"><a href="<?= e(base_url('evaluasi.html')) ?>" class="sidebar-nav-link"><i class="bi bi-clipboard2-check-fill"></i><span>Evaluasi</span></a></li>
-            <li class="sidebar-nav-item"><a href="<?= e(base_url('refleksi.html')) ?>" class="sidebar-nav-link"><i class="bi bi-emoji-smile-fill"></i><span>Refleksi</span></a></li>
-            <li class="sidebar-nav-item"><a href="<?= e(base_url('game.html')) ?>" class="sidebar-nav-link"><i class="bi bi-compass-fill text-warning"></i><span>Game Petualangan</span></a></li>
+            <li class="sidebar-nav-item"><a href="<?= e(base_url('materi.php')) ?>" class="sidebar-nav-link"><i class="bi bi-book-half"></i><span>Materi Belajar</span></a></li>
+            <li class="sidebar-nav-item"><a href="<?= e(base_url('sq3r.php')) ?>" class="sidebar-nav-link"><i class="bi bi-diagram-3-fill"></i><span>Metode SQ3R</span></a></li>
+            <li class="sidebar-nav-item"><a href="<?= e(base_url('e-lkpd.php')) ?>" class="sidebar-nav-link"><i class="bi bi-journal-text"></i><span>E-LKPD</span></a></li>
+            <li class="sidebar-nav-item"><a href="<?= e(base_url('latihan.php')) ?>" class="sidebar-nav-link"><i class="bi bi-pencil-square"></i><span>Latihan</span></a></li>
+            <li class="sidebar-nav-item"><a href="<?= e(base_url('evaluasi.php')) ?>" class="sidebar-nav-link"><i class="bi bi-clipboard2-check-fill"></i><span>Evaluasi</span></a></li>
+            <li class="sidebar-nav-item"><a href="<?= e(base_url('refleksi.php')) ?>" class="sidebar-nav-link"><i class="bi bi-emoji-smile-fill"></i><span>Refleksi</span></a></li>
+            <li class="sidebar-nav-item"><a href="<?= e(base_url('game.php')) ?>" class="sidebar-nav-link"><i class="bi bi-compass-fill text-warning"></i><span>Game Petualangan</span></a></li>
           </ul>
         </div>
       </div>
@@ -674,7 +674,7 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
         </div>
         <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between flex-wrap gap-2">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
-          <a href="<?= e(base_url('game.html')) ?>" class="btn btn-sibaca-yellow px-4 py-2"><span>Buka Seluruh 10 Misi di Peta</span><i class="bi bi-arrow-right ms-1"></i></a>
+          <a href="<?= e(base_url('game.php')) ?>" class="btn btn-sibaca-yellow px-4 py-2"><span>Buka Seluruh 10 Misi di Peta</span><i class="bi bi-arrow-right ms-1"></i></a>
         </div>
       </div>
     </div>
@@ -723,6 +723,7 @@ $serverPayloadJson = json_encode($stats, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
 
   <script>
     window.SIBACA_SERVER_DASHBOARD = <?= $serverPayloadJson ?>;
+    window.SIBACA_AUTH_USER = <?= json_encode($u, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="<?= e(asset_url('assets/js/main.js')) ?>"></script>

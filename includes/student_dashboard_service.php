@@ -207,7 +207,7 @@ function get_student_dashboard_stats(PDO $pdo, int $userId): array
         'deskripsi'    => (string) $contMatRow['deskripsi_singkat'],
         'status'       => (string) $contMatRow['progress_status'],
         'persen_baca'  => (int) $contMatRow['persen_baca'],
-        'url'          => 'detail-materi.html?topik=' . (int) $contMatRow['urutan_topik'],
+        'url'          => 'detail-materi.php?id=' . (int) $contMatRow['id'],
     ] : null;
 
     // 5. Progres SQ3R

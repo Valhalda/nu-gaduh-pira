@@ -189,8 +189,13 @@
         usernameInput.value = '0098472311';
         const roleSiswa = document.getElementById('roleSiswa');
         if (roleSiswa) roleSiswa.checked = true;
-        passwordInput.focus();
-        window.SIBACA?.showSibacaToast('NISN Contoh Terisi', 'Masukkan kata sandi akun siswa demo lokal untuk masuk.', 'info');
+        if (!phpCsrfToken) {
+          passwordInput.value = 'siswa123';
+          window.SIBACA?.showSibacaToast('Akun Demo Terisi', 'Klik "Masuk Sekarang" untuk langsung masuk ke dashboard siswa.', 'info');
+        } else {
+          passwordInput.focus();
+          window.SIBACA?.showSibacaToast('NISN Contoh Terisi', 'Masukkan kata sandi akun siswa demo lokal untuk masuk.', 'info');
+        }
       }
       window.fillDemoStudent = fillDemoStudent;
       btnFillDemo?.addEventListener('click', fillDemoStudent);
@@ -270,8 +275,24 @@
           return;
         }
 
-        // Fallback pratinjau statis (tanpa server PHP)
-        window.SIBACA?.showSibacaToast('Gunakan Server XAMPP PHP', 'Autentikasi database aktif saat dibuka melalui http://localhost/SIBACA/login.php.', 'info');
+        // Fallback mode simulasi Node/Vite (tanpa server PHP)
+        const displayName = username === '0098472311'
+          ? 'Rafi Muhamad'
+          : role === 'guru'
+            ? `Guru ${username}`
+            : role === 'admin'
+              ? `Admin ${username}`
+              : username;
+        window.SIBACA?.setDemoProfile?.({
+          username,
+          nama: displayName,
+          role
+        });
+        window.SIBACA?.playSuccessChime?.();
+        window.SIBACA?.showSibacaToast('Masuk Berhasil', `Selamat datang, ${displayName}! Mengalihkan ke dashboard...`, 'success');
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 600);
       });
     })();
   </script>

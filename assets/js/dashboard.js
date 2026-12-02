@@ -393,9 +393,27 @@
     const validViews = ['overview', 'materi', 'sq3r', 'elkpd', 'latihan', 'evaluasi', 'refleksi', 'game', 'prestasi', 'pengaturan'];
     if (!validViews.includes(viewName)) viewName = 'overview';
 
-    // Jika berada di dashboard.php (hanya memiliki viewSection_overview), arahkan ke dashboard.html#viewName untuk tab CRUD
     const targetSection = document.getElementById(`viewSection_${viewName}`);
     if (!targetSection && viewName !== 'overview') {
+      if (window.SIBACA_SERVER_DASHBOARD) {
+        const phpRoutes = {
+          materi: 'materi.php',
+          sq3r: 'sq3r.php',
+          elkpd: 'e-lkpd.php',
+          latihan: 'latihan.php',
+          evaluasi: 'evaluasi.php',
+          refleksi: 'refleksi.php',
+          game: 'game.php'
+        };
+        if (viewName === 'prestasi' && typeof window.openDashboardModal === 'function') {
+          window.openDashboardModal('modalPrestasiSaya');
+          return;
+        }
+        if (phpRoutes[viewName]) {
+          window.location.href = phpRoutes[viewName];
+          return;
+        }
+      }
       window.location.href = `dashboard.html#${viewName}`;
       return;
     }
@@ -484,9 +502,9 @@
     return /^[a-z0-9\s-]+$/i.test(String(val || '').trim()) ? String(val).trim() : fallback;
   }
 
-  function safeRelativeSibacaUrl(val, fallback = 'materi.html') {
+  function safeRelativeSibacaUrl(val, fallback = 'materi.php') {
     const raw = String(val || '').trim();
-    if (/^(detail-materi|materi|sq3r|e-lkpd|latihan|evaluasi|hasil-evaluasi|refleksi|game)\.html(\?[a-z0-9_=&-]+)?$/i.test(raw)) {
+    if (/^(detail-materi|materi|sq3r|aktivitas-sq3r|e-lkpd|detail-lkpd|latihan|evaluasi|hasil-evaluasi|refleksi|game)\.(php|html)(\?[a-z0-9_=&-]+)?$/i.test(raw)) {
       return raw;
     }
     return fallback;
